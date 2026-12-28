@@ -11,9 +11,13 @@ import {
   ChevronUp,
   ClipboardCheck,
   Clock,
+  Eye,
+  EyeOff,
   Flame,
   Layers,
+  Lightbulb,
   ListChecks,
+  PenTool,
   Sparkles,
   Volume2,
   XCircle,
@@ -26,6 +30,10 @@ import {
   type TextbookSeries,
   KHTN_SUB_LABELS,
 } from '@/types/domain'
+import {
+  DIFFICULTY_LABELS,
+  type DifficultyTier,
+} from '@/types/curriculum'
 import { GRADES, getSubjectsForGrade } from '@/lib/curriculum-data'
 import {
   findLessonById,
@@ -36,6 +44,45 @@ import { MathText } from '@/components/math-text'
 import { AnimatedTabs, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
 import { cn } from '@/lib/utils'
+
+const DIFFICULTY_TONE: Record<DifficultyTier, 'emerald' | 'blue' | 'violet'> = {
+  THONG_HIEU: 'emerald',
+  VAN_DUNG: 'blue',
+  NANG_CAO: 'violet',
+}
+
+function parseNumericToken(raw: string): number | null {
+  const cleaned = raw.trim().replace(/\s+/g, '').replace(/,/g, '.')
+  if (/^[+-]?\d+(\.\d+)?$/.test(cleaned)) {
+    return Number(cleaned)
+  }
+  const frac = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/)
+  if (frac) {
+    const denom = Number(frac[2])
+    if (denom !== 0) return Number(frac[1]) / denom
+  }
+  return null
+}
+
+function isPracticeAnswerCorrect(userInput: string, expected: string): boolean {
+  const norm = (s: string) =>
+    s
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/,/g, '.')
+      .replace(/°|%|cm|m|g|l|v|a|w|kj/gi, '')
+  const u = norm(userInput)
+  const e = norm(expected)
+  if (!u) return false
+  if (u === e) return true
+  const uNum = parseNumericToken(u)
+  const eNum = parseNumericToken(e)
+  if (uNum !== null && eNum !== null) {
+    return Math.abs(uNum - eNum) <= 0.02
+  }
+  return false
+}
 
 export function LearnHubClient() {
   const searchParams = useSearchParams()
@@ -67,13 +114,19 @@ export function LearnHubClient() {
   const [selectedLessonId, setSelectedLessonId] = useState<string>(
     initialMatch?.lesson.id || '',
   )
-  const [tab, setTab] = useState<'summary' | 'examples' | 'trick' | 'check'>('examples')
+  const [tab, setTab] = useState<'examples' | 'summary' | 'trick' | 'check'>('examples')
+  const [levelFilter, setLevelFilter] = useState<DifficultyTier | 'ALL'>('ALL')
   const [mobileTreeOpen, setMobileTreeOpen] = useState(false)
   const [speakingTerm, setSpeakingTerm] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [completedIds, setCompletedIds] = useState<string[]>([])
 
-  // Load saved student progress
+  // Interactive practice box state (per practice problem ID)
+  const [practiceInputs, setPracticeInputs] = useState<Record<string, string>>({})
+  const [practiceStatus, setPracticeStatus] = useState<Record<string, 'correct' | 'wrong'>>({})
+  const [openHints, setOpenHints] = useState<Record<string, boolean>>({})
+  const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({})
+
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem('hcm-edumaster-completed-lessons')
@@ -116,12 +169,38 @@ export function LearnHubClient() {
     return null
   }, [chapters, selectedLessonId])
 
+  const filteredProblemTypes = useMemo(() => {
+    if (!activeEntry) return []
+    if (levelFilter === 'ALL') return activeEntry.lesson.problemTypes
+    return activeEntry.lesson.problemTypes.filter((pt) => pt.level === levelFilter)
+  }, [activeEntry, levelFilter])
+
+  const levelCounts = useMemo(() => {
+    const counts: Record<DifficultyTier, number> = {
+      THONG_HIEU: 0,
+      VAN_DUNG: 0,
+      NANG_CAO: 0,
+    }
+    if (!activeEntry) return counts
+    for (const pt of activeEntry.lesson.problemTypes) {
+      counts[pt.level] += 1
+    }
+    return counts
+  }, [activeEntry])
+
   const handleGradeChange = (nextGrade: Grade) => {
     setGrade(nextGrade)
     setSubject('ALL')
     setKhtnSub('ALL')
     setSelectedLessonId('')
+    setLevelFilter('ALL')
     setAnswers({})
+  }
+
+  const handleCheckPractice = (practiceId: string, expectedAnswer: string) => {
+    const val = practiceInputs[practiceId] || ''
+    const ok = isPracticeAnswerCorrect(val, expectedAnswer)
+    setPracticeStatus((prev) => ({ ...prev, [practiceId]: ok ? 'correct' : 'wrong' }))
   }
 
   const speakIupac = (term: string) => {
@@ -145,11 +224,11 @@ export function LearnHubClient() {
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone="blue">Đủ 7 Khối · Lớp 6 → 12</Badge>
             <Badge tone="emerald">
-              {stats.chapters} Chương · {stats.lessons} Bài · {stats.problemTypes} Dạng bài &amp; Ví dụ
+              {stats.chapters} Chương · {stats.lessons} Bài · {stats.problemTypes} Dạng bài · {stats.practiceItems} Bài luyện tập
             </Badge>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            Chương Trình Học &amp; Đủ Dạng Bài Mẫu
+            Chương Trình Học · Đủ Dạng Bài &amp; Luyện Tập
           </h1>
         </div>
 
@@ -214,6 +293,7 @@ export function LearnHubClient() {
               setSubject('ALL')
               setKhtnSub('ALL')
               setSelectedLessonId('')
+              setLevelFilter('ALL')
             }}
             className={cn(
               'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
@@ -232,6 +312,7 @@ export function LearnHubClient() {
                 setSubject(s.code)
                 setKhtnSub('ALL')
                 setSelectedLessonId('')
+                setLevelFilter('ALL')
               }}
               className={cn(
                 'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
@@ -253,6 +334,7 @@ export function LearnHubClient() {
                   onClick={() => {
                     setKhtnSub(sub)
                     setSelectedLessonId('')
+                    setLevelFilter('ALL')
                   }}
                   className={cn(
                     'rounded-full px-2.5 py-1 text-[11px] font-semibold',
@@ -314,12 +396,17 @@ export function LearnHubClient() {
                 {ch.lessons.map((les) => {
                   const active = activeEntry?.lesson.id === les.id
                   const finished = completedIds.includes(les.id)
+                  const pracCount = les.problemTypes.reduce(
+                    (acc, pt) => acc + pt.practiceItems.length,
+                    0,
+                  )
                   return (
                     <button
                       key={les.id}
                       type="button"
                       onClick={() => {
                         setSelectedLessonId(les.id)
+                        setLevelFilter('ALL')
                         setAnswers({})
                         setMobileTreeOpen(false)
                       }}
@@ -335,7 +422,7 @@ export function LearnHubClient() {
                           <MathText text={book === 'KNTT' ? les.titleKntt : les.titleCtst} />
                         </div>
                         <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400">
-                          {les.problemTypes.length} dạng bài · {les.estimatedMinutes} phút
+                          {les.problemTypes.length} dạng bài · {pracCount} bài luyện tập
                         </div>
                       </div>
                       {finished && (
@@ -408,7 +495,7 @@ export function LearnHubClient() {
                   tabs={[
                     {
                       id: 'examples',
-                      label: 'Dạng bài & Ví dụ mẫu',
+                      label: 'Dạng bài & Luyện tập',
                       icon: <ListChecks className="h-3.5 w-3.5 text-blue-500" />,
                       badge: activeEntry.lesson.problemTypes.length,
                     },
@@ -424,60 +511,248 @@ export function LearnHubClient() {
                     },
                     {
                       id: 'check',
-                      label: 'Tự luyện nhanh',
+                      label: 'Trắc nghiệm nhanh',
                       icon: <Sparkles className="h-3.5 w-3.5 text-emerald-500" />,
                     },
                   ]}
                 />
               </div>
 
-              {/* TAB 1 (DEFAULT): DẠNG BÀI & VÍ DỤ MẪU CHI TIẾT */}
+              {/* TAB 1 (DEFAULT): DẠNG BÀI (THÔNG HIỂU -> NÂNG CAO) + VÍ DỤ MẪU + BÀI LUYỆN TẬP */}
               {tab === 'examples' && (
                 <div className="mt-5 space-y-4">
-                  {activeEntry.lesson.problemTypes.map((pt) => (
-                    <div
-                      key={pt.id}
-                      className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/50"
+                  {/* Difficulty Filter Bar */}
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-950/50">
+                    <span className="px-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      Mức độ:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLevelFilter('ALL')}
+                      className={cn(
+                        'rounded-xl px-2.5 py-1 text-xs font-semibold transition-all',
+                        levelFilter === 'ALL'
+                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                          : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300',
+                      )}
                     >
-                      <div className="flex items-center gap-2">
-                        <Badge tone="blue">Dạng bài chuẩn</Badge>
-                        <h3 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
-                          <MathText text={pt.typeName} />
-                        </h3>
-                      </div>
+                      Tất cả ({activeEntry.lesson.problemTypes.length})
+                    </button>
+                    {(['THONG_HIEU', 'VAN_DUNG', 'NANG_CAO'] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setLevelFilter(lvl)}
+                        className={cn(
+                          'rounded-xl px-2.5 py-1 text-xs font-semibold transition-all',
+                          levelFilter === lvl
+                            ? lvl === 'THONG_HIEU'
+                              ? 'bg-emerald-600 text-white'
+                              : lvl === 'VAN_DUNG'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-violet-600 text-white'
+                            : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300',
+                        )}
+                      >
+                        {DIFFICULTY_LABELS[lvl]} ({levelCounts[lvl]})
+                      </button>
+                    ))}
+                  </div>
 
-                      {/* Method Steps */}
-                      <div className="mt-3 rounded-2xl bg-white p-3.5 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300">
-                        <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                          Phương pháp giải nhanh
-                        </div>
-                        <ul className="space-y-1">
-                          {pt.methodSteps.map((step, i) => (
-                            <li key={i} className="flex items-start gap-2">
-                              <span className="font-bold text-blue-600">{i + 1}.</span>
-                              <MathText text={step} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Sample Problem */}
-                      <div className="mt-3 rounded-2xl border border-blue-200/80 bg-blue-50/50 p-3.5 text-sm text-slate-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-100">
-                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                          Ví dụ mẫu
-                        </div>
-                        <MathText text={pt.examplePromptMd} />
-                      </div>
-
-                      {/* Step-by-step Worked Solution */}
-                      <div className="mt-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-emerald-950 sm:text-sm dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-100">
-                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                          Lời giải từng bước chuẩn barem
-                        </div>
-                        <MathText text={pt.exampleSolutionMd} />
-                      </div>
+                  {filteredProblemTypes.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                      Bài này chưa có dạng bài riêng ở mức <b>{levelFilter !== 'ALL' ? DIFFICULTY_LABELS[levelFilter] : ''}</b>. Bấm <b>Tất cả</b> để xem toàn bộ dạng bài nhé!
                     </div>
-                  ))}
+                  ) : (
+                    filteredProblemTypes.map((pt) => (
+                      <div
+                        key={pt.id}
+                        className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/50"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge tone={DIFFICULTY_TONE[pt.level]}>
+                            {DIFFICULTY_LABELS[pt.level]}
+                          </Badge>
+                          <h3 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
+                            <MathText text={pt.typeName} />
+                          </h3>
+                        </div>
+
+                        {/* Method Steps */}
+                        <div className="mt-3 rounded-2xl bg-white p-3.5 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                          <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                            Phương pháp giải nhanh
+                          </div>
+                          <ul className="space-y-1">
+                            {pt.methodSteps.map((step, i) => (
+                              <li key={i} className="flex items-start gap-2">
+                                <span className="font-bold text-blue-600">{i + 1}.</span>
+                                <MathText text={step} />
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Sample Problem */}
+                        <div className="mt-3 rounded-2xl border border-blue-200/80 bg-blue-50/50 p-3.5 text-sm text-slate-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-100">
+                          <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                            Ví dụ mẫu
+                          </div>
+                          <MathText text={pt.examplePromptMd} />
+                        </div>
+
+                        {/* Step-by-step Worked Solution */}
+                        <div className="mt-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-emerald-950 sm:text-sm dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-100">
+                          <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                            Lời giải mẫu chuẩn barem
+                          </div>
+                          <MathText text={pt.exampleSolutionMd} />
+                        </div>
+
+                        {/* Interactive Practice Exercises for this Problem Type */}
+                        {pt.practiceItems.length > 0 && (
+                          <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
+                            <div className="flex items-center justify-between">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                                <PenTool className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
+                                Bài luyện tập tự giải ({pt.practiceItems.length} bài)
+                              </span>
+                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                Tự làm rồi mới mở lời giải nhé!
+                              </span>
+                            </div>
+
+                            {pt.practiceItems.map((item, pIdx) => {
+                              const status = practiceStatus[item.id]
+                              const showHint = !!openHints[item.id]
+                              const showSol = !!openSolutions[item.id]
+                              return (
+                                <div
+                                  key={item.id}
+                                  className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                                        Bài tập {pIdx + 1}
+                                      </span>
+                                      <Badge tone={DIFFICULTY_TONE[item.level]}>
+                                        {DIFFICULTY_LABELS[item.level]}
+                                      </Badge>
+                                    </div>
+                                    {status === 'correct' && (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        <CheckCircle2 className="h-3.5 w-3.5" />
+                                        Chính xác!
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="mt-2 text-xs leading-relaxed text-slate-800 sm:text-sm dark:text-slate-200">
+                                    <MathText text={item.promptMd} />
+                                  </div>
+
+                                  {/* Quick Self-Check Input (when numeric/short answer exists) */}
+                                  {item.expectedAnswer && (
+                                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                                      <input
+                                        type="text"
+                                        value={practiceInputs[item.id] || ''}
+                                        onChange={(e) => {
+                                          const val = e.target.value
+                                          setPracticeInputs((prev) => ({ ...prev, [item.id]: val }))
+                                          if (practiceStatus[item.id]) {
+                                            setPracticeStatus((prev) => {
+                                              const next = { ...prev }
+                                              delete next[item.id]
+                                              return next
+                                            })
+                                          }
+                                        }}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' && item.expectedAnswer) {
+                                            handleCheckPractice(item.id, item.expectedAnswer)
+                                          }
+                                        }}
+                                        placeholder="Nhập đáp số để kiểm tra nhanh..."
+                                        className="h-8 min-w-[180px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                                      />
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() =>
+                                          handleCheckPractice(item.id, item.expectedAnswer!)
+                                        }
+                                      >
+                                        Kiểm tra
+                                      </Button>
+                                    </div>
+                                  )}
+
+                                  {status === 'wrong' && (
+                                    <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                                      <XCircle className="h-3.5 w-3.5" />
+                                      Chưa khớp đáp số — thử bấm Gợi ý hoặc Xem lời giải chi tiết nhé!
+                                    </div>
+                                  )}
+
+                                  {/* Toggle Hint & Solution Buttons */}
+                                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setOpenHints((prev) => ({
+                                          ...prev,
+                                          [item.id]: !prev[item.id],
+                                        }))
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-[11px] font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
+                                    >
+                                      <Lightbulb className="h-3.5 w-3.5" />
+                                      {showHint ? 'Ẩn gợi ý' : 'Gợi ý'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setOpenSolutions((prev) => ({
+                                          ...prev,
+                                          [item.id]: !prev[item.id],
+                                        }))
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                    >
+                                      {showSol ? (
+                                        <EyeOff className="h-3.5 w-3.5" />
+                                      ) : (
+                                        <Eye className="h-3.5 w-3.5" />
+                                      )}
+                                      {showSol ? 'Ẩn lời giải' : 'Xem lời giải chi tiết'}
+                                    </button>
+                                  </div>
+
+                                  {showHint && (
+                                    <div className="mt-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-100">
+                                      <span className="font-bold">Gợi ý: </span>
+                                      <MathText text={item.hintMd} />
+                                    </div>
+                                  )}
+
+                                  {showSol && (
+                                    <div className="mt-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3 text-xs leading-relaxed text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/35 dark:text-emerald-100">
+                                      <div className="mb-1 text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                                        Lời giải chi tiết
+                                      </div>
+                                      <MathText text={item.solutionMd} />
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
 
@@ -607,7 +882,7 @@ export function LearnHubClient() {
                 </div>
               )}
 
-              {/* TAB 4: TỰ LUYỆN NHANH */}
+              {/* TAB 4: TRẮC NGHIỆM NHANH */}
               {tab === 'check' && (
                 <div className="mt-5 space-y-4">
                   {activeEntry.lesson.quickChecks.map((qc, idx) => {

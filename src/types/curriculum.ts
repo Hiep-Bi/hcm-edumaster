@@ -5,12 +5,31 @@ import type {
   SubjectCode,
 } from './domain'
 
+export type DifficultyTier = 'THONG_HIEU' | 'VAN_DUNG' | 'NANG_CAO'
+
+export const DIFFICULTY_LABELS: Record<DifficultyTier, string> = {
+  THONG_HIEU: 'Thông hiểu',
+  VAN_DUNG: 'Vận dụng',
+  NANG_CAO: 'Nâng cao',
+}
+
+export interface PracticeProblem {
+  id: string
+  level: DifficultyTier
+  promptMd: string
+  hintMd: string
+  expectedAnswer?: string // Đáp số ngắn để học sinh tự kiểm tra nhanh (tùy chọn)
+  solutionMd: string
+}
+
 export interface ProblemTypeExample {
   id: string
-  typeName: string // VD: 'Dạng 1: Tìm x thỏa điều kiện chia hết / ƯCLN–BCNN'
-  methodSteps: string[] // Các bước giải ngắn gọn dễ nhớ
-  examplePromptMd: string // Đề bài ví dụ mẫu (hỗ trợ KaTeX)
-  exampleSolutionMd: string // Lời giải chi tiết từng bước chuẩn barem
+  typeName: string
+  level: DifficultyTier
+  methodSteps: string[]
+  examplePromptMd: string
+  exampleSolutionMd: string
+  practiceItems: PracticeProblem[]
 }
 
 export interface CurriculumLesson {

@@ -56,12 +56,16 @@ export function getCurriculumStats() {
   let chapters = 0
   let lessons = 0
   let problemTypes = 0
+  let practiceItems = 0
   for (const ch of ALL_CHAPTERS) {
     chapters += 1
     for (const l of ch.lessons) {
       lessons += 1
       problemTypes += l.problemTypes.length
+      for (const pt of l.problemTypes) {
+        practiceItems += pt.practiceItems.length
+      }
     }
   }
-  return { grades: 7, chapters, lessons, problemTypes }
+  return { grades: 7, chapters, lessons, problemTypes, practiceItems }
 }
