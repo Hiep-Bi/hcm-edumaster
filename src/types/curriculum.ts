@@ -63,6 +63,7 @@ export interface CurriculumLesson {
 export interface CurriculumChapter {
   id: string
   grade: Grade
+  semester?: 1 | 2
   subjectCode: SubjectCode
   subDiscipline?: KhtnSubDiscipline
   chapterNumber: number

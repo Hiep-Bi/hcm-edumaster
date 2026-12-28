@@ -17,9 +17,12 @@ import {
   Layers,
   Lightbulb,
   ListChecks,
+  Loader2,
   PenTool,
+  Search,
   Sparkles,
   Volume2,
+  X,
   XCircle,
   Zap,
 } from 'lucide-react'
@@ -32,13 +35,16 @@ import {
 } from '@/types/domain'
 import {
   DIFFICULTY_LABELS,
+  type CurriculumChapter,
   type DifficultyTier,
 } from '@/types/curriculum'
 import { GRADES, getSubjectsForGrade } from '@/lib/curriculum-data'
 import {
-  findLessonById,
-  getChaptersFor,
+  filterChapters,
+  findLessonInChapters,
   getCurriculumStats,
+  loadGradeCurriculum,
+  resolveGradeForLessonId,
 } from '@/data/curriculum'
 import { MathText } from '@/components/math-text'
 import { AnimatedTabs, SpotlightCard } from '@/components/aceternity/ui'
@@ -88,32 +94,34 @@ export function LearnHubClient() {
   const searchParams = useSearchParams()
   const stats = useMemo(() => getCurriculumStats(), [])
 
-  const initialMatch = useMemo(() => {
-    const lessonParam = searchParams.get('lesson')
-    if (lessonParam) return findLessonById(lessonParam)
-    return null
-  }, [searchParams])
+  const lessonParam = searchParams.get('lesson') || ''
 
   const initialGrade = useMemo<Grade>(() => {
-    if (initialMatch) return initialMatch.chapter.grade
+    if (lessonParam) {
+      const resolved = resolveGradeForLessonId(lessonParam)
+      if (resolved) return resolved
+    }
     const raw = Number(searchParams.get('grade'))
     if (raw >= 6 && raw <= 12) return raw as Grade
     return 9
-  }, [initialMatch, searchParams])
+  }, [lessonParam, searchParams])
 
   const [grade, setGrade] = useState<Grade>(initialGrade)
+  const [gradeChapters, setGradeChapters] = useState<CurriculumChapter[]>([])
+  const [loadingGrade, setLoadingGrade] = useState(true)
+
   const [subject, setSubject] = useState<SubjectCode | 'ALL'>(() => {
-    if (initialMatch) return initialMatch.chapter.subjectCode
     const s = searchParams.get('subject') as SubjectCode | null
     return s || 'ALL'
   })
   const [khtnSub, setKhtnSub] = useState<KhtnSubDiscipline | 'ALL'>('ALL')
+  const [semester, setSemester] = useState<1 | 2 | 'ALL'>('ALL')
+  const [searchQuery, setSearchQuery] = useState('')
   const [book, setBook] = useState<TextbookSeries>(
     searchParams.get('book') === 'CTST' ? 'CTST' : 'KNTT',
   )
-  const [selectedLessonId, setSelectedLessonId] = useState<string>(
-    initialMatch?.lesson.id || '',
-  )
+  const [selectedLessonId, setSelectedLessonId] = useState<string>(lessonParam)
+  const [expandedChapterId, setExpandedChapterId] = useState<string>('')
   const [tab, setTab] = useState<'examples' | 'summary' | 'trick' | 'check'>('examples')
   const [levelFilter, setLevelFilter] = useState<DifficultyTier | 'ALL'>('ALL')
   const [mobileTreeOpen, setMobileTreeOpen] = useState(false)
@@ -126,6 +134,34 @@ export function LearnHubClient() {
   const [practiceStatus, setPracticeStatus] = useState<Record<string, 'correct' | 'wrong'>>({})
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({})
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({})
+
+  // Lazy-load the selected grade's full SGK curriculum chunk
+  useEffect(() => {
+    let cancelled = false
+    setLoadingGrade(true)
+    loadGradeCurriculum(grade).then((loaded) => {
+      if (cancelled) return
+      setGradeChapters(loaded)
+      setLoadingGrade(false)
+      if (lessonParam) {
+        const match = findLessonInChapters(loaded, lessonParam)
+        if (match) {
+          setSubject(match.chapter.subjectCode)
+          setSelectedLessonId(match.lesson.id)
+          setExpandedChapterId(match.chapter.id)
+          return
+        }
+      }
+      if (loaded[0]) {
+        setExpandedChapterId((prev) =>
+          loaded.some((c) => c.id === prev) ? prev : loaded[0].id,
+        )
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [grade, lessonParam])
 
   useEffect(() => {
     try {
@@ -153,8 +189,14 @@ export function LearnHubClient() {
   const gradeSubjects = useMemo(() => getSubjectsForGrade(grade), [grade])
 
   const chapters = useMemo(
-    () => getChaptersFor(grade, subject, khtnSub),
-    [grade, subject, khtnSub],
+    () =>
+      filterChapters(gradeChapters, {
+        subjectCode: subject,
+        subDiscipline: khtnSub,
+        semester,
+        query: searchQuery,
+      }),
+    [gradeChapters, subject, khtnSub, semester, searchQuery],
   )
 
   const activeEntry = useMemo(() => {
@@ -192,7 +234,10 @@ export function LearnHubClient() {
     setGrade(nextGrade)
     setSubject('ALL')
     setKhtnSub('ALL')
+    setSemester('ALL')
+    setSearchQuery('')
     setSelectedLessonId('')
+    setExpandedChapterId('')
     setLevelFilter('ALL')
     setAnswers({})
   }
@@ -215,6 +260,10 @@ export function LearnHubClient() {
   }
 
   const isDone = activeEntry ? completedIds.includes(activeEntry.lesson.id) : false
+  const effectiveExpandedId =
+    expandedChapterId && chapters.some((c) => c.id === expandedChapterId)
+      ? expandedChapterId
+      : activeEntry?.chapter.id || chapters[0]?.id || ''
 
   return (
     <div className="space-y-5 pb-24 md:pb-8">
@@ -222,13 +271,13 @@ export function LearnHubClient() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone="blue">Đủ 7 Khối · Lớp 6 → 12</Badge>
+            <Badge tone="blue">100% Chuẩn Mục Lục SGK 2018 · Lớp 6 → 12</Badge>
             <Badge tone="emerald">
-              {stats.chapters} Chương · {stats.lessons} Bài · {stats.problemTypes} Dạng bài · {stats.practiceItems} Bài luyện tập
+              {stats.chapters} Chương · {stats.lessons} Bài · {stats.problemTypes.toLocaleString('vi-VN')} Dạng bài · {stats.practiceItems.toLocaleString('vi-VN')} Bài luyện tập
             </Badge>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            Chương Trình Học · Đủ Dạng Bài &amp; Luyện Tập
+            Chương Trình SGK Đầy Đủ (HK1 + HK2)
           </h1>
         </div>
 
@@ -262,96 +311,144 @@ export function LearnHubClient() {
         </div>
       </div>
 
-      {/* Filter Bar: Grades 6-12 + Subjects */}
+      {/* Filter Bar: Grades 6-12 + Subjects + Semester (HK1/HK2) + Instant Search */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         {/* Grade pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Khối:</span>
-          {GRADES.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => handleGradeChange(g)}
-              className={cn(
-                'rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
-                grade === g
-                  ? 'bg-slate-950 text-white dark:bg-blue-600'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300',
-              )}
-            >
-              Lớp {g}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Khối:</span>
+            {GRADES.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => handleGradeChange(g)}
+                className={cn(
+                  'rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
+                  grade === g
+                    ? 'bg-slate-950 text-white dark:bg-blue-600'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300',
+                )}
+              >
+                Lớp {g}
+              </button>
+            ))}
+          </div>
+
+          {/* Semester Filter (HK1 / HK2) */}
+          <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs dark:border-slate-800 dark:bg-slate-950">
+            {(['ALL', 1, 2] as const).map((sem) => (
+              <button
+                key={String(sem)}
+                type="button"
+                onClick={() => {
+                  setSemester(sem)
+                  setSelectedLessonId('')
+                }}
+                className={cn(
+                  'rounded-lg px-2.5 py-1 font-semibold transition-all',
+                  semester === sem
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+                )}
+              >
+                {sem === 'ALL' ? 'Cả năm' : `HK${sem}`}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Subject pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Môn:</span>
-          <button
-            type="button"
-            onClick={() => {
-              setSubject('ALL')
-              setKhtnSub('ALL')
-              setSelectedLessonId('')
-              setLevelFilter('ALL')
-            }}
-            className={cn(
-              'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
-              subject === 'ALL'
-                ? 'bg-blue-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
-            )}
-          >
-            Tất cả môn Lớp {grade}
-          </button>
-          {gradeSubjects.map((s) => (
+        {/* Subject pills + Search Box */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Môn:</span>
             <button
-              key={s.code}
               type="button"
               onClick={() => {
-                setSubject(s.code)
+                setSubject('ALL')
                 setKhtnSub('ALL')
                 setSelectedLessonId('')
                 setLevelFilter('ALL')
               }}
               className={cn(
                 'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
-                subject === s.code
+                subject === 'ALL'
                   ? 'bg-blue-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+                  : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
               )}
             >
-              {s.shortName}
+              Tất cả ({gradeChapters.length} chương)
             </button>
-          ))}
+            {gradeSubjects.map((s) => (
+              <button
+                key={s.code}
+                type="button"
+                onClick={() => {
+                  setSubject(s.code)
+                  setKhtnSub('ALL')
+                  setSelectedLessonId('')
+                  setLevelFilter('ALL')
+                }}
+                className={cn(
+                  'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
+                  subject === s.code
+                    ? 'bg-blue-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+                )}
+              >
+                {s.shortName}
+              </button>
+            ))}
 
-          {subject === 'KHTN' && (
-            <div className="ml-1 flex flex-wrap gap-1">
-              {(['ALL', 'VAT_LI', 'HOA_HOC', 'SINH_HOC'] as const).map((sub) => (
-                <button
-                  key={sub}
-                  type="button"
-                  onClick={() => {
-                    setKhtnSub(sub)
-                    setSelectedLessonId('')
-                    setLevelFilter('ALL')
-                  }}
-                  className={cn(
-                    'rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                    khtnSub === sub
-                      ? 'bg-teal-600 text-white'
-                      : 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
-                  )}
-                >
-                  {sub === 'ALL' ? 'Lí · Hóa · Sinh' : KHTN_SUB_LABELS[sub]}
-                </button>
-              ))}
-            </div>
-          )}
+            {subject === 'KHTN' && (
+              <div className="ml-1 flex flex-wrap gap-1">
+                {(['ALL', 'VAT_LI', 'HOA_HOC', 'SINH_HOC'] as const).map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => {
+                      setKhtnSub(sub)
+                      setSelectedLessonId('')
+                      setLevelFilter('ALL')
+                    }}
+                    className={cn(
+                      'rounded-full px-2.5 py-1 text-[11px] font-semibold',
+                      khtnSub === sub
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
+                    )}
+                  >
+                    {sub === 'ALL' ? 'Lí · Hóa · Sinh' : KHTN_SUB_LABELS[sub]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Quick Search Input */}
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm chương, bài, dạng bài..."
+              className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pr-8 pl-8 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                aria-label="Xóa tìm kiếm"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Main 2-Column Layout: Chapter-Lesson Tree + Active Lesson Stage */}
+      {/* Main 2-Column Layout: Collapsible Chapter Accordion Tree + Active Lesson Stage */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Mobile Collapsible Chapter Picker */}
         <div className="lg:hidden">
@@ -362,89 +459,142 @@ export function LearnHubClient() {
           >
             <span className="inline-flex items-center gap-2">
               <Layers className="h-4 w-4 text-blue-600" />
-              Chọn Chương &amp; Bài học Lớp {grade} ({chapters.length} chương)
+              Mục lục Lớp {grade} ({chapters.length} chương phù hợp)
             </span>
             {mobileTreeOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         </div>
 
-        {/* Left Sidebar: Chapter -> Lesson Tree */}
+        {/* Left Sidebar: Scrollable Collapsible Chapter -> Lesson Tree */}
         <aside
           className={cn(
-            'space-y-3 lg:col-span-4 lg:block',
+            'space-y-2 lg:col-span-4 lg:block lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1',
             mobileTreeOpen ? 'block' : 'hidden',
           )}
         >
-          {chapters.map((ch) => (
-            <div
-              key={ch.id}
-              className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-bold uppercase tracking-wider">
-                <span className="text-blue-600 dark:text-blue-400">
-                  {book === 'KNTT' ? `Chương ${ch.chapterNumber}` : ch.ctstRef}
-                </span>
-                {ch.subDiscipline && (
-                  <Badge tone="emerald">{KHTN_SUB_LABELS[ch.subDiscipline]}</Badge>
-                )}
-              </div>
-              <div className="mt-1 text-xs font-bold leading-snug text-slate-900 dark:text-white">
-                <MathText text={book === 'KNTT' ? ch.titleKntt : ch.titleCtst} />
-              </div>
-
-              <div className="mt-3 space-y-1.5">
-                {ch.lessons.map((les) => {
-                  const active = activeEntry?.lesson.id === les.id
-                  const finished = completedIds.includes(les.id)
-                  const pracCount = les.problemTypes.reduce(
-                    (acc, pt) => acc + pt.practiceItems.length,
-                    0,
-                  )
-                  return (
-                    <button
-                      key={les.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedLessonId(les.id)
-                        setLevelFilter('ALL')
-                        setAnswers({})
-                        setMobileTreeOpen(false)
-                      }}
-                      className={cn(
-                        'flex w-full items-start justify-between gap-2 rounded-2xl border p-3 text-left text-xs transition-all',
-                        active
-                          ? 'border-blue-600 bg-blue-50 font-semibold text-blue-900 dark:border-blue-400 dark:bg-blue-950/60 dark:text-blue-200'
-                          : 'border-slate-200/70 bg-slate-50/70 text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300',
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <div className="line-clamp-2 leading-snug">
-                          <MathText text={book === 'KNTT' ? les.titleKntt : les.titleCtst} />
-                        </div>
-                        <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400">
-                          {les.problemTypes.length} dạng bài · {pracCount} bài luyện tập
-                        </div>
-                      </div>
-                      {finished && (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
+          {loadingGrade ? (
+            <div className="flex items-center justify-center gap-2 rounded-3xl border border-slate-200 bg-white p-8 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+              <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+              Đang tải đủ mục lục SGK Lớp {grade}...
             </div>
-          ))}
+          ) : chapters.length === 0 ? (
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+              Không tìm thấy chương phù hợp từ khóa <b>&ldquo;{searchQuery}&rdquo;</b>.
+            </div>
+          ) : (
+            chapters.map((ch) => {
+              const isExpanded = searchQuery.trim().length > 0 || effectiveExpandedId === ch.id
+              const hasActiveLesson = activeEntry?.chapter.id === ch.id
+              return (
+                <div
+                  key={ch.id}
+                  className={cn(
+                    'rounded-2xl border bg-white transition-all dark:bg-slate-900',
+                    hasActiveLesson
+                      ? 'border-blue-400/80 shadow-xs dark:border-blue-500/50'
+                      : 'border-slate-200 dark:border-slate-800',
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedChapterId((prev) => (prev === ch.id ? '' : ch.id))
+                    }
+                    className="flex w-full items-start justify-between gap-2 p-3.5 text-left"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                        <span className="text-blue-600 dark:text-blue-400">
+                          {book === 'KNTT' ? `Chương ${ch.chapterNumber}` : ch.ctstRef}
+                        </span>
+                        {ch.semester && (
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            HK{ch.semester}
+                          </span>
+                        )}
+                        {ch.subDiscipline && (
+                          <Badge tone="emerald">{KHTN_SUB_LABELS[ch.subDiscipline]}</Badge>
+                        )}
+                      </div>
+                      <div className="mt-1 text-xs font-bold leading-snug text-slate-900 dark:text-white">
+                        <MathText text={book === 'KNTT' ? ch.titleKntt : ch.titleCtst} />
+                      </div>
+                    </div>
+                    {isExpanded ? (
+                      <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+                    )}
+                  </button>
+
+                  {isExpanded && (
+                    <div className="space-y-1.5 border-t border-slate-100 px-3 pb-3 pt-2.5 dark:border-slate-800">
+                      {ch.lessons.map((les) => {
+                        const active = activeEntry?.lesson.id === les.id
+                        const finished = completedIds.includes(les.id)
+                        const pracCount = les.problemTypes.reduce(
+                          (acc, pt) => acc + pt.practiceItems.length,
+                          0,
+                        )
+                        return (
+                          <button
+                            key={les.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedLessonId(les.id)
+                              setExpandedChapterId(ch.id)
+                              setLevelFilter('ALL')
+                              setAnswers({})
+                              setMobileTreeOpen(false)
+                            }}
+                            className={cn(
+                              'flex w-full items-start justify-between gap-2 rounded-xl border p-2.5 text-left text-xs transition-all',
+                              active
+                                ? 'border-blue-600 bg-blue-50 font-semibold text-blue-900 dark:border-blue-400 dark:bg-blue-950/60 dark:text-blue-200'
+                                : 'border-slate-200/70 bg-slate-50/70 text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300',
+                            )}
+                          >
+                            <div className="min-w-0">
+                              <div className="line-clamp-2 leading-snug">
+                                <MathText
+                                  text={book === 'KNTT' ? les.titleKntt : les.titleCtst}
+                                />
+                              </div>
+                              <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400">
+                                {les.problemTypes.length} dạng · {pracCount} bài tập
+                              </div>
+                            </div>
+                            {finished && (
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )
+            })
+          )}
         </aside>
 
         {/* Right Stage: Active Lesson with 4 Tabs */}
         <div className="lg:col-span-8">
-          {activeEntry ? (
+          {loadingGrade ? (
+            <div className="flex min-h-[320px] items-center justify-center gap-2 rounded-3xl border border-slate-200 bg-white p-8 text-sm font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+              <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+              Đang tải bài học SGK Lớp {grade}...
+            </div>
+          ) : activeEntry ? (
             <SpotlightCard className="p-5 sm:p-6">
               {/* Lesson Title + Progress Toggle */}
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone="blue">Lớp {activeEntry.chapter.grade}</Badge>
+                    {activeEntry.chapter.semester && (
+                      <Badge tone="amber">Học kì {activeEntry.chapter.semester}</Badge>
+                    )}
                     <Badge tone="slate">
                       {book === 'KNTT'
                         ? `KNTT · Chương ${activeEntry.chapter.chapterNumber}`
@@ -612,7 +762,7 @@ export function LearnHubClient() {
                         {/* Interactive Practice Exercises for this Problem Type */}
                         {pt.practiceItems.length > 0 && (
                           <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-1">
                               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
                                 <PenTool className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
                                 Bài luyện tập tự giải ({pt.practiceItems.length} bài)
@@ -652,7 +802,6 @@ export function LearnHubClient() {
                                     <MathText text={item.promptMd} />
                                   </div>
 
-                                  {/* Quick Self-Check Input (when numeric/short answer exists) */}
                                   {item.expectedAnswer && (
                                     <div className="mt-3 flex flex-wrap items-center gap-2">
                                       <input
@@ -696,7 +845,6 @@ export function LearnHubClient() {
                                     </div>
                                   )}
 
-                                  {/* Toggle Hint & Solution Buttons */}
                                   <div className="mt-3 flex flex-wrap items-center gap-2">
                                     <button
                                       type="button"
