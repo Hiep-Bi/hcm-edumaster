@@ -1,106 +1,128 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   Clock,
   Flame,
+  Layers,
+  ListChecks,
   Sparkles,
   Volume2,
   XCircle,
   Zap,
 } from 'lucide-react'
-import { SEED_LESSONS, type SeedLesson } from '@/data/seed-lessons'
-import type { TextbookSeries } from '@/types/domain'
+import {
+  type Grade,
+  type KhtnSubDiscipline,
+  type SubjectCode,
+  type TextbookSeries,
+  KHTN_SUB_LABELS,
+} from '@/types/domain'
+import { GRADES, getSubjectsForGrade } from '@/lib/curriculum-data'
+import {
+  findLessonById,
+  getChaptersFor,
+  getCurriculumStats,
+} from '@/data/curriculum'
 import { MathText } from '@/components/math-text'
 import { AnimatedTabs, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
 import { cn } from '@/lib/utils'
 
-function LessonDiagram({ type }: { type?: SeedLesson['diagramType'] }) {
-  if (!type) return null
-  if (type === 'parabola') {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Minh họa trực quan · Parabol y = ½x²
-        </div>
-        <svg viewBox="0 0 320 130" className="mx-auto h-32 w-full max-w-sm">
-          <line x1="20" y1="108" x2="300" y2="108" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
-          <line x1="160" y1="12" x2="160" y2="122" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
-          <path d="M 50 20 Q 160 196 270 20" fill="none" stroke="#2563eb" strokeWidth="2.8" />
-          <line x1="72" y1="44" x2="248" y2="44" stroke="#e11d48" strokeDasharray="4 4" />
-          <circle cx="80" cy="44" r="4.5" fill="#e11d48" />
-          <circle cx="240" cy="44" r="4.5" fill="#e11d48" />
-          <text x="36" y="40" fontSize="10" fill="#e11d48" fontWeight="700">M₂(-4; 8)</text>
-          <text x="246" y="40" fontSize="10" fill="#e11d48" fontWeight="700">M₁(4; 8)</text>
-          <text x="164" y="121" fontSize="10" fill="currentColor">O(0;0)</text>
-        </svg>
-      </div>
-    )
-  }
-  if (type === 'pvt') {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Mẹo 3 giây · Hệ (p, T): Đường dốc hơn → Thể tích V nhỏ hơn (V₁ &lt; V₂)
-        </div>
-        <svg viewBox="0 0 320 130" className="mx-auto h-32 w-full max-w-sm">
-          <line x1="40" y1="108" x2="290" y2="108" stroke="currentColor" strokeWidth="1.4" />
-          <line x1="40" y1="15" x2="40" y2="108" stroke="currentColor" strokeWidth="1.4" />
-          <line x1="40" y1="108" x2="210" y2="22" stroke="#2563eb" strokeWidth="2.5" />
-          <line x1="40" y1="108" x2="265" y2="56" stroke="#10b981" strokeWidth="2.5" />
-          <text x="214" y="25" fontSize="11" fill="#2563eb" fontWeight="700">V₁ (nhỏ hơn)</text>
-          <text x="268" y="60" fontSize="11" fill="#10b981" fontWeight="700">V₂ (lớn hơn)</text>
-          <text x="46" y="20" fontSize="10" fill="currentColor">p</text>
-          <text x="278" y="122" fontSize="10" fill="currentColor">T (K)</text>
-        </svg>
-      </div>
-    )
-  }
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-      <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        2 Vùng sóng vàng Phổ hồng ngoại IR (cm⁻¹)
-      </div>
-      <svg viewBox="0 0 340 120" className="mx-auto h-28 w-full max-w-md">
-        <line x1="25" y1="22" x2="320" y2="22" stroke="currentColor" strokeWidth="1" opacity="0.3" />
-        <line x1="25" y1="100" x2="320" y2="100" stroke="currentColor" strokeWidth="1.3" />
-        <path
-          d="M 28 24 L 68 24 Q 95 88 122 24 L 210 24 L 222 92 L 234 24 L 315 24"
-          fill="none"
-          stroke="#059669"
-          strokeWidth="2.4"
-        />
-        <text x="64" y="96" fontSize="10" fill="#e11d48" fontWeight="700">3300–3600 (-OH rộng)</text>
-        <text x="195" y="114" fontSize="10" fill="#2563eb" fontWeight="700">1700 (C=O nhọn)</text>
-      </svg>
-    </div>
-  )
-}
-
 export function LearnHubClient() {
   const searchParams = useSearchParams()
-  const initialLesson = searchParams.get('lesson')
-  const initialBook = (searchParams.get('book') as TextbookSeries | null) || 'KNTT'
+  const stats = useMemo(() => getCurriculumStats(), [])
 
-  const [book, setBook] = useState<TextbookSeries>(initialBook === 'CTST' ? 'CTST' : 'KNTT')
-  const [selectedId, setSelectedId] = useState<string>(
-    SEED_LESSONS.some((l) => l.id === initialLesson) ? (initialLesson as string) : SEED_LESSONS[0].id,
+  const initialMatch = useMemo(() => {
+    const lessonParam = searchParams.get('lesson')
+    if (lessonParam) return findLessonById(lessonParam)
+    return null
+  }, [searchParams])
+
+  const initialGrade = useMemo<Grade>(() => {
+    if (initialMatch) return initialMatch.chapter.grade
+    const raw = Number(searchParams.get('grade'))
+    if (raw >= 6 && raw <= 12) return raw as Grade
+    return 9
+  }, [initialMatch, searchParams])
+
+  const [grade, setGrade] = useState<Grade>(initialGrade)
+  const [subject, setSubject] = useState<SubjectCode | 'ALL'>(() => {
+    if (initialMatch) return initialMatch.chapter.subjectCode
+    const s = searchParams.get('subject') as SubjectCode | null
+    return s || 'ALL'
+  })
+  const [khtnSub, setKhtnSub] = useState<KhtnSubDiscipline | 'ALL'>('ALL')
+  const [book, setBook] = useState<TextbookSeries>(
+    searchParams.get('book') === 'CTST' ? 'CTST' : 'KNTT',
   )
-  const [tab, setTab] = useState<'summary' | 'trick' | 'check'>('summary')
+  const [selectedLessonId, setSelectedLessonId] = useState<string>(
+    initialMatch?.lesson.id || '',
+  )
+  const [tab, setTab] = useState<'summary' | 'examples' | 'trick' | 'check'>('examples')
+  const [mobileTreeOpen, setMobileTreeOpen] = useState(false)
   const [speakingTerm, setSpeakingTerm] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, number>>({})
+  const [completedIds, setCompletedIds] = useState<string[]>([])
 
-  const lesson = useMemo(
-    () => SEED_LESSONS.find((l) => l.id === selectedId) ?? SEED_LESSONS[0],
-    [selectedId],
+  // Load saved student progress
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('hcm-edumaster-completed-lessons')
+      if (raw) setCompletedIds(JSON.parse(raw))
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const toggleCompleted = (lessonId: string) => {
+    setCompletedIds((prev) => {
+      const next = prev.includes(lessonId)
+        ? prev.filter((id) => id !== lessonId)
+        : [...prev, lessonId]
+      try {
+        window.localStorage.setItem('hcm-edumaster-completed-lessons', JSON.stringify(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
+
+  const gradeSubjects = useMemo(() => getSubjectsForGrade(grade), [grade])
+
+  const chapters = useMemo(
+    () => getChaptersFor(grade, subject, khtnSub),
+    [grade, subject, khtnSub],
   )
+
+  const activeEntry = useMemo(() => {
+    for (const ch of chapters) {
+      const found = ch.lessons.find((l) => l.id === selectedLessonId)
+      if (found) return { chapter: ch, lesson: found }
+    }
+    const firstCh = chapters[0]
+    if (firstCh && firstCh.lessons[0]) {
+      return { chapter: firstCh, lesson: firstCh.lessons[0] }
+    }
+    return null
+  }, [chapters, selectedLessonId])
+
+  const handleGradeChange = (nextGrade: Grade) => {
+    setGrade(nextGrade)
+    setSubject('ALL')
+    setKhtnSub('ALL')
+    setSelectedLessonId('')
+    setAnswers({})
+  }
 
   const speakIupac = (term: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -113,299 +135,561 @@ export function LearnHubClient() {
     window.speechSynthesis.speak(utter)
   }
 
+  const isDone = activeEntry ? completedIds.includes(activeEntry.lesson.id) : false
+
   return (
     <div className="space-y-5 pb-24 md:pb-8">
-      {/* Header + Book Toggle */}
+      {/* Compact Header & Progress */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Badge tone="amber">Học 3 Phút · Mẹo Giải Nhanh 45 Giây</Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="blue">Đủ 7 Khối · Lớp 6 → 12</Badge>
+            <Badge tone="emerald">
+              {stats.chapters} Chương · {stats.lessons} Bài · {stats.problemTypes} Dạng bài &amp; Ví dụ
+            </Badge>
+          </div>
           <h1 className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            Kho Kiến Thức Đỉnh Cao
+            Chương Trình Học &amp; Đủ Dạng Bài Mẫu
           </h1>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-slate-800 dark:bg-slate-900">
-          <button
-            type="button"
-            onClick={() => setBook('KNTT')}
-            className={cn(
-              'rounded-lg px-3 py-1.5 font-semibold',
-              book === 'KNTT'
-                ? 'bg-white text-blue-700 shadow-xs dark:bg-slate-800 dark:text-blue-300'
-                : 'text-slate-500',
-            )}
-          >
-            SGK KNTT
-          </button>
-          <button
-            type="button"
-            onClick={() => setBook('CTST')}
-            className={cn(
-              'rounded-lg px-3 py-1.5 font-semibold',
-              book === 'CTST'
-                ? 'bg-white text-rose-600 shadow-xs dark:bg-slate-800 dark:text-rose-300'
-                : 'text-slate-500',
-            )}
-          >
-            CTST TP.HCM
-          </button>
-        </div>
-      </div>
 
-      {/* Horizontal Lesson Picker Strip */}
-      <div className="flex gap-2.5 overflow-x-auto pb-1">
-        {SEED_LESSONS.map((item) => {
-          const active = item.id === lesson.id
-          return (
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-slate-800 dark:bg-slate-900">
             <button
-              key={item.id}
               type="button"
-              onClick={() => {
-                setSelectedId(item.id)
-                setAnswers({})
-              }}
+              onClick={() => setBook('KNTT')}
               className={cn(
-                'shrink-0 rounded-2xl border px-4 py-2.5 text-left transition-all',
-                active
-                  ? 'border-blue-600 bg-blue-50 text-slate-900 shadow-xs dark:border-blue-400 dark:bg-blue-950/60 dark:text-white'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
+                'rounded-lg px-3 py-1.5 font-semibold',
+                book === 'KNTT'
+                  ? 'bg-white text-blue-700 shadow-xs dark:bg-slate-800 dark:text-blue-300'
+                  : 'text-slate-500',
               )}
             >
-              <div className="text-[10.5px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">
-                {item.subjectLabel}
-              </div>
-              <div className="mt-0.5 max-w-[230px] truncate text-xs font-bold">
-                <MathText text={book === 'KNTT' ? item.titleKntt : item.titleCtst} />
-              </div>
+              SGK KNTT
             </button>
-          )
-        })}
+            <button
+              type="button"
+              onClick={() => setBook('CTST')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 font-semibold',
+                book === 'CTST'
+                  ? 'bg-white text-rose-600 shadow-xs dark:bg-slate-800 dark:text-rose-300'
+                  : 'text-slate-500',
+              )}
+            >
+              CTST TP.HCM
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Active Lesson Card */}
-      <SpotlightCard className="p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="blue">{lesson.subjectLabel}</Badge>
-              <Badge tone="slate">{book === 'KNTT' ? 'Chuẩn KNTT' : lesson.ctstRef}</Badge>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-                <Clock className="h-3.5 w-3.5" />
-                {lesson.estimatedMinutes} phút đọc
-              </span>
-            </div>
-            <h2 className="mt-2.5 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
-              <MathText text={book === 'KNTT' ? lesson.titleKntt : lesson.titleCtst} />
-            </h2>
-          </div>
-
-          <AnimatedTabs
-            layoutId="learn-tabs"
-            activeTab={tab}
-            onChange={setTab}
-            tabs={[
-              { id: 'summary', label: 'Tóm tắt 3 phút', icon: <BookOpen className="h-3.5 w-3.5" /> },
-              { id: 'trick', label: 'Mẹo 45s vs 5p', icon: <Flame className="h-3.5 w-3.5 text-amber-500" /> },
-              { id: 'check', label: 'Kiểm tra nhanh', icon: <Sparkles className="h-3.5 w-3.5 text-blue-500" /> },
-            ]}
-          />
+      {/* Filter Bar: Grades 6-12 + Subjects */}
+      <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        {/* Grade pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Khối:</span>
+          {GRADES.map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => handleGradeChange(g)}
+              className={cn(
+                'rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
+                grade === g
+                  ? 'bg-slate-950 text-white dark:bg-blue-600'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300',
+              )}
+            >
+              Lớp {g}
+            </button>
+          ))}
         </div>
 
-        {/* TAB 1: TÓM TẮT 3 PHÚT */}
-        {tab === 'summary' && (
-          <div className="mt-5 space-y-5">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {lesson.formulas.map((f) => (
-                <div
-                  key={f.label}
-                  className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 dark:border-blue-900/50 dark:bg-blue-950/30"
+        {/* Subject pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Môn:</span>
+          <button
+            type="button"
+            onClick={() => {
+              setSubject('ALL')
+              setKhtnSub('ALL')
+              setSelectedLessonId('')
+            }}
+            className={cn(
+              'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
+              subject === 'ALL'
+                ? 'bg-blue-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+            )}
+          >
+            Tất cả môn Lớp {grade}
+          </button>
+          {gradeSubjects.map((s) => (
+            <button
+              key={s.code}
+              type="button"
+              onClick={() => {
+                setSubject(s.code)
+                setKhtnSub('ALL')
+                setSelectedLessonId('')
+              }}
+              className={cn(
+                'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all',
+                subject === s.code
+                  ? 'bg-blue-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+              )}
+            >
+              {s.shortName}
+            </button>
+          ))}
+
+          {subject === 'KHTN' && (
+            <div className="ml-1 flex flex-wrap gap-1">
+              {(['ALL', 'VAT_LI', 'HOA_HOC', 'SINH_HOC'] as const).map((sub) => (
+                <button
+                  key={sub}
+                  type="button"
+                  onClick={() => {
+                    setKhtnSub(sub)
+                    setSelectedLessonId('')
+                  }}
+                  className={cn(
+                    'rounded-full px-2.5 py-1 text-[11px] font-semibold',
+                    khtnSub === sub
+                      ? 'bg-teal-600 text-white'
+                      : 'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
+                  )}
                 >
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                    {f.label}
-                  </div>
-                  <div className="mt-2 overflow-x-auto pb-1 text-base font-bold text-slate-900 dark:text-white">
-                    <MathText text={f.latex} />
-                  </div>
-                  <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{f.note}</div>
-                </div>
+                  {sub === 'ALL' ? 'Lí · Hóa · Sinh' : KHTN_SUB_LABELS[sub]}
+                </button>
               ))}
             </div>
+          )}
+        </div>
+      </div>
 
-            <div className="space-y-2.5">
-              {lesson.summaryBullets.map((b, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-200"
-                >
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <MathText text={b} />
-                </div>
-              ))}
-            </div>
+      {/* Main 2-Column Layout: Chapter-Lesson Tree + Active Lesson Stage */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Mobile Collapsible Chapter Picker */}
+        <div className="lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileTreeOpen((o) => !o)}
+            className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Layers className="h-4 w-4 text-blue-600" />
+              Chọn Chương &amp; Bài học Lớp {grade} ({chapters.length} chương)
+            </span>
+            {mobileTreeOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+        </div>
 
-            <LessonDiagram type={lesson.diagramType} />
+        {/* Left Sidebar: Chapter -> Lesson Tree */}
+        <aside
+          className={cn(
+            'space-y-3 lg:col-span-4 lg:block',
+            mobileTreeOpen ? 'block' : 'hidden',
+          )}
+        >
+          {chapters.map((ch) => (
+            <div
+              key={ch.id}
+              className="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-bold uppercase tracking-wider">
+                <span className="text-blue-600 dark:text-blue-400">
+                  {book === 'KNTT' ? `Chương ${ch.chapterNumber}` : ch.ctstRef}
+                </span>
+                {ch.subDiscipline && (
+                  <Badge tone="emerald">{KHTN_SUB_LABELS[ch.subDiscipline]}</Badge>
+                )}
+              </div>
+              <div className="mt-1 text-xs font-bold leading-snug text-slate-900 dark:text-white">
+                <MathText text={book === 'KNTT' ? ch.titleKntt : ch.titleCtst} />
+              </div>
 
-            {/* IUPAC Chemistry Pronunciation Chips */}
-            {lesson.iupacTerms && lesson.iupacTerms.length > 0 && (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-                <div className="mb-3 flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                  <Volume2 className="h-4 w-4" />
-                  Bấm vào từng chất để nghe đọc chuẩn Danh pháp IUPAC (en-US)
-                </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {lesson.iupacTerms.map((item) => (
+              <div className="mt-3 space-y-1.5">
+                {ch.lessons.map((les) => {
+                  const active = activeEntry?.lesson.id === les.id
+                  const finished = completedIds.includes(les.id)
+                  return (
                     <button
-                      key={item.iupacName}
+                      key={les.id}
                       type="button"
-                      onClick={() => speakIupac(item.iupacName)}
+                      onClick={() => {
+                        setSelectedLessonId(les.id)
+                        setAnswers({})
+                        setMobileTreeOpen(false)
+                      }}
                       className={cn(
-                        'flex items-center justify-between rounded-xl border bg-white p-3 text-left transition-all hover:border-emerald-500 dark:bg-slate-900',
-                        speakingTerm === item.iupacName
-                          ? 'border-emerald-500 ring-2 ring-emerald-500/30'
-                          : 'border-emerald-200/70 dark:border-slate-800',
+                        'flex w-full items-start justify-between gap-2 rounded-2xl border p-3 text-left text-xs transition-all',
+                        active
+                          ? 'border-blue-600 bg-blue-50 font-semibold text-blue-900 dark:border-blue-400 dark:bg-blue-950/60 dark:text-blue-200'
+                          : 'border-slate-200/70 bg-slate-50/70 text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300',
                       )}
                     >
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {item.formula} · {item.iupacName}
+                      <div className="min-w-0">
+                        <div className="line-clamp-2 leading-snug">
+                          <MathText text={book === 'KNTT' ? les.titleKntt : les.titleCtst} />
                         </div>
-                        <div className="font-mono text-[10.5px] text-emerald-700 dark:text-emerald-400">
-                          {item.phonetic}
+                        <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400">
+                          {les.problemTypes.length} dạng bài · {les.estimatedMinutes} phút
                         </div>
-                        <div className="text-[10px] text-slate-500">{item.viName}</div>
                       </div>
-                      <Volume2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      {finished && (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                      )}
                     </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </aside>
+
+        {/* Right Stage: Active Lesson with 4 Tabs */}
+        <div className="lg:col-span-8">
+          {activeEntry ? (
+            <SpotlightCard className="p-5 sm:p-6">
+              {/* Lesson Title + Progress Toggle */}
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone="blue">Lớp {activeEntry.chapter.grade}</Badge>
+                    <Badge tone="slate">
+                      {book === 'KNTT'
+                        ? `KNTT · Chương ${activeEntry.chapter.chapterNumber}`
+                        : activeEntry.chapter.ctstRef}
+                    </Badge>
+                    {activeEntry.chapter.subDiscipline && (
+                      <Badge tone="emerald">
+                        {KHTN_SUB_LABELS[activeEntry.chapter.subDiscipline]}
+                      </Badge>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                      <Clock className="h-3.5 w-3.5" />
+                      {activeEntry.lesson.estimatedMinutes} phút
+                    </span>
+                  </div>
+                  <h2 className="mt-2 text-lg font-bold text-slate-900 sm:text-xl dark:text-white">
+                    <MathText
+                      text={
+                        book === 'KNTT'
+                          ? activeEntry.lesson.titleKntt
+                          : activeEntry.lesson.titleCtst
+                      }
+                    />
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => toggleCompleted(activeEntry.lesson.id)}
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors',
+                    isDone
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300',
+                  )}
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  {isDone ? 'Đã học xong ✓' : 'Đánh dấu đã học'}
+                </button>
+              </div>
+
+              {/* 4 Aceternity Tabs */}
+              <div className="mt-4">
+                <AnimatedTabs
+                  layoutId="lesson-detail-tabs"
+                  activeTab={tab}
+                  onChange={setTab}
+                  tabs={[
+                    {
+                      id: 'examples',
+                      label: 'Dạng bài & Ví dụ mẫu',
+                      icon: <ListChecks className="h-3.5 w-3.5 text-blue-500" />,
+                      badge: activeEntry.lesson.problemTypes.length,
+                    },
+                    {
+                      id: 'summary',
+                      label: 'Kiến thức 3p',
+                      icon: <BookOpen className="h-3.5 w-3.5" />,
+                    },
+                    {
+                      id: 'trick',
+                      label: 'Mẹo 45s & Bẫy',
+                      icon: <Flame className="h-3.5 w-3.5 text-amber-500" />,
+                    },
+                    {
+                      id: 'check',
+                      label: 'Tự luyện nhanh',
+                      icon: <Sparkles className="h-3.5 w-3.5 text-emerald-500" />,
+                    },
+                  ]}
+                />
+              </div>
+
+              {/* TAB 1 (DEFAULT): DẠNG BÀI & VÍ DỤ MẪU CHI TIẾT */}
+              {tab === 'examples' && (
+                <div className="mt-5 space-y-4">
+                  {activeEntry.lesson.problemTypes.map((pt) => (
+                    <div
+                      key={pt.id}
+                      className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/50"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Badge tone="blue">Dạng bài chuẩn</Badge>
+                        <h3 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
+                          <MathText text={pt.typeName} />
+                        </h3>
+                      </div>
+
+                      {/* Method Steps */}
+                      <div className="mt-3 rounded-2xl bg-white p-3.5 text-xs text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                        <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                          Phương pháp giải nhanh
+                        </div>
+                        <ul className="space-y-1">
+                          {pt.methodSteps.map((step, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="font-bold text-blue-600">{i + 1}.</span>
+                              <MathText text={step} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Sample Problem */}
+                      <div className="mt-3 rounded-2xl border border-blue-200/80 bg-blue-50/50 p-3.5 text-sm text-slate-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-100">
+                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                          Ví dụ mẫu
+                        </div>
+                        <MathText text={pt.examplePromptMd} />
+                      </div>
+
+                      {/* Step-by-step Worked Solution */}
+                      <div className="mt-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-emerald-950 sm:text-sm dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-100">
+                        <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                          Lời giải từng bước chuẩn barem
+                        </div>
+                        <MathText text={pt.exampleSolutionMd} />
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
 
-        {/* TAB 2: MẸO 45 GIÂY VS CÁCH THƯỜNG 5 PHÚT */}
-        {tab === 'trick' && (
-          <div className="mt-5 space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="amber">{lesson.trick.tag}</Badge>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                <MathText text={lesson.trick.title} />
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-3xl border border-rose-200 bg-rose-50/50 p-5 dark:border-rose-900/60 dark:bg-rose-950/30">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-                    Cách làm thường
-                  </span>
-                  <Badge tone="rose">{lesson.trick.standardTime}</Badge>
-                </div>
-                <div className="mt-3 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                  <MathText text={lesson.trick.standardMd} />
-                </div>
-              </div>
-
-              <div className="rounded-3xl border-2 border-emerald-500 bg-emerald-50/60 p-5 dark:bg-emerald-950/35">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                    <Zap className="h-3.5 w-3.5" />
-                    Mẹo đỉnh cao HCM-EduMaster
-                  </span>
-                  <Badge tone="emerald">{lesson.trick.proTime}</Badge>
-                </div>
-                <div className="mt-3 text-sm leading-relaxed text-slate-900 dark:text-slate-100">
-                  <MathText text={lesson.trick.proMd} />
-                </div>
-              </div>
-            </div>
-
-            {/* Traps */}
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/60 dark:bg-amber-950/35">
-              <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                Bẫy đề thi hay làm học sinh mất điểm oan
-              </div>
-              <ul className="space-y-1.5 text-xs text-amber-950 sm:text-sm dark:text-amber-100">
-                {lesson.trick.traps.map((t, i) => (
-                  <li key={i}>
-                    • <MathText text={t} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: KIỂM TRA NHANH */}
-        {tab === 'check' && (
-          <div className="mt-5 space-y-4">
-            {lesson.quickChecks.map((qc, idx) => {
-              const picked = answers[qc.id]
-              const answered = picked !== undefined
-              return (
-                <div
-                  key={qc.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60"
-                >
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">
-                    Câu {idx + 1}: <MathText text={qc.questionMd} />
+              {/* TAB 2: KIẾN THỨC CỐT LÕI 3 PHÚT + IUPAC AUDIO */}
+              {tab === 'summary' && (
+                <div className="mt-5 space-y-5">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {activeEntry.lesson.formulas.map((f) => (
+                      <div
+                        key={f.label}
+                        className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 dark:border-blue-900/50 dark:bg-blue-950/30"
+                      >
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                          {f.label}
+                        </div>
+                        <div className="mt-2 overflow-x-auto pb-1 text-base font-bold text-slate-900 dark:text-white">
+                          <MathText text={f.latex} />
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                          {f.note}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {qc.options.map((opt, oi) => {
-                      let cls =
-                        'border-slate-200 bg-white text-slate-800 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
-                      if (answered) {
-                        if (oi === qc.correctIdx) {
-                          cls =
-                            'border-emerald-500 bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
-                        } else if (oi === picked) {
-                          cls =
-                            'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
-                        }
-                      }
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => setAnswers((p) => ({ ...p, [qc.id]: oi }))}
-                          className={cn(
-                            'flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all sm:text-sm',
-                            cls,
-                          )}
-                        >
-                          <MathText text={opt} />
-                          {answered && oi === qc.correctIdx && (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                          )}
-                          {answered && oi === picked && oi !== qc.correctIdx && (
-                            <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
-                          )}
-                        </button>
-                      )
-                    })}
+
+                  <div className="space-y-2.5">
+                    {activeEntry.lesson.summaryBullets.map((b, i) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-200"
+                      >
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+                          {i + 1}
+                        </span>
+                        <MathText text={b} />
+                      </div>
+                    ))}
                   </div>
-                  {answered && (
-                    <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200">
-                      <b>Giải thích nhanh:</b> <MathText text={qc.explainMd} />
+
+                  {activeEntry.lesson.iupacTerms && activeEntry.lesson.iupacTerms.length > 0 && (
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                      <div className="mb-3 flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                        <Volume2 className="h-4 w-4" />
+                        Bấm để nghe phát âm chuẩn Danh pháp IUPAC (en-US)
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {activeEntry.lesson.iupacTerms.map((item) => (
+                          <button
+                            key={item.iupacName}
+                            type="button"
+                            onClick={() => speakIupac(item.iupacName)}
+                            className={cn(
+                              'flex items-center justify-between rounded-xl border bg-white p-3 text-left transition-all hover:border-emerald-500 dark:bg-slate-900',
+                              speakingTerm === item.iupacName
+                                ? 'border-emerald-500 ring-2 ring-emerald-500/30'
+                                : 'border-emerald-200/70 dark:border-slate-800',
+                            )}
+                          >
+                            <div>
+                              <div className="text-xs font-bold text-slate-900 dark:text-white">
+                                {item.formula} · {item.iupacName}
+                              </div>
+                              <div className="font-mono text-[10.5px] text-emerald-700 dark:text-emerald-400">
+                                {item.phonetic}
+                              </div>
+                              <div className="text-[10px] text-slate-500">{item.viName}</div>
+                            </div>
+                            <Volume2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
-              )
-            })}
+              )}
 
-            <div className="flex justify-end">
-              <Link href="/exam">
-                <Button>
-                  <ClipboardCheck className="h-4 w-4" />
-                  Vào Phòng Thi thực chiến ngay
-                </Button>
-              </Link>
+              {/* TAB 3: MẸO 45S VS CÁCH THƯỜNG + BẪY ĐỀ */}
+              {tab === 'trick' && (
+                <div className="mt-5 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone="amber">{activeEntry.lesson.trick.tag}</Badge>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      <MathText text={activeEntry.lesson.trick.title} />
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-3xl border border-rose-200 bg-rose-50/50 p-4 dark:border-rose-900/60 dark:bg-rose-950/30">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase text-rose-700 dark:text-rose-300">
+                          Cách thường
+                        </span>
+                        <Badge tone="rose">{activeEntry.lesson.trick.standardTime}</Badge>
+                      </div>
+                      <div className="mt-2.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                        <MathText text={activeEntry.lesson.trick.standardMd} />
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border-2 border-emerald-500 bg-emerald-50/60 p-4 dark:bg-emerald-950/35">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                          <Zap className="h-3.5 w-3.5" />
+                          Mẹo đỉnh cao
+                        </span>
+                        <Badge tone="emerald">{activeEntry.lesson.trick.proTime}</Badge>
+                      </div>
+                      <div className="mt-2.5 text-sm leading-relaxed text-slate-900 dark:text-slate-100">
+                        <MathText text={activeEntry.lesson.trick.proMd} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/60 dark:bg-amber-950/35">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
+                      <AlertTriangle className="h-4 w-4 text-amber-600" />
+                      Bẫy hay làm mất điểm oan
+                    </div>
+                    <ul className="space-y-1 text-xs text-amber-950 sm:text-sm dark:text-amber-100">
+                      {activeEntry.lesson.trick.traps.map((t, i) => (
+                        <li key={i}>
+                          • <MathText text={t} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: TỰ LUYỆN NHANH */}
+              {tab === 'check' && (
+                <div className="mt-5 space-y-4">
+                  {activeEntry.lesson.quickChecks.map((qc, idx) => {
+                    const picked = answers[qc.id]
+                    const answered = picked !== undefined
+                    return (
+                      <div
+                        key={qc.id}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+                      >
+                        <div className="text-sm font-bold text-slate-900 dark:text-white">
+                          Câu {idx + 1}: <MathText text={qc.questionMd} />
+                        </div>
+                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {qc.options.map((opt, oi) => {
+                            let cls =
+                              'border-slate-200 bg-white text-slate-800 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
+                            if (answered) {
+                              if (oi === qc.correctIdx) {
+                                cls =
+                                  'border-emerald-500 bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
+                              } else if (oi === picked) {
+                                cls =
+                                  'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
+                              }
+                            }
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => setAnswers((p) => ({ ...p, [qc.id]: oi }))}
+                                className={cn(
+                                  'flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all sm:text-sm',
+                                  cls,
+                                )}
+                              >
+                                <MathText text={opt} />
+                                {answered && oi === qc.correctIdx && (
+                                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                                )}
+                                {answered && oi === picked && oi !== qc.correctIdx && (
+                                  <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
+                                )}
+                              </button>
+                            )
+                          })}
+                        </div>
+                        {answered && (
+                          <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200">
+                            <b>Giải thích:</b> <MathText text={qc.explainMd} />
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => toggleCompleted(activeEntry.lesson.id)}
+                    >
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      {isDone ? 'Đã hoàn thành bài này' : 'Đánh dấu đã học xong'}
+                    </Button>
+                    <Link href="/exam">
+                      <Button size="sm">
+                        <ClipboardCheck className="h-4 w-4" />
+                        Vào Phòng Thi thực chiến →
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </SpotlightCard>
+          ) : (
+            <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+              Không tìm thấy bài học phù hợp bộ lọc.
             </div>
-          </div>
-        )}
-      </SpotlightCard>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
