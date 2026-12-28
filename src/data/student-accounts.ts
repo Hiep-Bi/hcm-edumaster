@@ -70,6 +70,17 @@ export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
     goalNote: 'Chinh phục Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM',
   },
   {
+    id: 'zangbeu12',
+    displayName: 'Zang Bếu',
+    subtitle: 'Học trò · Lớp 12 (Ôn ĐH)',
+    grade: 12,
+    textbook: 'KNTT',
+    pin: '1222',
+    avatar: '🐻',
+    accent: 'amber',
+    goalNote: 'Chinh phục Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM',
+  },
+  {
     id: 'bin9',
     displayName: 'Bin (Cháu · Lớp 9)',
     subtitle: 'Cháu · Lớp 9 (Ôn vào 10 TP.HCM)',

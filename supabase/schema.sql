@@ -395,6 +395,7 @@ insert into public.student_accounts (id, display_name, subtitle, grade, textbook
 values
   ('xaxi8', 'Xá Xị', 'Học trò · Lớp 8 (THCS)', 8, 'KNTT', '8888', '🥤', 'Toán 8 (HĐT, Thalès, Đồng dạng), KHTN, Văn & Tiếng Anh'),
   ('bin12', 'Bin (Lớp 12)', 'Học trò · Lớp 12 (Ôn ĐH)', 12, 'KNTT', '1212', '🚀', 'Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM'),
+  ('zangbeu12', 'Zang Bếu', 'Học trò · Lớp 12 (Ôn ĐH)', 12, 'KNTT', '1222', '🐻', 'Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM'),
   ('bin9', 'Bin (Cháu · Lớp 9)', 'Cháu · Lớp 9 (Ôn vào 10 TP.HCM)', 9, 'KNTT', '0909', '⚡', 'Tuyển sinh 10 TP.HCM 2027 · CV 14084 (Toán – Văn – Tiếng Anh)'),
   ('tien9', 'Bé Tiền', 'Cháu · Lớp 9 (Ôn vào 10 TP.HCM)', 9, 'KNTT', '9999', '🌸', 'Tuyển sinh 10 TP.HCM 2027 · CV 14084 (Toán – Văn – Tiếng Anh)'),
   ('bin4', 'Bin (Lớp 4)', 'Em bạn gái · Lớp 4 (Tiểu học)', 4, 'KNTT', '0404', '🦁', 'Toán 4 (Phân số, Tổng–Hiệu, TBC) & Tiếng Việt 4'),
