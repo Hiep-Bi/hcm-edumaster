@@ -1,6 +1,7 @@
 import type { ExamDefinition } from '@/types/exam'
 import { THPT_PROGRESSIVE_TF_POINTS } from '@/lib/exam-presets'
 import { EXAM_TIENG_ANH_TS10_2027 } from './exam-tieng-anh-ts10'
+import { EXAM_TOAN_LOP_5 } from './exam-toan-lop5'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -8,6 +9,11 @@ const TF_RULE = {
 }
 
 export const SEED_EXAMS: ExamDefinition[] = [
+  // =========================================================================
+  // 0. TOÁN LỚP 5 CUỐI NĂM & ÔN KHẢO SÁT VÀO LỚP 6 TP.HCM (15 CÂU · 45 PHÚT)
+  // =========================================================================
+  EXAM_TOAN_LOP_5,
+
   // =========================================================================
   // 1. TOÁN TUYỂN SINH LỚP 10 TP.HCM 2027 (ĐỦ 7 BÀI TỰ LUẬN · 120 PHÚT)
   // =========================================================================

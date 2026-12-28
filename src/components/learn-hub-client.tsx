@@ -27,18 +27,20 @@ import {
   Zap,
 } from 'lucide-react'
 import {
+  type EducationLevel,
   type Grade,
   type KhtnSubDiscipline,
   type SubjectCode,
   type TextbookSeries,
   KHTN_SUB_LABELS,
+  getEducationLevel,
 } from '@/types/domain'
 import {
   DIFFICULTY_LABELS,
   type CurriculumChapter,
   type DifficultyTier,
 } from '@/types/curriculum'
-import { GRADES, getSubjectsForGrade } from '@/lib/curriculum-data'
+import { GRADES_BY_LEVEL, getSubjectsForGrade } from '@/lib/curriculum-data'
 import {
   filterChapters,
   findLessonInChapters,
@@ -114,7 +116,7 @@ export function LearnHubClient() {
       if (resolved) return resolved
     }
     const raw = Number(searchParams.get('grade'))
-    if (raw >= 6 && raw <= 12) return raw as Grade
+    if (raw >= 1 && raw <= 12) return raw as Grade
     return 9
   }, [lessonParam, searchParams])
 
@@ -272,6 +274,7 @@ export function LearnHubClient() {
   }
 
   const isDone = activeEntry ? completedIds.includes(activeEntry.lesson.id) : false
+  const currentLevel: EducationLevel = getEducationLevel(grade)
   const effectiveExpandedId =
     expandedChapterId && chapters.some((c) => c.id === expandedChapterId)
       ? expandedChapterId
@@ -283,7 +286,7 @@ export function LearnHubClient() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone="blue">100% Chuẩn Mục Lục SGK 2018 · Lớp 6 → 12</Badge>
+            <Badge tone="blue">100% Chuẩn Mục Lục SGK 2018 · Đủ 12 Khối Lớp 1 → 12</Badge>
             <Badge tone="emerald">
               {stats.chapters} Chương · {stats.lessons} Bài · {stats.problemTypes.toLocaleString('vi-VN')} Dạng bài · {stats.practiceItems.toLocaleString('vi-VN')} Bài luyện tập
             </Badge>
@@ -323,13 +326,35 @@ export function LearnHubClient() {
         </div>
       </div>
 
-      {/* Filter Bar: Grades 6-12 + Subjects + Semester (HK1/HK2) + Instant Search */}
+      {/* Filter Bar: 3 Levels (Lớp 1-12) + Subjects + Semester (HK1/HK2) + Instant Search */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        {/* Grade pills */}
+        {/* Level Switcher + Grade pills */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-bold text-slate-500 dark:text-slate-400">Khối:</span>
-            {GRADES.map((g) => (
+            <div className="mr-1 inline-flex items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs dark:border-slate-800 dark:bg-slate-950">
+              {(
+                [
+                  { id: 'TIEU_HOC', label: 'Tiểu học', defaultGrade: 5 as Grade },
+                  { id: 'THCS', label: 'THCS', defaultGrade: 9 as Grade },
+                  { id: 'THPT', label: 'THPT', defaultGrade: 12 as Grade },
+                ] as const
+              ).map((lv) => (
+                <button
+                  key={lv.id}
+                  type="button"
+                  onClick={() => handleGradeChange(lv.defaultGrade)}
+                  className={cn(
+                    'rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all',
+                    currentLevel === lv.id
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+                  )}
+                >
+                  {lv.label}
+                </button>
+              ))}
+            </div>
+            {GRADES_BY_LEVEL[currentLevel].map((g) => (
               <button
                 key={g}
                 type="button"

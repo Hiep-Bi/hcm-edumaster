@@ -4,9 +4,9 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { Navbar } from '@/components/navbar'
 
 export const metadata: Metadata = {
-  title: 'HCM-EduMaster · Nền tảng Học tập, Luyện thi & Chấm AI (Lớp 6–12 TP.HCM)',
+  title: 'HCM-EduMaster · Nền tảng Học tập, Luyện thi & Chấm AI (Lớp 1–12 TP.HCM)',
   description:
-    'Luyện thi chuẩn Công văn 7991, Tuyển sinh lớp 10 TP.HCM 2027, Tốt nghiệp THPT 2027 và ĐGNL ĐHQG-HCM V-ACT với AI chấm tự luận Văn & Toán viết tay.',
+    'Đủ 12 khối Lớp 1–12 chuẩn SGK Kết nối tri thức & Chân trời sáng tạo TP.HCM: Tiểu học Toán–Tiếng Việt, CV 7991, Tuyển sinh 10 TP.HCM 2027 (CV 14084), TN THPT 2027 & V-ACT.',
 }
 
 export default function RootLayout({

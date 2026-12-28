@@ -1,8 +1,58 @@
-import type { ExamPreset, Grade, SubjectDefinition } from '@/types/domain'
+import type { EducationLevel, ExamPreset, Grade, SubjectDefinition } from '@/types/domain'
 
-export const GRADES: Grade[] = [6, 7, 8, 9, 10, 11, 12]
+export const GRADES: Grade[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+export const GRADES_BY_LEVEL: Record<EducationLevel, Grade[]> = {
+  TIEU_HOC: [1, 2, 3, 4, 5],
+  THCS: [6, 7, 8, 9],
+  THPT: [10, 11, 12],
+}
 
 export const SUBJECT_CATALOG: SubjectDefinition[] = [
+  // ==================== TIỂU HỌC (Lớp 1 - 5) ====================
+  {
+    id: 'sub-toan-th',
+    code: 'TOAN_TH',
+    name: 'Toán Tiểu học',
+    shortName: 'Toán',
+    level: 'TIEU_HOC',
+    grades: [1, 2, 3, 4, 5],
+    hasSubDisciplines: false,
+    accentColor: '#2563eb',
+    tagline: 'Số học tư duy · Phân số & Số thập phân · Chuyển động đều & Ôn vào Lớp 6 TP.HCM',
+    sampleChapters: [
+      {
+        chapterNumber: 1,
+        titleKntt: 'Số tự nhiên · Bảng nhân chia · Phân số · Số thập phân & Tỉ số phần trăm',
+        titleCtst: 'Toán Tiểu học CTST TP.HCM · Đủ HK1 & HK2 (Lớp 1 → 5)',
+        ctstRef: 'Tập 1 & Tập 2 · CTST Toán Tiểu học',
+        examWeightNote: 'Nền tảng vững chắc từ Lớp 1 đến Khảo sát vào Lớp 6 TP.HCM',
+        featuredTrick: 'Mẹo tính nhẩm nhanh qua 10, sơ đồ đoạn thẳng Tổng–Hiệu–Tỉ & công thức chuyển động v–s–t',
+      },
+    ],
+  },
+  {
+    id: 'sub-tieng-viet',
+    code: 'TIENG_VIET',
+    name: 'Tiếng Việt Tiểu học',
+    shortName: 'Tiếng Việt',
+    level: 'TIEU_HOC',
+    grades: [1, 2, 3, 4, 5],
+    hasSubDisciplines: false,
+    accentColor: '#e11d48',
+    tagline: 'Đánh vần & Chính tả chuẩn · Luyện từ và câu · Tập làm văn miêu tả, kể chuyện',
+    sampleChapters: [
+      {
+        chapterNumber: 1,
+        titleKntt: 'Đọc hiểu · Chính tả vàng (c/k, g/gh, ng/ngh) · Luyện từ & Câu · Tập làm văn',
+        titleCtst: 'Tiếng Việt Tiểu học CTST TP.HCM · Đủ 8 chủ điểm (Lớp 1 → 5)',
+        ctstRef: 'Tập 1 & Tập 2 · CTST Tiếng Việt Tiểu học',
+        examWeightNote: 'Bám sát 100% chương trình GDPT 2018 giúp học sinh đọc nhanh, viết đúng, viết hay',
+        featuredTrick: 'Quy tắc chính tả 3 chữ e–ê–i & dàn ý 3 phần viết văn tả người, tả cảnh, kể chuyện',
+      },
+    ],
+  },
+
   // ==================== THCS (Lớp 6 - 9) ====================
   {
     id: 'sub-toan-thcs',

@@ -41,7 +41,7 @@ export function Navbar() {
                 HCM-EduMaster
               </div>
               <div className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
-                Lớp 6–12 · TP.HCM
+                Lớp 1–12 · TP.HCM
               </div>
             </div>
           </Link>

@@ -1,6 +1,12 @@
-export type Grade = 6 | 7 | 8 | 9 | 10 | 11 | 12
+export type Grade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
-export type EducationLevel = 'THCS' | 'THPT'
+export type EducationLevel = 'TIEU_HOC' | 'THCS' | 'THPT'
+
+export const EDUCATION_LEVEL_LABELS: Record<EducationLevel, string> = {
+  TIEU_HOC: 'Tiểu học',
+  THCS: 'THCS',
+  THPT: 'THPT',
+}
 
 /** Bộ SGK: mặc định chuẩn thống nhất KNTT, hỗ trợ toggle mapping sang CTST TP.HCM */
 export type TextbookSeries = 'KNTT' | 'CTST'
@@ -9,6 +15,8 @@ export type TextbookSeries = 'KNTT' | 'CTST'
 export type KhtnSubDiscipline = 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC'
 
 export type SubjectCode =
+  | 'TOAN_TH'
+  | 'TIENG_VIET'
   | 'TOAN_THCS'
   | 'NGU_VAN_THCS'
   | 'TIENG_ANH_THCS'
@@ -79,6 +87,7 @@ export interface LessonTrick {
 }
 
 export function getEducationLevel(grade: Grade): EducationLevel {
+  if (grade <= 5) return 'TIEU_HOC'
   return grade <= 9 ? 'THCS' : 'THPT'
 }
 

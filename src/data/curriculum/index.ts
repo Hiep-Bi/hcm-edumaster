@@ -9,16 +9,19 @@ export interface CurriculumStats {
   practiceItems: number
 }
 
-// Verified exact totals across all 7 official MOET GDPT 2018 SGK grades (g6 -> g12, incl. Tiếng Anh)
+// Verified exact totals across all 12 official MOET GDPT 2018 SGK grades (Lớp 1 -> Lớp 12)
 export const CURRICULUM_STATS: CurriculumStats = {
-  grades: 7,
-  chapters: 244,
-  lessons: 490,
-  problemTypes: 1072,
-  practiceItems: 2144,
+  grades: 12,
+  chapters: 330,
+  lessons: 662,
+  problemTypes: 1452,
+  practiceItems: 2904,
 }
 
 const LEGACY_LESSON_TO_GRADE: Record<string, Grade> = {
+  'les-toan5-hinhphang': 5,
+  'les-toan5-phantram': 5,
+  'les-toan5-chuyendong': 5,
   'les-toan9-parabol-viete': 9,
   'les-toan9-hinhhoc-thucte': 9,
   'les-van-nlxh-pasr': 9,
@@ -41,13 +44,13 @@ export function resolveGradeForLessonId(lessonId: string): Grade | null {
   const m = lessonId.match(/^g(\d+)-/)
   if (m) {
     const g = Number(m[1])
-    if (g >= 6 && g <= 12) return g as Grade
+    if (g >= 1 && g <= 12) return g as Grade
   }
   return null
 }
 
 /**
- * Lazy-loads a single grade's complete SGK curriculum chunk on demand
+ * Lazy-loads a single grade's complete SGK curriculum chunk on demand (Lớp 1 -> 12)
  * so mobile and desktop initial load stays lightweight.
  */
 export async function loadGradeCurriculum(grade: Grade): Promise<CurriculumChapter[]> {
@@ -56,6 +59,31 @@ export async function loadGradeCurriculum(grade: Grade): Promise<CurriculumChapt
 
   let chapters: CurriculumChapter[]
   switch (grade) {
+    case 1: {
+      const mod = await import('./g1')
+      chapters = mod.GRADE_1_CURRICULUM
+      break
+    }
+    case 2: {
+      const mod = await import('./g2')
+      chapters = mod.GRADE_2_CURRICULUM
+      break
+    }
+    case 3: {
+      const mod = await import('./g3')
+      chapters = mod.GRADE_3_CURRICULUM
+      break
+    }
+    case 4: {
+      const mod = await import('./g4')
+      chapters = mod.GRADE_4_CURRICULUM
+      break
+    }
+    case 5: {
+      const mod = await import('./g5')
+      chapters = mod.GRADE_5_CURRICULUM
+      break
+    }
     case 6: {
       const mod = await import('./g6')
       chapters = mod.GRADE_6_CURRICULUM

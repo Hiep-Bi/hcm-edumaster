@@ -20,11 +20,12 @@ import {
   type ExamPreset,
   type Grade,
   type TextbookSeries,
+  EDUCATION_LEVEL_LABELS,
   KHTN_SUB_LABELS,
   getEducationLevel,
 } from '@/types/domain'
 import {
-  GRADES,
+  GRADES_BY_LEVEL,
   getRecommendedPresetForGrade,
   getSubjectsForGrade,
 } from '@/lib/curriculum-data'
@@ -45,7 +46,7 @@ import { cn } from '@/lib/utils'
 const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: string }> = [
   { id: 'HCM_GRADE_10_2027', label: 'Vào 10 TP.HCM', tag: 'Toán · Văn · Anh (CV 14084)', examSlug: 'tieng-anh-ts10-hcm-2027' },
   { id: 'THPT_2027', label: 'TN THPT 2027', tag: 'Đúng/Sai lũy tiến', examSlug: 'toan-thpt-2027' },
-  { id: 'PERIODIC_7991', label: 'Kiểm tra 7991', tag: '4 phần · Lớp 6–12', examSlug: 'khtn-9-cv7991' },
+  { id: 'PERIODIC_7991', label: 'Tiểu học & CV 7991', tag: 'Lớp 1–12 · Đề Lớp 5 & 9', examSlug: 'toan-lop5-vao6-hcm' },
   { id: 'VACT_HCM', label: 'ĐGNL V-ACT', tag: 'Thang 1200 · IRT', examSlug: 'vact-hcm-mini-20' },
 ]
 
@@ -73,7 +74,7 @@ export function DashboardClient() {
             className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/70 dark:text-blue-300"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Toán · Ngữ văn · Tiếng Anh · KHTN · Chuẩn CV 14084 TP.HCM 2027
+            Đủ 12 Khối (Lớp 1–12) · Tiểu học · THCS · THPT · Chuẩn TP.HCM 2027
           </motion.div>
 
           <motion.h1
@@ -92,31 +93,60 @@ export function DashboardClient() {
             Chọn lớp của con bên dưới rồi bắt đầu học mẹo giải nhanh, làm đề chấm tự động hoặc nhờ AI chấm bài viết ngay.
           </p>
 
-          {/* Grade Pills 6 -> 12 */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {GRADES.map((g) => {
-              const active = grade === g
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  onClick={() => setGrade(g)}
-                  className={cn(
-                    'relative rounded-2xl px-4 py-2 text-xs font-bold transition-all sm:text-sm',
-                    active
-                      ? 'bg-slate-950 text-white shadow-md dark:bg-blue-600'
-                      : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
-                  )}
-                >
-                  Lớp {g}
-                  {(g === 9 || g === 12) && (
-                    <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 py-0.2 text-[9px] text-white">
-                      {g === 9 ? 'Vào 10' : 'ĐH'}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
+          {/* 3-Level Education Switcher + Grade Pills (Lớp 1 -> 12) */}
+          <div className="mt-6 flex flex-col items-center gap-2.5">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/80 p-1 text-xs dark:border-slate-800 dark:bg-slate-900/90">
+              {(
+                [
+                  { id: 'TIEU_HOC', label: 'Tiểu học (1–5)', defaultGrade: 5 as Grade },
+                  { id: 'THCS', label: 'THCS (6–9)', defaultGrade: 9 as Grade },
+                  { id: 'THPT', label: 'THPT (10–12)', defaultGrade: 12 as Grade },
+                ] as const
+              ).map((lv) => {
+                const active = level === lv.id
+                return (
+                  <button
+                    key={lv.id}
+                    type="button"
+                    onClick={() => setGrade(lv.defaultGrade)}
+                    className={cn(
+                      'rounded-xl px-3.5 py-1.5 font-bold transition-all',
+                      active
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+                    )}
+                  >
+                    {lv.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {GRADES_BY_LEVEL[level].map((g) => {
+                const active = grade === g
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGrade(g)}
+                    className={cn(
+                      'relative rounded-2xl px-4 py-2 text-xs font-bold transition-all sm:text-sm',
+                      active
+                        ? 'bg-slate-950 text-white shadow-md dark:bg-blue-600'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
+                    )}
+                  >
+                    Lớp {g}
+                    {(g === 5 || g === 9 || g === 12) && (
+                      <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 py-0.2 text-[9px] text-white">
+                        {g === 5 ? 'Vào 6' : g === 9 ? 'Vào 10' : 'ĐH'}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           {/* Compact Textbook Switcher + 2 Clear CTAs */}
@@ -201,7 +231,7 @@ export function DashboardClient() {
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-300">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <Badge tone="blue">6 Bộ Đề Chuẩn 2027</Badge>
+              <Badge tone="blue">7 Bộ Đề Chuẩn 2027</Badge>
             </div>
             <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
               Phòng Thi Trực Tuyến Chuẩn Thật
@@ -268,7 +298,7 @@ export function DashboardClient() {
           <h2 className="text-base font-bold text-slate-900 sm:text-lg dark:text-white">
             Môn học Lớp {grade}{' '}
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              ({level} · {textbook})
+              ({EDUCATION_LEVEL_LABELS[level]} · {textbook})
             </span>
           </h2>
           <Link
@@ -337,7 +367,7 @@ export function DashboardClient() {
                     Học 3p
                   </Link>
                   <Link
-                    href="/exam"
+                    href={level === 'TIEU_HOC' ? '/exam?slug=toan-lop5-vao6-hcm' : '/exam'}
                     className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-700"
                   >
                     <ClipboardCheck className="h-3.5 w-3.5" />
