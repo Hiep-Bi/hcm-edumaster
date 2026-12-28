@@ -12,17 +12,19 @@ import {
   Moon,
   Home,
   Users,
+  Flame,
 } from 'lucide-react'
 import { useTheme } from './theme-provider'
 import { useStudent } from './student-provider'
 import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
-  { href: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: Home },
-  { href: '/learn', label: 'Học & Mẹo', shortLabel: 'Học 3p', icon: BookOpen },
-  { href: '/exam', label: 'Phòng thi', shortLabel: 'Thi thử', icon: ClipboardCheck },
-  { href: '/writing-lab', label: 'Viết AI', shortLabel: 'Viết AI', icon: PenTool },
-  { href: '/admin', label: 'Đề thi', shortLabel: 'Kho đề', icon: Database },
+  { href: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: Home, mobile: true },
+  { href: '/learn', label: 'Học & Mẹo', shortLabel: 'Học 3p', icon: BookOpen, mobile: true },
+  { href: '/practice', label: 'Luyện 1000+', shortLabel: 'Luyện 1K+', icon: Flame, mobile: true },
+  { href: '/exam', label: 'Phòng thi', shortLabel: 'Thi thử', icon: ClipboardCheck, mobile: true },
+  { href: '/writing-lab', label: 'Viết AI', shortLabel: 'Viết AI', icon: PenTool, mobile: true },
+  { href: '/admin', label: 'Đề thi', shortLabel: 'Kho đề', icon: Database, mobile: false },
 ]
 
 export function Navbar() {
@@ -123,7 +125,7 @@ export function Navbar() {
 
       {/* Mobile Bottom Floating Dock (Native App UX for Students on Phones) */}
       <nav className="fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-lg backdrop-blur-xl md:hidden dark:border-slate-800 dark:bg-slate-900/95">
-        {NAV_LINKS.map((item) => {
+        {NAV_LINKS.filter((item) => item.mobile).map((item) => {
           const Icon = item.icon
           const active = pathname === item.href
           return (

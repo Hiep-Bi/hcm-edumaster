@@ -49,6 +49,14 @@ function mergeDefaultAccounts(saved: StudentAccount[]): StudentAccount[] {
     map.set(def.id, def)
   }
   for (const item of saved) {
+    // Auto-migrate bin4 & tho4 from old Lớp 4 default to Lớp 5 while keeping custom edits intact
+    if ((item.id === 'bin4' || item.id === 'tho4') && item.grade === 4) {
+      const def = map.get(item.id)
+      if (def) {
+        map.set(item.id, { ...item, ...def })
+        continue
+      }
+    }
     map.set(item.id, item)
   }
   return Array.from(map.values())

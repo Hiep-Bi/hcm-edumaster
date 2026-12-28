@@ -398,6 +398,6 @@ values
   ('zangbeu12', 'Zang Bếu', 'Học trò · Lớp 12 (Ôn ĐH)', 12, 'KNTT', '1222', '🐻', 'Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM'),
   ('bin9', 'Bin (Cháu · Lớp 9)', 'Cháu · Lớp 9 (Ôn vào 10 TP.HCM)', 9, 'KNTT', '0909', '⚡', 'Tuyển sinh 10 TP.HCM 2027 · CV 14084 (Toán – Văn – Tiếng Anh)'),
   ('tien9', 'Bé Tiền', 'Cháu · Lớp 9 (Ôn vào 10 TP.HCM)', 9, 'KNTT', '9999', '🌸', 'Tuyển sinh 10 TP.HCM 2027 · CV 14084 (Toán – Văn – Tiếng Anh)'),
-  ('bin4', 'Bin (Lớp 4)', 'Em bạn gái · Lớp 4 (Tiểu học)', 4, 'KNTT', '0404', '🦁', 'Toán 4 (Phân số, Tổng–Hiệu, TBC) & Tiếng Việt 4'),
-  ('tho4', 'Bé Thỏ', 'Cháu · Lớp 4 (Tiểu học)', 4, 'KNTT', '4444', '🐰', 'Toán 4 (Phân số, Tổng–Hiệu, TBC) & Tiếng Việt 4')
+  ('bin4', 'Bin (Lớp 5)', 'Em bạn gái · Lớp 5 (Tiểu học)', 5, 'KNTT', '0404', '🦁', 'Toán 5 (Số thập phân, Tỉ số %, Chuyển động, Ôn vào 6) & Tiếng Việt 5'),
+  ('tho4', 'Bé Thỏ', 'Cháu · Lớp 5 (Tiểu học)', 5, 'KNTT', '4444', '🐰', 'Toán 5 (Số thập phân, Tỉ số %, Chuyển động, Ôn vào 6) & Tiếng Việt 5')
 on conflict (id) do nothing;
