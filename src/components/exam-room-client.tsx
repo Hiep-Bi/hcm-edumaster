@@ -41,6 +41,7 @@ import { gradeExamSubmission, type AutoGradeReport } from '@/lib/auto-grader'
 import { MathText } from '@/components/math-text'
 import { MovingBorderButton, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
+import { useStudent } from '@/components/student-provider'
 import { cn } from '@/lib/utils'
 
 const TF_KEYS: TrueFalseKey[] = ['a', 'b', 'c', 'd']
@@ -55,6 +56,7 @@ function formatClock(sec: number) {
 export function ExamRoomClient() {
   const searchParams = useSearchParams()
   const initialSlug = searchParams.get('slug')
+  const { recordExamAttempt } = useStudent()
 
   const [exams, setExams] = useState<ExamDefinition[]>(SEED_EXAMS)
   const [activeExamId, setActiveExamId] = useState<string | null>(() => {
@@ -122,7 +124,15 @@ export function ExamRoomClient() {
 
   const submitExam = () => {
     if (!activeExam) return
-    setReport(gradeExamSubmission(activeExam, answers))
+    const graded = gradeExamSubmission(activeExam, answers)
+    setReport(graded)
+    recordExamAttempt({
+      examSlug: activeExam.slug,
+      examTitle: activeExam.title,
+      score: graded.scaledVactScore ?? graded.autoScore,
+      maxScore: activeExam.preset === 'VACT_HCM' ? 1200 : activeExam.totalScore,
+      weakTopics: graded.competencyBreakdown.weakTopics.map((w) => w.topicTag),
+    })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

@@ -11,8 +11,10 @@ import {
   Sun,
   Moon,
   Home,
+  Users,
 } from 'lucide-react'
 import { useTheme } from './theme-provider'
+import { useStudent } from './student-provider'
 import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
@@ -26,6 +28,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname()
   const { theme, toggleTheme } = useTheme()
+  const { activeStudent, accounts } = useStudent()
 
   return (
     <>
@@ -68,24 +71,53 @@ export function Navbar() {
             })}
           </nav>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Đổi giao diện Sáng / Tối"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="h-4 w-4 text-amber-400" />
-                <span className="hidden sm:inline">Sáng</span>
-              </>
-            ) : (
-              <>
-                <Moon className="h-4 w-4 text-slate-600" />
-                <span className="hidden sm:inline">Tối</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/accounts"
+              className={cn(
+                'inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition-all sm:px-3',
+                activeStudent
+                  ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/70 dark:text-blue-200'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+              )}
+            >
+              {activeStudent ? (
+                <>
+                  <span className="text-sm leading-none">{activeStudent.avatar}</span>
+                  <span className="max-w-[92px] truncate sm:max-w-[140px]">
+                    {activeStudent.displayName}
+                  </span>
+                  <span className="hidden rounded-md bg-blue-600 px-1.5 py-0.5 text-[10px] text-white sm:inline">
+                    Lớp {activeStudent.grade}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Users className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>Tài khoản ({accounts.length})</span>
+                </>
+              )}
+            </Link>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Đổi giao diện Sáng / Tối"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:px-3 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="h-4 w-4 text-amber-400" />
+                  <span className="hidden sm:inline">Sáng</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-slate-600" />
+                  <span className="hidden sm:inline">Tối</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 

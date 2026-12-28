@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
@@ -12,6 +12,7 @@ import {
   Flame,
   PenTool,
   Sparkles,
+  Users,
   Zap,
   ChevronDown,
   ChevronUp,
@@ -41,6 +42,8 @@ import {
   SpotlightCard,
 } from '@/components/aceternity/ui'
 import { Badge } from '@/components/ui/primitives'
+import { useStudent } from '@/components/student-provider'
+import { calculateStudentXp } from '@/data/student-accounts'
 import { cn } from '@/lib/utils'
 
 const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: string }> = [
@@ -51,11 +54,19 @@ const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: str
 ]
 
 export function DashboardClient() {
+  const { activeStudent, activeProgress, accounts } = useStudent()
   const [grade, setGrade] = useState<Grade>(9)
   const [textbook, setTextbook] = useState<TextbookSeries>('KNTT')
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [showMatrix, setShowMatrix] = useState(false)
   const [cvTab, setCvTab] = useState<'schedule' | 'toan' | 'van' | 'anh'>('schedule')
+
+  useEffect(() => {
+    if (activeStudent) {
+      setGrade(activeStudent.grade)
+      setTextbook(activeStudent.textbook)
+    }
+  }, [activeStudent])
 
   const level = getEducationLevel(grade)
   const subjects = useMemo(() => getSubjectsForGrade(grade), [grade])
@@ -90,8 +101,31 @@ export function DashboardClient() {
           </motion.h1>
 
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
-            Chọn lớp của con bên dưới rồi bắt đầu học mẹo giải nhanh, làm đề chấm tự động hoặc nhờ AI chấm bài viết ngay.
+            {activeStudent ? (
+              <>
+                Chào <b>{activeStudent.avatar} {activeStudent.displayName} (Lớp {activeStudent.grade})</b> ·{' '}
+                <span className="font-semibold text-blue-600 dark:text-blue-400">
+                  {calculateStudentXp(activeProgress)} XP
+                </span>{' '}
+                · {activeStudent.goalNote}.
+              </>
+            ) : (
+              'Chọn tài khoản học trò hoặc chọn lớp bên dưới để học mẹo giải nhanh, luyện 2.900+ bài tập tự chấm và thi thử chuẩn thật.'
+            )}
           </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href="/accounts"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-xs transition-colors hover:bg-blue-50 dark:border-blue-900 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-blue-950/60"
+            >
+              <Users className="h-3.5 w-3.5" />
+              {activeStudent
+                ? `Hồ sơ ${activeStudent.displayName} · Đổi tài khoản`
+                : `Đăng nhập tài khoản học trò (${accounts.length} bạn)`}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
 
           {/* 3-Level Education Switcher + Grade Pills (Lớp 1 -> 12) */}
           <div className="mt-6 flex flex-col items-center gap-2.5">

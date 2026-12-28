@@ -51,6 +51,7 @@ import {
 import { MathText } from '@/components/math-text'
 import { AnimatedTabs, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
+import { useStudent } from '@/components/student-provider'
 import { cn } from '@/lib/utils'
 
 const DIFFICULTY_TONE: Record<DifficultyTier, 'emerald' | 'blue' | 'violet'> = {
@@ -107,8 +108,15 @@ function isPracticeAnswerCorrect(userInput: string, expected: string): boolean {
 export function LearnHubClient() {
   const searchParams = useSearchParams()
   const stats = useMemo(() => getCurriculumStats(), [])
+  const {
+    activeStudent,
+    activeProgress,
+    toggleLessonCompleted,
+    markPracticeSolved,
+  } = useStudent()
 
   const lessonParam = searchParams.get('lesson') || ''
+  const gradeParam = searchParams.get('grade')
 
   const initialGrade = useMemo<Grade>(() => {
     if (lessonParam) {
@@ -141,7 +149,15 @@ export function LearnHubClient() {
   const [mobileTreeOpen, setMobileTreeOpen] = useState(false)
   const [speakingTerm, setSpeakingTerm] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, number>>({})
-  const [completedIds, setCompletedIds] = useState<string[]>([])
+  const completedIds = activeProgress.completedLessonIds
+
+  // Auto-sync to active student's grade when user opens /learn without an explicit ?grade= or ?lesson=
+  useEffect(() => {
+    if (!lessonParam && !gradeParam && activeStudent) {
+      setGrade(activeStudent.grade)
+      setBook(activeStudent.textbook)
+    }
+  }, [activeStudent, gradeParam, lessonParam])
 
   // Interactive practice box state (per practice problem ID)
   const [practiceInputs, setPracticeInputs] = useState<Record<string, string>>({})
@@ -177,27 +193,8 @@ export function LearnHubClient() {
     }
   }, [grade, lessonParam])
 
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem('hcm-edumaster-completed-lessons')
-      if (raw) setCompletedIds(JSON.parse(raw))
-    } catch {
-      // ignore
-    }
-  }, [])
-
   const toggleCompleted = (lessonId: string) => {
-    setCompletedIds((prev) => {
-      const next = prev.includes(lessonId)
-        ? prev.filter((id) => id !== lessonId)
-        : [...prev, lessonId]
-      try {
-        window.localStorage.setItem('hcm-edumaster-completed-lessons', JSON.stringify(next))
-      } catch {
-        // ignore
-      }
-      return next
-    })
+    toggleLessonCompleted(lessonId)
   }
 
   const gradeSubjects = useMemo(() => getSubjectsForGrade(grade), [grade])
@@ -260,6 +257,9 @@ export function LearnHubClient() {
     const val = practiceInputs[practiceId] || ''
     const ok = isPracticeAnswerCorrect(val, expectedAnswer)
     setPracticeStatus((prev) => ({ ...prev, [practiceId]: ok ? 'correct' : 'wrong' }))
+    if (ok) {
+      markPracticeSolved(practiceId)
+    }
   }
 
   const speakIupac = (term: string) => {
