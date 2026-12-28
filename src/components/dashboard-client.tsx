@@ -54,7 +54,7 @@ const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: str
 ]
 
 export function DashboardClient() {
-  const { activeStudent, activeProgress, accounts } = useStudent()
+  const { activeStudent, activeProgress } = useStudent()
   const [grade, setGrade] = useState<Grade>(9)
   const [textbook, setTextbook] = useState<TextbookSeries>('KNTT')
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
@@ -121,8 +121,8 @@ export function DashboardClient() {
             >
               <Users className="h-3.5 w-3.5" />
               {activeStudent
-                ? `Hồ sơ ${activeStudent.displayName} · Đổi tài khoản`
-                : `Đăng nhập tài khoản học trò (${accounts.length} bạn)`}
+                ? `Hồ sơ ${activeStudent.displayName} · Đăng xuất`
+                : 'Đăng nhập tài khoản học sinh'}
               <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
