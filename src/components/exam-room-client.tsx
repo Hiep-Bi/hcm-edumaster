@@ -710,35 +710,49 @@ export function ExamRoomClient() {
             )}
 
             {/* 3. SHORT ANSWER */}
-            {question.questionType === 'SHORT_ANSWER' && (
-              <div className="space-y-2.5">
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  Nhập đáp số (hỗ trợ dấu trừ `-` và dấu phẩy `,` hoặc chấm `.`):
-                </label>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={currentAns?.questionType === 'SHORT_ANSWER' ? currentAns.rawText : ''}
-                  onChange={(e) =>
-                    setAnswers((prev) => ({
-                      ...prev,
-                      [question.id]: {
-                        questionType: 'SHORT_ANSWER',
-                        rawText: e.target.value,
-                        flagged: prev[question.id]?.flagged,
-                      },
-                    }))
-                  }
-                  placeholder="Ví dụ: -2,5 hoặc 1.67"
-                  className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 font-mono text-base font-bold outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                />
-                {question.correctAnswer.unit && (
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    Đơn vị đề yêu cầu: <b>{question.correctAnswer.unit}</b>
-                  </div>
-                )}
-              </div>
-            )}
+            {question.questionType === 'SHORT_ANSWER' && (() => {
+              const isEnglish =
+                activeExam.subjectCode === 'TIENG_ANH_THCS' ||
+                activeExam.subjectCode === 'TIENG_ANH_THPT'
+              return (
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    {isEnglish
+                      ? 'Nhập từ / cụm từ / câu tiếng Anh (không phân biệt hoa thường & dấu chấm cuối câu):'
+                      : 'Nhập đáp số (hỗ trợ dấu trừ `-` và dấu phẩy `,` hoặc chấm `.`):'}
+                  </label>
+                  <input
+                    type="text"
+                    inputMode={isEnglish ? 'text' : 'decimal'}
+                    value={currentAns?.questionType === 'SHORT_ANSWER' ? currentAns.rawText : ''}
+                    onChange={(e) =>
+                      setAnswers((prev) => ({
+                        ...prev,
+                        [question.id]: {
+                          questionType: 'SHORT_ANSWER',
+                          rawText: e.target.value,
+                          flagged: prev[question.id]?.flagged,
+                        },
+                      }))
+                    }
+                    placeholder={
+                      isEnglish
+                        ? 'Ví dụ: environmental hoặc make a decision...'
+                        : 'Ví dụ: -2,5 hoặc 1.67'
+                    }
+                    className={cn(
+                      'w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white',
+                      !isEnglish && 'font-mono text-base font-bold',
+                    )}
+                  />
+                  {question.correctAnswer.unit && (
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      Đơn vị đề yêu cầu: <b>{question.correctAnswer.unit}</b>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
 
             {/* 4. ESSAY */}
             {question.questionType === 'ESSAY' && (

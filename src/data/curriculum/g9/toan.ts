@@ -1135,13 +1135,13 @@ export const G9_TOAN_CHAPTERS: CurriculumChapter[] = [
         titleCtst: 'Góc ở tâm, Góc nội tiếp & Độ dài cung, Diện tích hình quạt tròn',
         estimatedMinutes: 5,
         summaryBullets: [
-          'Số đo góc ở tâm bằng số đo cung bị chắn; số đo **góc nội tiếp bằng nửa số đo cung bị chắn** (và bằng nửa góc ở tâm cùng chắn một cung).',
-          'Góc nội tiếp chắn nửa đường tròn là **góc vuông ($90^\\circ$)** — chìa khóa cực mạnh cho Bài 7 Hình học.',
-          'Độ dài cung tròn $l = \\frac{\\pi R n}{180}$; diện tích hình quạt $S_q = \\frac{\\pi R^2 n}{360} = \\frac{l\\cdot R}{2}$; diện tích hình vành khuyên $S = \\pi(R^2 - r^2)$.',
+          'Số đo góc ở tâm bằng số đo cung bị chắn; số đo **góc nội tiếp bằng nửa số đo cung bị chắn** (và bằng nửa góc ở tâm cùng chắn một cung); góc nội tiếp chắn nửa đường tròn bằng **$90^\\circ$**.',
+          'Chuẩn **Bài 5 Hình học thực tế (CV 14084 TP.HCM)**: nắm trọn bộ 3 hình phẳng gắn với đường tròn: **hình quạt tròn** ($S_q = \\frac{\\pi R^2 n}{360} = \\frac{l\\cdot R}{2}$), **hình viên phân** ($S_{\\text{vp}} = S_q - S_{\\triangle OAB}$), và **hình vành khăn / vành khuyên** ($S = \\pi(R^2 - r^2)$).',
+          'Độ dài cung tròn $n^\\circ$: $l = \\frac{\\pi R n}{180}$ (với góc $60^\\circ, 90^\\circ, 120^\\circ$ dễ tính trực tiếp diện tích tam giác đều/vuông cân khi trừ ra hình viên phân).',
         ],
         formulas: [
-          { label: 'Độ dài cung tròn $n^\\circ$', latex: '$l = \\frac{\\pi R n}{180}$', note: 'Cả đường tròn ($n=360^\\circ$): $C = 2\\pi R$' },
-          { label: 'Diện tích hình quạt tròn', latex: '$S_q = \\frac{\\pi R^2 n}{360} = \\frac{l \\cdot R}{2}$', note: 'Hình vành khuyên: $S = \\pi(R^2 - r^2)$' },
+          { label: 'Độ dài cung & Hình quạt tròn', latex: '$l = \\frac{\\pi R n}{180};\\quad S_q = \\frac{\\pi R^2 n}{360} = \\frac{l \\cdot R}{2}$', note: 'Cả đường tròn ($n=360^\\circ$): $C = 2\\pi R$' },
+          { label: 'Hình viên phân & Hình vành khăn', latex: '$S_{\\text{viên phân}} = S_q - S_{\\triangle OAB};\\quad S_{\\text{vành khăn}} = \\pi(R^2 - r^2)$', note: 'Trọng tâm Bài 5 thực tế theo CV 14084/SGDĐT-QLCL' },
         ],
         problemTypes: [
           {
@@ -1999,7 +1999,7 @@ export const G9_TOAN_CHAPTERS: CurriculumChapter[] = [
         titleCtst: 'Tứ giác nội tiếp · Hệ thức tích & Chứng minh 3 điểm thẳng hàng',
         estimatedMinutes: 7,
         summaryBullets: [
-          'Trọng điểm **Bài 7 (2,5–3,0đ)** Tuyển sinh 10 TP.HCM: **7a** (tứ giác nội tiếp), **7b** (hệ thức tích / đồng dạng), **7c** (tiếp tuyến phụ / 3 điểm thẳng hàng phân loại 9,5–10đ).',
+          'Trọng điểm **Bài 7 (3,0đ · CV 14084)** Tuyển sinh 10 TP.HCM: **7a** (tứ giác nội tiếp / 4 điểm thuộc đường tròn / song song–vuông góc [1,0đ]), **7b** (hệ thức tích / đồng dạng / 3 điểm thẳng hàng [1,0đ]), **7c** (**tính độ dài, chu vi, diện tích hoặc số đo góc** & tiếp tuyến phụ phân loại 9,5–10đ [1,0đ]).',
           'Bốn dấu hiệu chứng minh tứ giác nội tiếp: **(1)** Tổng 2 góc đối $= 180^\\circ$ (hay dùng $90^\\circ + 90^\\circ$); **(2)** Hai đỉnh kề cùng nhìn 1 cạnh dưới góc bằng nhau; **(3)** Góc ngoài bằng góc trong đối diện; **(4)** 4 đỉnh cách đều 1 điểm.',
           'Mô hình **Trực tâm $\\triangle ABC$ nhọn** (3 đường cao $AD, BE, CF$ cắt tại $H$) chứa sẵn **6 tứ giác nội tiếp**: $AEHF, BDHF, CDHE$ (tổng $180^\\circ$) và $BFEC, AFDC, AEDB$ (cùng nhìn cạnh dưới góc $90^\\circ$).',
         ],
@@ -2070,7 +2070,7 @@ export const G9_TOAN_CHAPTERS: CurriculumChapter[] = [
           },
           {
             id: 'g9-toan-c9-l2-d3',
-            typeName: 'Dạng 3 (Bài 7c — Phân loại 9,5–10đ): Mô hình Trực tâm, 3 điểm thẳng hàng & Tiếp tuyến phụ',
+            typeName: 'Dạng 3 (Bài 7c CV 14084 — Phân loại 9,5–10đ): Tính độ dài / chu vi / diện tích / góc · Trực tâm & 3 điểm thẳng hàng',
             level: 'NANG_CAO',
             methodSteps: [
               'Kẻ đường kính $AK$ của $(O)$: ta có $BH \\parallel CK$ (cùng $\\perp AC$) và $CH \\parallel BK$ (cùng $\\perp AB$) $\\Rightarrow BHCK$ là hình bình hành.',
@@ -2142,7 +2142,7 @@ export const G9_TOAN_CHAPTERS: CurriculumChapter[] = [
         titleCtst: 'Diện tích xung quanh & Thể tích Hình Trụ, Hình Nón',
         estimatedMinutes: 6,
         summaryBullets: [
-          'Trọng điểm **Bài 5 (1,0đ)** Tuyển sinh 10 TP.HCM: tính diện tích sơn/vật liệu làm lon trụ, nón lá, silô ghép khối và thể tích chứa nước.',
+          'Trọng điểm **Bài 5 (1,0đ · CV 14084)** Tuyển sinh 10 TP.HCM: kết hợp **hình phẳng thực tế** (**hình quạt tròn**, **hình viên phân**, **hình vành khăn**) và **hình khối** (Trụ – Nón – Cầu) tính diện tích sơn/vật liệu và thể tích chứa nước.',
           'Hình trụ $(R, h)$: $S_{xq} = 2\\pi Rh$, $S_{tp} = 2\\pi Rh + 2\\pi R^2$, $V = \\pi R^2 h$.',
           'Hình nón $(R, h, l)$: đường sinh $l = \\sqrt{R^2 + h^2}$, $S_{xq} = \\pi R l$, $V = \\frac{1}{3}\\pi R^2 h$ (bằng $\\frac{1}{3}$ hình trụ cùng đáy, cùng chiều cao!).',
         ],

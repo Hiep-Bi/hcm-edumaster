@@ -116,9 +116,9 @@ export const G9_VAN_CHAPTERS: CurriculumChapter[] = [
         titleCtst: 'Điển tích, điển cố & Chức năng biểu đạt trong văn bản',
         estimatedMinutes: 4,
         summaryBullets: [
-          '**Điển tích, điển cố** là những câu chuyện cũ, sự việc hoặc câu chữ trong sách xưa được dẫn gợi ngắn gọn trong tác phẩm văn học.',
-          'Tác dụng: giúp câu văn **hàm súc, cô đọng, giàu sức gợi, trang nhã** và tạo chiều sâu văn hóa – lịch sử.',
-          'Ví dụ kinh điển: *tái ông thất mã* (trong họa có phúc), *giường kia treo sẵn* (tình bạn tri kỉ), *nước hết chuông rền / bến Tầm Dương / ngọc Mị Nương*.',
+          '**Điển tích, điển cố** là những câu chuyện cũ, sự việc hoặc câu chữ trong sách xưa được dẫn gợi ngắn gọn trong tác phẩm văn học (1 trong **6 mảng Tiếng Việt trọng tâm** theo **CV 14084/SGDĐT-QLCL** TP.HCM).',
+          '**6 mảng Tiếng Việt chính thức (CV 14084 · Câu 1 Đọc hiểu VBVH):** (1) Điển tích, điển cố & nghĩa của từ; (2) Biện pháp tu từ (chơi chữ, điệp thanh, điệp vần...); (3) Cách dẫn trực tiếp & gián tiếp; (4) Câu rút gọn & câu đặc biệt; (5) Câu đơn & câu ghép; (6) Phép liên kết, trích dẫn & phương tiện phi ngôn ngữ.',
+          'Tác dụng điển tích, điển cố: giúp câu văn **hàm súc, cô đọng, giàu sức gợi, trang nhã** (VD: *tái ông thất mã*, *ngọc Mị Nương, cỏ Ngu Mĩ*).',
         ],
         formulas: [
           {
@@ -1851,8 +1851,8 @@ export const G9_VAN_CHAPTERS: CurriculumChapter[] = [
         titleCtst: 'Xử lí 4 câu Đọc hiểu (3,0–4,0đ) ngữ liệu mới hoàn toàn theo Công văn 7991',
         estimatedMinutes: 5,
         summaryBullets: [
-          'Theo định hướng GDPT 2018 của Sở GD-ĐT TP.HCM, **100% ngữ liệu đề thi TS10 là văn bản ngoài SGK** (thơ, truyện ngắn, văn bản thông tin hoặc nghị luận) với tổng độ dài $\\le 1300$ chữ.',
-          'Hệ thống câu hỏi phân tầng 3 mức: **Nhận biết** (trích trực tiếp từ ngữ liệu, không suy diễn) → **Thông hiểu** (giải thích, phân tích BPTT/chi tiết) → **Vận dụng** (nhận xét, đồng tình/không đồng tình, rút ra bài học).',
+          'Theo **CV 14084/SGDĐT-QLCL (28/12/2026)** của Sở GD-ĐT TP.HCM, **100% ngữ liệu đề thi TS10 là văn bản ngoài SGK** với tổng độ dài $\\le 1300$ chữ (20% Nhận biết · 40% Thông hiểu · 40% Vận dụng).',
+          'Trong **Phần 1 · Câu 1 (3,0đ Đọc hiểu VBVH)** luôn có **01 câu Tiếng Việt** rơi vào đúng **6 chuyên đề chính thức**: (1) Điển tích, điển cố & nghĩa của từ; (2) Biện pháp tu từ (chơi chữ, điệp thanh, điệp vần, ẩn dụ, hoán dụ...); (3) Lời dẫn trực tiếp & gián tiếp; (4) Câu rút gọn & câu đặc biệt; (5) Câu đơn & câu ghép; (6) Phép liên kết, trích dẫn & yếu tố phi ngôn ngữ.',
           'Nguyên tắc vàng: **Trả lời trực diện, gạch đầu dòng rõ ý, có trích dẫn từ khóa từ văn bản** — không viết lan man dài dòng mất thời gian.',
         ],
         formulas: [

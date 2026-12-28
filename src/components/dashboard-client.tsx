@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import {
   ArrowRight,
   BookOpen,
+  Calendar,
   ClipboardCheck,
   Database,
   Flame,
@@ -27,7 +28,11 @@ import {
   getRecommendedPresetForGrade,
   getSubjectsForGrade,
 } from '@/lib/curriculum-data'
-import { EXAM_PRESET_BLUEPRINTS } from '@/lib/exam-presets'
+import {
+  EXAM_PRESET_BLUEPRINTS,
+  HCM_TS10_2027_COGNITIVE_RATIOS,
+  HCM_TS10_2027_SCHEDULE,
+} from '@/lib/exam-presets'
 import {
   BackgroundDotAura,
   BentoGrid,
@@ -38,7 +43,7 @@ import { Badge } from '@/components/ui/primitives'
 import { cn } from '@/lib/utils'
 
 const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: string }> = [
-  { id: 'HCM_GRADE_10_2027', label: 'Vào 10 TP.HCM', tag: 'Toán 7 bài · Văn ngoài SGK', examSlug: 'toan-ts10-hcm-2027' },
+  { id: 'HCM_GRADE_10_2027', label: 'Vào 10 TP.HCM', tag: 'Toán · Văn · Anh (CV 14084)', examSlug: 'tieng-anh-ts10-hcm-2027' },
   { id: 'THPT_2027', label: 'TN THPT 2027', tag: 'Đúng/Sai lũy tiến', examSlug: 'toan-thpt-2027' },
   { id: 'PERIODIC_7991', label: 'Kiểm tra 7991', tag: '4 phần · Lớp 6–12', examSlug: 'khtn-9-cv7991' },
   { id: 'VACT_HCM', label: 'ĐGNL V-ACT', tag: 'Thang 1200 · IRT', examSlug: 'vact-hcm-mini-20' },
@@ -49,6 +54,7 @@ export function DashboardClient() {
   const [textbook, setTextbook] = useState<TextbookSeries>('KNTT')
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [showMatrix, setShowMatrix] = useState(false)
+  const [cvTab, setCvTab] = useState<'schedule' | 'toan' | 'van' | 'anh'>('schedule')
 
   const level = getEducationLevel(grade)
   const subjects = useMemo(() => getSubjectsForGrade(grade), [grade])
@@ -67,7 +73,7 @@ export function DashboardClient() {
             className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/70 dark:text-blue-300"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Toán · Ngữ văn · KHTN · Chuẩn TP.HCM 2027
+            Toán · Ngữ văn · Tiếng Anh · KHTN · Chuẩn CV 14084 TP.HCM 2027
           </motion.div>
 
           <motion.h1
@@ -195,7 +201,7 @@ export function DashboardClient() {
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-300">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <Badge tone="blue">5 Bộ Đề Chuẩn 2027</Badge>
+              <Badge tone="blue">6 Bộ Đề Chuẩn 2027</Badge>
             </div>
             <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
               Phòng Thi Trực Tuyến Chuẩn Thật
@@ -391,27 +397,156 @@ export function DashboardClient() {
         </div>
 
         {showMatrix && (
-          <div className="mt-4 overflow-x-auto border-t border-slate-200 pt-4 dark:border-slate-800">
-            <table className="w-full min-w-[480px] text-left text-xs">
-              <thead>
-                <tr className="text-[11px] uppercase text-slate-500 dark:text-slate-400">
-                  <th className="py-2">Phần thi</th>
-                  <th className="py-2 text-right">Điểm</th>
-                  <th className="py-2 pl-4">Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {recBlueprint.variants[0].sections.map((s) => (
-                  <tr key={s.sectionIndex}>
-                    <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{s.title}</td>
-                    <td className="py-2 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
-                      {s.totalPoints}đ
-                    </td>
-                    <td className="py-2 pl-4 text-slate-600 dark:text-slate-400">{s.scoringNote}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-4 space-y-4 border-t border-slate-200 pt-4 dark:border-slate-800">
+            {recommendedPreset === 'HCM_GRADE_10_2027' ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+                    <Calendar className="h-4 w-4 text-rose-500" />
+                    Công văn 14084/SGDĐT-QLCL (28/12/2026) · Kỳ thi 01–02/6/2027
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'schedule', label: 'Lịch thi 01–02/6' },
+                        { id: 'toan', label: 'Toán (120p)' },
+                        { id: 'van', label: 'Ngữ văn (120p)' },
+                        { id: 'anh', label: 'Tiếng Anh (90p · 40 câu)' },
+                      ] as const
+                    ).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setCvTab(t.id)}
+                        className={cn(
+                          'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all',
+                          cvTab === t.id
+                            ? 'bg-rose-600 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300',
+                        )}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {cvTab === 'schedule' ? (
+                  <div className="space-y-3">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] text-left text-xs">
+                        <thead>
+                          <tr className="text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                            <th className="py-2">Ngày thi</th>
+                            <th className="py-2">Buổi</th>
+                            <th className="py-2">Môn thi</th>
+                            <th className="py-2">Thời gian</th>
+                            <th className="py-2">Giờ làm bài</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {HCM_TS10_2027_SCHEDULE.map((row) => (
+                            <tr key={`${row.date}-${row.session}`}>
+                              <td className="py-2 font-mono font-bold text-slate-900 dark:text-white">{row.date}</td>
+                              <td className="py-2 text-slate-600 dark:text-slate-400">{row.session}</td>
+                              <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{row.subject}</td>
+                              <td className="py-2 font-semibold text-blue-600 dark:text-blue-400">{row.duration}</td>
+                              <td className="py-2 text-slate-600 dark:text-slate-400">{row.start}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        href="/exam?slug=toan-ts10-hcm-2027"
+                        className="rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300"
+                      >
+                        Thi thử Toán TS10 (7 bài) →
+                      </Link>
+                      <Link
+                        href="/exam?slug=van-ts10-hcm-2027"
+                        className="rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300"
+                      >
+                        Thi thử Ngữ văn TS10 →
+                      </Link>
+                      <Link
+                        href="/exam?slug=tieng-anh-ts10-hcm-2027"
+                        className="rounded-xl bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300"
+                      >
+                        Thi thử Tiếng Anh TS10 (40 câu · Tự chấm) →
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  (() => {
+                    const vIdx = cvTab === 'toan' ? 0 : cvTab === 'van' ? 1 : 2
+                    const ratio =
+                      cvTab === 'toan'
+                        ? HCM_TS10_2027_COGNITIVE_RATIOS.TOAN
+                        : cvTab === 'van'
+                          ? HCM_TS10_2027_COGNITIVE_RATIOS.NGU_VAN
+                          : HCM_TS10_2027_COGNITIVE_RATIOS.TIENG_ANH
+                    return (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <Badge tone="emerald">Nhận biết: {ratio.nb}</Badge>
+                          <Badge tone="blue">Thông hiểu: {ratio.th}</Badge>
+                          <Badge tone="violet">Vận dụng: {ratio.vd}</Badge>
+                          <Badge tone="slate">{ratio.countLabel} · {ratio.duration}</Badge>
+                        </div>
+                        <div className="overflow-x-auto">
+                          <table className="w-full min-w-[480px] text-left text-xs">
+                            <thead>
+                              <tr className="text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                                <th className="py-2">Phần thi</th>
+                                <th className="py-2 text-right">Điểm</th>
+                                <th className="py-2 pl-4">Chi tiết CV 14084</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                              {recBlueprint.variants[vIdx]?.sections.map((s) => (
+                                <tr key={s.sectionIndex}>
+                                  <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{s.title}</td>
+                                  <td className="py-2 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
+                                    {s.totalPoints}đ
+                                  </td>
+                                  <td className="py-2 pl-4 text-slate-600 dark:text-slate-400">{s.scoringNote}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )
+                  })()
+                )}
+              </>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[480px] text-left text-xs">
+                  <thead>
+                    <tr className="text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                      <th className="py-2">Phần thi</th>
+                      <th className="py-2 text-right">Điểm</th>
+                      <th className="py-2 pl-4">Ghi chú</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {recBlueprint.variants[0].sections.map((s) => (
+                      <tr key={s.sectionIndex}>
+                        <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{s.title}</td>
+                        <td className="py-2 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
+                          {s.totalPoints}đ
+                        </td>
+                        <td className="py-2 pl-4 text-slate-600 dark:text-slate-400">{s.scoringNote}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </section>

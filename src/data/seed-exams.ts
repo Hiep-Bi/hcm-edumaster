@@ -1,5 +1,6 @@
 import type { ExamDefinition } from '@/types/exam'
 import { THPT_PROGRESSIVE_TF_POINTS } from '@/lib/exam-presets'
+import { EXAM_TIENG_ANH_TS10_2027 } from './exam-tieng-anh-ts10'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -358,6 +359,11 @@ export const SEED_EXAMS: ExamDefinition[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // 2B. TIẾNG ANH TUYỂN SINH LỚP 10 TP.HCM 2027 (CHUẨN CV 14084 · 40 CÂU · 90 PHÚT)
+  // =========================================================================
+  EXAM_TIENG_ANH_TS10_2027,
 
   // =========================================================================
   // 3. TOÁN TỐT NGHIỆP THPT 2027 (GDPT 2018 · 12 MCQ + 4 TF + 6 SHORT = 10Đ)

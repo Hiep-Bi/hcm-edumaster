@@ -9,19 +9,22 @@ export interface CurriculumStats {
   practiceItems: number
 }
 
-// Verified exact totals across all 7 official MOET GDPT 2018 SGK grades (g6 -> g12)
+// Verified exact totals across all 7 official MOET GDPT 2018 SGK grades (g6 -> g12, incl. Tiếng Anh)
 export const CURRICULUM_STATS: CurriculumStats = {
   grades: 7,
-  chapters: 228,
-  lessons: 458,
-  problemTypes: 1000,
-  practiceItems: 2000,
+  chapters: 244,
+  lessons: 490,
+  problemTypes: 1072,
+  practiceItems: 2144,
 }
 
 const LEGACY_LESSON_TO_GRADE: Record<string, Grade> = {
   'les-toan9-parabol-viete': 9,
   'les-toan9-hinhhoc-thucte': 9,
   'les-van-nlxh-pasr': 9,
+  'les-anh9-ts10-nguphap': 9,
+  'les-anh9-ts10-dochieu': 9,
+  'les-anh9-ts10-viet': 9,
   'les-toan12-gheptrục': 12,
   'les-toan12-bayes': 12,
   'les-ly12-khilituong': 12,

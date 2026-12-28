@@ -39,7 +39,20 @@ export function gradeTrueFalseStatements(
 }
 
 export function normalizeShortAnswer(input: string): string {
-  return input.trim().replace(/\s+/g, '').replace(',', '.')
+  return input
+    .trim()
+    .replace(/[.!?]+$/g, '')
+    .replace(/\s+/g, '')
+    .replace(',', '.')
+}
+
+export function normalizeEnglishAnswer(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[“”"]/g, "'")
+    .replace(/[.!?]+$/g, '')
+    .replace(/\s+/g, ' ')
 }
 
 export function gradeShortAnswer(
@@ -50,7 +63,14 @@ export function gradeShortAnswer(
 ): boolean {
   const normalized = normalizeShortAnswer(rawInput)
   if (!normalized) return false
-  if (accepted.some((a) => normalizeShortAnswer(a).toLowerCase() === normalized.toLowerCase())) {
+  const enNorm = normalizeEnglishAnswer(rawInput)
+  if (
+    accepted.some(
+      (a) =>
+        normalizeShortAnswer(a).toLowerCase() === normalized.toLowerCase() ||
+        normalizeEnglishAnswer(a) === enNorm,
+    )
+  ) {
     return true
   }
   if (numericValue !== undefined) {
@@ -61,6 +81,22 @@ export function gradeShortAnswer(
   }
   return false
 }
+
+/** Lịch thi chính thức Tuyển sinh lớp 10 TP.HCM 2027–2028 (CV 14084/SGDĐT-QLCL ngày 28/12/2026) */
+export const HCM_TS10_2027_SCHEDULE = [
+  { date: '31/5/2027', session: 'Sáng (9h30)', subject: 'Sinh hoạt Quy chế thi & kiểm tra thông tin cá nhân', duration: '—', start: '9h30' },
+  { date: '01/6/2027', session: 'Sáng', subject: 'Ngữ văn', duration: '120 phút', start: '8h00 (phát đề 7h55)' },
+  { date: '01/6/2027', session: 'Chiều', subject: 'Ngoại ngữ (Tiếng Anh · Môn thứ 3)', duration: '90 phút', start: '14h00 (phát đề 13h55)' },
+  { date: '02/6/2027', session: 'Sáng', subject: 'Toán', duration: '120 phút', start: '8h00 (phát đề 7h55)' },
+  { date: '02/6/2027', session: 'Chiều', subject: 'Môn chuyên (THPT Chuyên)', duration: '150 phút', start: '14h00 (phát đề 13h55)' },
+] as const
+
+/** Tỉ lệ năng lực & cấp độ tư duy chính thức theo Phụ lục CV 14084/SGDĐT-QLCL */
+export const HCM_TS10_2027_COGNITIVE_RATIOS = {
+  TOAN: { nb: '30%', th: '40%', vd: '30%', countLabel: '7 bài (14 ý)', duration: '120 phút' },
+  NGU_VAN: { nb: '20%', th: '40%', vd: '40%', countLabel: '7 câu (Đọc 40% · Viết 60%)', duration: '120 phút' },
+  TIENG_ANH: { nb: '20% (8 câu)', th: '40% (16 câu)', vd: '40% (16 câu)', countLabel: '40 câu (4 phần)', duration: '90 phút' },
+} as const
 
 export const EXAM_PRESET_BLUEPRINTS: Record<ExamPreset, ExamPresetBlueprint> = {
   PERIODIC_7991: {
@@ -126,16 +162,16 @@ export const EXAM_PRESET_BLUEPRINTS: Record<ExamPreset, ExamPresetBlueprint> = {
   HCM_GRADE_10_2027: {
     preset: 'HCM_GRADE_10_2027',
     shortTitle: 'Tuyển sinh 10 TP.HCM 2027',
-    fullTitle: 'Cấu trúc Tuyển sinh lớp 10 TP.HCM (Công bố 28/12/2026)',
-    badge: 'Lớp 9 · Chuẩn Sở GD-ĐT TP.HCM',
-    audience: 'Sĩ tử 2k12 thi vào lớp 10 Công lập & Chuyên tại TP.HCM',
-    durationSummary: '120 phút / môn',
-    scaleSummary: 'Thang 10 điểm · 100% Tự luận thực chiến',
+    fullTitle: 'Kỳ thi Tuyển sinh lớp 10 TP.HCM 2027–2028 (CV 14084/SGDĐT-QLCL · 28/12/2026)',
+    badge: 'Lớp 9 · CV 14084 Sở GD-ĐT TP.HCM',
+    audience: 'Sĩ tử 2k12 thi vào lớp 10 Công lập & Chuyên TP.HCM (01–02/6/2027)',
+    durationSummary: 'Văn 120p · Anh 90p · Toán 120p',
+    scaleSummary: '3 môn bắt buộc (Thang 10đ/môn)',
     accent: 'rose',
     highlights: [
-      'Toán: Đủ 7 bài tự luận đặc trưng TP.HCM (4.5đ Toán thực tế + 3đ Hình học phẳng)',
-      'Ngữ văn: Ngữ liệu ngoài SGK ≤ 1300 chữ, NLXH vấn đề cần giải quyết (4đ)',
-      'AI đọc ảnh viết tay bắt lỗi mất điểm trình bày (ĐKXĐ, đơn vị, kết luận)',
+      'Toán (120p · 30% NB – 40% TH – 30% VD): Đủ 7 bài (Parabol, Viète, XSTK, Biểu thức x, Hình thực tế, PT/Hệ PT, Hình phẳng 3 câu)',
+      'Ngữ văn (120p · 20% NB – 40% TH – 40% VD): Ngữ liệu ngoài SGK ≤ 1.300 chữ (Đọc 4đ + Đoạn 200 chữ 2đ + NLXH 4đ)',
+      'Tiếng Anh — Môn thứ 3 (90p · 40 câu · 20% NB – 40% TH – 40% VD): Ngữ âm (1đ), Từ vựng–Ngữ pháp–Giao tiếp (3đ), Đọc hiểu (3đ), Viết Word Form–Từ điển–Viết câu (3đ)',
     ],
     variants: [
       {
@@ -143,22 +179,35 @@ export const EXAM_PRESET_BLUEPRINTS: Record<ExamPreset, ExamPresetBlueprint> = {
         durationMinutes: 120,
         totalScore: 10,
         sections: [
-          { sectionIndex: 1, title: 'Bài 1 · Hàm số Parabol y = ax²', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.5, scoringNote: 'Vẽ đồ thị + tìm điểm thỏa điều kiện' },
-          { sectionIndex: 2, title: 'Bài 2 · Phương trình bậc 2 & Hệ thức Viète', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'Không giải PT, tính biểu thức đối xứng' },
-          { sectionIndex: 3, title: 'Bài 3 · Toán thực tế Xác suất – Thống kê', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'Tần số, bảng số liệu, xác suất biến cố' },
-          { sectionIndex: 4, title: 'Bài 4 · Biểu thức thực tế theo ẩn x', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.5, scoringNote: 'Lập công thức giá cước, Metro, điện nước...' },
-          { sectionIndex: 5, title: 'Bài 5 · Hình học thực tế (Không gian / Lượng giác)', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'Thể tích trụ/nón/cầu, góc nâng – hạ' },
-          { sectionIndex: 6, title: 'Bài 6 · PT / BPT / Hệ PT thực tế', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'Gọi ẩn, ĐKXĐ, lập PT và kết luận đơn vị' },
-          { sectionIndex: 7, title: 'Bài 7 · Hình học phẳng (3 câu a, b, c)', questionType: 'ESSAY', questionCount: 1, totalPoints: 3.0, scoringNote: 'Tứ giác nội tiếp + hệ thức + chứng minh nâng cao' },
+          { sectionIndex: 1, title: 'Bài 1 · Hàm số Parabol y = ax²', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.5, scoringNote: 'a) Vẽ (P) [NB 10%] · b) Tìm điểm thỏa ĐK [TH 5%]' },
+          { sectionIndex: 2, title: 'Bài 2 · Phương trình bậc 2 & Hệ thức Viète', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'a) Điều kiện có nghiệm [TH 5%] · b) Biểu thức Viète [VD 5%]' },
+          { sectionIndex: 3, title: 'Bài 3 · Toán thực tế Xác suất – Thống kê', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'a) [NB 5%] · b) [TH 5%]' },
+          { sectionIndex: 4, title: 'Bài 4 · Biểu thức thực tế theo ẩn x', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.5, scoringNote: 'a) Lập biểu thức A(x) [TH 5%] · b) Tìm x [TH 10%]' },
+          { sectionIndex: 5, title: 'Bài 5 · Hình học thực tế (Phẳng & Khối)', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'Quạt tròn, viên phân, vành khăn, Trụ–Nón–Cầu [NB 5% + VD 5%]' },
+          { sectionIndex: 6, title: 'Bài 6 · PT / BPT / Hệ PT bậc nhất hai ẩn thực tế', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: 'Mô hình hóa Toán học [VD 10%]' },
+          { sectionIndex: 7, title: 'Bài 7 · Hình học phẳng (3 câu a, b, c)', questionType: 'ESSAY', questionCount: 1, totalPoints: 3.0, scoringNote: 'a) 4 điểm/song song/vuông góc [NB 10%] · b) Hệ thức/thẳng hàng [TH 10%] · c) Tính độ dài/diện tích/góc [VD 10%]' },
         ],
       },
       {
-        variantName: 'Ngữ văn Tuyển sinh 10 TP.HCM 2027 (Ngữ liệu ngoài SGK ≤ 1300 chữ)',
+        variantName: 'Ngữ văn Tuyển sinh 10 TP.HCM 2027 (120 phút · ≤ 1.300 chữ)',
         durationMinutes: 120,
         totalScore: 10,
         sections: [
-          { sectionIndex: 1, title: 'Phần 1 · Đọc hiểu VBVH (có 1 câu Tiếng Việt) + Đoạn văn 200 chữ', questionType: 'ESSAY', questionCount: 2, totalPoints: 5.0, scoringNote: 'Đọc hiểu 3.0đ + Đoạn văn NLVH 200 chữ 2.0đ' },
-          { sectionIndex: 2, title: 'Phần 2 · Đọc hiểu VBNL/TT + Bài văn NLXH vấn đề cần giải quyết', questionType: 'ESSAY', questionCount: 2, totalPoints: 5.0, scoringNote: 'Đọc hiểu 1.0đ + Bài văn NLXH 4.0đ (P-A-S-R)' },
+          { sectionIndex: 1, title: 'Phần 1 · Câu 1: Đọc hiểu VBVH (có 01 câu Tiếng Việt)', questionType: 'ESSAY', questionCount: 4, totalPoints: 3.0, scoringNote: '4 câu: 1 NB (5%) · 2 TH (15%) · 1 VD (10%) — 6 mảng Tiếng Việt trọng tâm' },
+          { sectionIndex: 2, title: 'Phần 1 · Câu 2: Viết đoạn văn (~200 chữ)', questionType: 'ESSAY', questionCount: 1, totalPoints: 2.0, scoringNote: 'Cảm nghĩ về bài/đoạn thơ HOẶC phân tích chủ đề & nghệ thuật' },
+          { sectionIndex: 3, title: 'Phần 2 · Câu 1: Đọc hiểu VBNL hoặc Văn bản thông tin', questionType: 'ESSAY', questionCount: 1, totalPoints: 1.0, scoringNote: '1 câu Thông hiểu (10%)' },
+          { sectionIndex: 4, title: 'Phần 2 · Câu 2: Bài văn Nghị luận xã hội', questionType: 'ESSAY', questionCount: 1, totalPoints: 4.0, scoringNote: 'Vấn đề đời sống (đồng tình/phản đối) HOẶC vấn đề cần giải quyết (P-A-S-R)' },
+        ],
+      },
+      {
+        variantName: 'Tiếng Anh Tuyển sinh 10 TP.HCM 2027 — Môn thứ 3 (40 câu · 90 phút)',
+        durationMinutes: 90,
+        totalScore: 10,
+        sections: [
+          { sectionIndex: 1, title: 'Phần 1 · Ngữ âm (Câu 1 → 4)', questionType: 'MCQ', questionCount: 4, pointsPerQuestion: 0.25, totalPoints: 1.0, scoringNote: 'Phát âm & Trọng âm · 2 NB (Câu 1,3) + 2 TH (Câu 2,4)' },
+          { sectionIndex: 2, title: 'Phần 2 · Từ vựng, Ngữ pháp, Giao tiếp (Câu 5 → 16)', questionType: 'MCQ', questionCount: 12, pointsPerQuestion: 0.25, totalPoints: 3.0, scoringNote: '2 NB (6,7) · 6 TH (5,8–12) · 4 VD (13–16)' },
+          { sectionIndex: 3, title: 'Phần 4 · Đọc hiểu (Câu 17 → 28)', questionType: 'MCQ', questionCount: 12, pointsPerQuestion: 0.25, totalPoints: 3.0, scoringNote: 'Điền từ 80–100 chữ (17–22) + Đọc hiểu 180–200 chữ (23–28)' },
+          { sectionIndex: 4, title: 'Phần 3 · Viết (Câu 29 → 40)', questionType: 'SHORT_ANSWER', questionCount: 12, pointsPerQuestion: 0.25, totalPoints: 3.0, scoringNote: 'Word Form (29–34) + Cụm từ Từ điển (35–36) + Viết lại câu (37–40)' },
         ],
       },
     ],

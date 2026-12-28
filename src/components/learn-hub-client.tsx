@@ -71,19 +71,31 @@ function parseNumericToken(raw: string): number | null {
 }
 
 function isPracticeAnswerCorrect(userInput: string, expected: string): boolean {
-  const norm = (s: string) =>
+  const normText = (s: string) =>
+    s
+      .trim()
+      .toLowerCase()
+      .replace(/[“”"]/g, "'")
+      .replace(/[.!?]+$/g, '')
+      .replace(/\s+/g, ' ')
+  const uText = normText(userInput)
+  const eText = normText(expected)
+  if (!uText) return false
+  if (uText === eText) return true
+
+  // Numeric/math comparison (strips trailing units only when value begins with a number/sign)
+  const stripMath = (s: string) =>
     s
       .trim()
       .toLowerCase()
       .replace(/\s+/g, '')
       .replace(/,/g, '.')
-      .replace(/°|%|cm|m|g|l|v|a|w|kj/gi, '')
-  const u = norm(userInput)
-  const e = norm(expected)
-  if (!u) return false
-  if (u === e) return true
-  const uNum = parseNumericToken(u)
-  const eNum = parseNumericToken(e)
+      .replace(/(°|%|cm|km|m|kg|g|ml|l|v|a|w|kj|kwh|hz|s|h|n|pa|mol|atm|k)$/i, '')
+  const uMath = stripMath(userInput)
+  const eMath = stripMath(expected)
+  if (uMath && uMath === eMath) return true
+  const uNum = parseNumericToken(uMath)
+  const eNum = parseNumericToken(eMath)
   if (uNum !== null && eNum !== null) {
     return Math.abs(uNum - eNum) <= 0.02
   }
