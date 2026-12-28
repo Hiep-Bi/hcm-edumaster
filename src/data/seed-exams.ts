@@ -2,6 +2,8 @@ import type { ExamDefinition } from '@/types/exam'
 import { THPT_PROGRESSIVE_TF_POINTS } from '@/lib/exam-presets'
 import { EXAM_TIENG_ANH_TS10_2027 } from './exam-tieng-anh-ts10'
 import { EXAM_TOAN_LOP_5 } from './exam-toan-lop5'
+import { GRADE_12_EXAMS_PACK } from './exams-grade12-pack'
+import { GRADE_9_EXAMS_PACK } from './exams-grade9-pack'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -963,4 +965,14 @@ export const SEED_EXAMS: ExamDefinition[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // 6. BỘ ĐỀ CHÍNH THỨC TOÁN TS10 TP.HCM 2025 & 2026 (2 ĐỀ ĐỦ 7 BÀI)
+  // =========================================================================
+  ...GRADE_9_EXAMS_PACK,
+
+  // =========================================================================
+  // 7. BỘ 6 ĐỀ TOÁN 12 CHUẨN THẬT (ĐỀ 8, 9, MÃ 101, 102 THẦY CHỤP + THPT 2026 + TỔNG ÔN 2027)
+  // =========================================================================
+  ...GRADE_12_EXAMS_PACK,
 ]

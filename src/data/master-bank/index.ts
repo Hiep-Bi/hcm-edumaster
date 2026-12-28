@@ -5,9 +5,9 @@ import { GRADE_12_TOPICS } from './grade-12-bank'
 export { GRADE_9_TOPICS, GRADE_12_TOPICS }
 
 export const MASTER_BANK_STATS = {
-  grade9Count: 529,
-  grade12Count: 539,
-  totalCount: 1068,
+  grade9Count: 1050,
+  grade12Count: 2040,
+  totalCount: 3090,
 }
 
 export function getTopicsForMasterGrade(grade: MasterGrade): MasterTopicMeta[] {

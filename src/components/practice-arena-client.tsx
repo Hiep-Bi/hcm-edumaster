@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import {
   Award,
   Calculator,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Compass,
   Filter,
   Flame,
@@ -272,12 +274,55 @@ export function PracticeArenaClient() {
         </div>
       </BackgroundDotAura>
 
+      {/* QUICK OFFICIAL EXAMS STRIP FOR ACTIVE GRADE */}
+      <div className="rounded-2xl border border-blue-200/80 bg-blue-50/50 p-3.5 dark:border-blue-900/70 dark:bg-blue-950/25">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-extrabold text-blue-900 dark:text-blue-200">
+            <ClipboardCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            Bộ Đề Thi Thử Bấm Giờ Chuẩn Thật · Lớp {grade} ({grade === 12 ? '7 Đề Full 22 câu' : '4 Đề TS10 TP.HCM'})
+          </span>
+          <Link
+            href="/exam"
+            className="text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300"
+          >
+            Xem tất cả 15 đề →
+          </Link>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {(grade === 12
+            ? [
+                { slug: 'toan12-de8-thay-chup', label: '⭐ Đề số 8 (Ảnh Thầy chụp · 22 câu)' },
+                { slug: 'toan12-de9-thay-chup', label: '⭐ Đề số 9 (Ảnh Thầy chụp · 22 câu)' },
+                { slug: 'toan12-ma101-thay-chup', label: '⭐ Mã đề 101 HK1 (Ảnh Thầy · 22 câu)' },
+                { slug: 'toan12-ma102-thay-chup', label: '⭐ Mã đề 102 HK1 (Ảnh Thầy · 22 câu)' },
+                { slug: 'toan12-thpt-2026-ma0101', label: '🔥 TN THPT 2026 · Mã 0101 (22 câu)' },
+                { slug: 'toan12-tong-on-hk2-2027', label: '🚀 Tổng ôn HK2 · THPT 2027 (22 câu)' },
+                { slug: 'toan-thpt-2027', label: '📘 Đề mẫu THPT 2027 Số 1 (22 câu)' },
+              ]
+            : [
+                { slug: 'toan-ts10-hcm-2026-chinh-thuc', label: '🔥 Đề thật Toán TS10 TP.HCM 2026 (7 bài)' },
+                { slug: 'toan-ts10-hcm-2025-chinh-thuc', label: '⭐ Đề thật Toán TS10 TP.HCM 2025 (7 bài)' },
+                { slug: 'toan-ts10-hcm-2027', label: '📘 Đề thử Toán TS10 TP.HCM 2027 (7 bài)' },
+                { slug: 'tieng-anh-ts10-hcm-2027', label: '🇬🇧 Tiếng Anh TS10 CV 14084 (40 câu)' },
+              ]
+          ).map((ex) => (
+            <Link
+              key={ex.slug}
+              href={`/exam?slug=${ex.slug}`}
+              className="shrink-0 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition-colors hover:border-blue-500 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-500"
+            >
+              {ex.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+
       {/* TOPIC PILLS */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
             <Layers className="h-3.5 w-3.5" />
-            9 Chuyên đề trọng tâm Lớp {grade}
+            {topics.length} Chuyên đề trọng tâm Lớp {grade}
           </h2>
           <button
             type="button"

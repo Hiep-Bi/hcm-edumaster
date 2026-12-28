@@ -233,13 +233,13 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-2.5 text-sm font-bold text-amber-900 transition-colors hover:from-amber-100 hover:to-orange-100 dark:border-amber-800 dark:from-amber-950/70 dark:to-orange-950/60 dark:text-amber-200"
             >
               <Flame className="h-4 w-4 text-orange-500" />
-              Luyện 1.050+ Bài Lớp 9 &amp; 12
+              Luyện 3.090 Bài Lớp 9 &amp; 12
             </Link>
           </div>
         </div>
       </BackgroundDotAura>
 
-      {/* FEATURED BANNER — MASTER PRACTICE ARENA 1,058 PROBLEMS FOR GRADE 9 & GRADE 12 */}
+      {/* FEATURED BANNER — MASTER PRACTICE ARENA 3,090 PROBLEMS FOR GRADE 9 & GRADE 12 */}
       <Link href="/practice" className="block">
         <SpotlightCard
           className="border-amber-200/90 bg-gradient-to-r from-amber-50/80 via-white to-blue-50/70 p-4 sm:p-5 dark:border-amber-900/70 dark:from-amber-950/30 dark:via-slate-900 dark:to-blue-950/30"
@@ -253,13 +253,13 @@ export function DashboardClient() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-extrabold text-slate-950 sm:text-base dark:text-white">
-                    Đấu Trường 1.068 Bài Luyện Master · Chuyên Sâu Lớp 9 &amp; Lớp 12
+                    Đấu Trường 3.090 Bài Master (1.050 Lớp 9 · 2.040 Lớp 12) &amp; 15 Đề Thi Thật
                   </span>
-                  <Badge tone="amber">Mới · Có đồ thị SVG + Casio</Badge>
+                  <Badge tone="amber">Mới · Đồ thị SVG + Casio</Badge>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  Gồm trọn bộ <b>Đề thật TS10 TP.HCM 2024–2026</b>, <b>Đề chính thức TN THPT 2026</b> &amp;{' '}
-                  <b>32 trang ảnh Đề Toán 12 của Thầy chụp</b> — giải chi tiết từng bước + bóc bẫy hay sai!
+                  Trọn bộ <b>Đề chính thức TS10 TP.HCM 2024–2026</b>, <b>TN THPT 2026 (Mã 0101)</b> &amp;{' '}
+                  <b>32 trang ảnh Đề Toán 12 Thầy chụp (Đề 8, 9, Mã 101, 102)</b> — luyện tới khi Master!
                 </p>
               </div>
             </div>
