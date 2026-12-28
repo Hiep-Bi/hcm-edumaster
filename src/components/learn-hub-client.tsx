@@ -222,7 +222,7 @@ export function LearnHubClient() {
                   <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                     {f.label}
                   </div>
-                  <div className="mt-2 text-base font-bold text-slate-900 dark:text-white">
+                  <div className="mt-2 overflow-x-auto pb-1 text-base font-bold text-slate-900 dark:text-white">
                     <MathText text={f.latex} />
                   </div>
                   <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{f.note}</div>

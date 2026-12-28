@@ -11,7 +11,8 @@ interface MathTextProps {
 
 /**
  * Renders plain Vietnamese text mixed with inline ($...$), display ($$...$$),
- * chemistry (\ce{...}), bold (**...**), and line breaks cleanly via KaTeX.
+ * chemistry (\ce{...}), bold (**...**), inline code (`...`), and line breaks cleanly via KaTeX.
+ * Protects rendered KaTeX tokens with placeholders first so **bold around $math$** always works.
  */
 export function MathText({ text, className }: MathTextProps) {
   const html = useMemo(() => {
@@ -23,49 +24,51 @@ export function MathText({ text, className }: MathTextProps) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
 
-    // Tokenize $$...$$ (display) and $...$ (inline)
+    const katexBlocks: string[] = []
     const tokenRegex = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+?\$)/g
-    const parts = text.split(tokenRegex)
 
-    return parts
-      .map((part) => {
-        if (part.startsWith('$$') && part.endsWith('$$')) {
-          const expr = part.slice(2, -2).trim()
-          try {
-            return katex.renderToString(expr, {
+    const withPlaceholders = text.replace(tokenRegex, (match) => {
+      const idx = katexBlocks.length
+      if (match.startsWith('$$') && match.endsWith('$$')) {
+        const expr = match.slice(2, -2).trim()
+        try {
+          katexBlocks.push(
+            katex.renderToString(expr, {
               displayMode: true,
               throwOnError: false,
               strict: false,
-            })
-          } catch {
-            return escapeHtml(part)
-          }
+            }),
+          )
+        } catch {
+          katexBlocks.push(escapeHtml(match))
         }
-        if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-          const expr = part.slice(1, -1).trim()
-          try {
-            return katex.renderToString(expr, {
+      } else {
+        const expr = match.slice(1, -1).trim()
+        try {
+          katexBlocks.push(
+            katex.renderToString(expr, {
               displayMode: false,
               throwOnError: false,
               strict: false,
-            })
-          } catch {
-            return escapeHtml(part)
-          }
+            }),
+          )
+        } catch {
+          katexBlocks.push(escapeHtml(match))
         }
-        // Safe light markdown (**bold**, `code`, newline)
-        return escapeHtml(part)
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/`([^`]+)`/g, '<code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.9em] dark:bg-slate-800">$1</code>')
-          .replace(/\n/g, '<br />')
-      })
-      .join('')
+      }
+      return `@@KATEX_${idx}@@`
+    })
+
+    const formatted = escapeHtml(withPlaceholders)
+      .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
+      .replace(
+        /`([^`]+)`/g,
+        '<code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.9em] dark:bg-slate-800">$1</code>',
+      )
+      .replace(/\n/g, '<br />')
+
+    return formatted.replace(/@@KATEX_(\d+)@@/g, (_, idx) => katexBlocks[Number(idx)] ?? '')
   }, [text])
 
-  return (
-    <span
-      className={className}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  )
+  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 }
