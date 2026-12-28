@@ -1,0 +1,420 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import Link from 'next/link'
+import { motion } from 'framer-motion'
+import {
+  ArrowRight,
+  BookOpen,
+  ClipboardCheck,
+  Database,
+  Flame,
+  PenTool,
+  Sparkles,
+  Zap,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react'
+import {
+  type ExamPreset,
+  type Grade,
+  type TextbookSeries,
+  KHTN_SUB_LABELS,
+  getEducationLevel,
+} from '@/types/domain'
+import {
+  GRADES,
+  getRecommendedPresetForGrade,
+  getSubjectsForGrade,
+} from '@/lib/curriculum-data'
+import { EXAM_PRESET_BLUEPRINTS } from '@/lib/exam-presets'
+import {
+  BackgroundDotAura,
+  BentoGrid,
+  MovingBorderButton,
+  SpotlightCard,
+} from '@/components/aceternity/ui'
+import { Badge } from '@/components/ui/primitives'
+import { cn } from '@/lib/utils'
+
+const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: string }> = [
+  { id: 'HCM_GRADE_10_2027', label: 'Vào 10 TP.HCM', tag: 'Toán 7 bài · Văn ngoài SGK', examSlug: 'toan-ts10-hcm-2027' },
+  { id: 'THPT_2027', label: 'TN THPT 2027', tag: 'Đúng/Sai lũy tiến', examSlug: 'toan-thpt-2027' },
+  { id: 'PERIODIC_7991', label: 'Kiểm tra 7991', tag: '4 phần · Lớp 6–12', examSlug: 'khtn-9-cv7991' },
+  { id: 'VACT_HCM', label: 'ĐGNL V-ACT', tag: 'Thang 1200 · IRT', examSlug: 'vact-hcm-mini-20' },
+]
+
+export function DashboardClient() {
+  const [grade, setGrade] = useState<Grade>(9)
+  const [textbook, setTextbook] = useState<TextbookSeries>('KNTT')
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const [showMatrix, setShowMatrix] = useState(false)
+
+  const level = getEducationLevel(grade)
+  const subjects = useMemo(() => getSubjectsForGrade(grade), [grade])
+  const recommendedPreset = getRecommendedPresetForGrade(grade)
+  const recBlueprint = EXAM_PRESET_BLUEPRINTS[recommendedPreset]
+
+  return (
+    <div className="space-y-7 pb-20 md:pb-6">
+      {/* 1. AIRY ACETERNITY HERO — SIMPLE 3-SECOND START FOR STUDENTS */}
+      <BackgroundDotAura className="p-6 sm:p-8 lg:p-10">
+        <div className="mx-auto max-w-4xl text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/70 dark:text-blue-300"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Toán · Ngữ văn · KHTN · Chuẩn TP.HCM 2027
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+            className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white"
+          >
+            Học nhanh 3 phút.{' '}
+            <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 bg-clip-text text-transparent">
+              Thi chuẩn đề thật.
+            </span>
+          </motion.h1>
+
+          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
+            Chọn lớp của con bên dưới rồi bắt đầu học mẹo giải nhanh, làm đề chấm tự động hoặc nhờ AI chấm bài viết ngay.
+          </p>
+
+          {/* Grade Pills 6 -> 12 */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            {GRADES.map((g) => {
+              const active = grade === g
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGrade(g)}
+                  className={cn(
+                    'relative rounded-2xl px-4 py-2 text-xs font-bold transition-all sm:text-sm',
+                    active
+                      ? 'bg-slate-950 text-white shadow-md dark:bg-blue-600'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
+                  )}
+                >
+                  Lớp {g}
+                  {(g === 9 || g === 12) && (
+                    <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 py-0.2 text-[9px] text-white">
+                      {g === 9 ? 'Vào 10' : 'ĐH'}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Compact Textbook Switcher + 2 Clear CTAs */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-slate-800 dark:bg-slate-900">
+              <button
+                type="button"
+                onClick={() => setTextbook('KNTT')}
+                className={cn(
+                  'rounded-lg px-3 py-1 font-semibold transition-all',
+                  textbook === 'KNTT'
+                    ? 'bg-white text-blue-700 shadow-xs dark:bg-slate-800 dark:text-blue-300'
+                    : 'text-slate-500 dark:text-slate-400',
+                )}
+              >
+                SGK KNTT
+              </button>
+              <button
+                type="button"
+                onClick={() => setTextbook('CTST')}
+                className={cn(
+                  'rounded-lg px-3 py-1 font-semibold transition-all',
+                  textbook === 'CTST'
+                    ? 'bg-white text-rose-600 shadow-xs dark:bg-slate-800 dark:text-rose-300'
+                    : 'text-slate-500 dark:text-slate-400',
+                )}
+              >
+                CTST TP.HCM
+              </button>
+            </div>
+
+            <Link href="/exam">
+              <MovingBorderButton>
+                <ClipboardCheck className="h-4 w-4 text-cyan-400" />
+                Vào Phòng Thi Ngay
+                <ArrowRight className="h-4 w-4" />
+              </MovingBorderButton>
+            </Link>
+
+            <Link
+              href={`/learn?grade=${grade}&book=${textbook}`}
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            >
+              <Zap className="h-4 w-4 text-amber-500" />
+              Học 3 phút · Mẹo 45s
+            </Link>
+          </div>
+        </div>
+      </BackgroundDotAura>
+
+      {/* 2. ACETERNITY BENTO GRID — 4 CORE STUDENT ACTIONS */}
+      <BentoGrid>
+        <Link href={`/learn?grade=${grade}&book=${textbook}`} className="md:col-span-6">
+          <SpotlightCard
+            className="h-full p-5 sm:p-6"
+            spotlightColor="rgba(245, 158, 11, 0.14)"
+          >
+            <div className="flex items-start justify-between">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-300">
+                <Flame className="h-5 w-5" />
+              </div>
+              <Badge tone="amber">Cách 5p → 45 giây</Badge>
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+              Học 3 Phút &amp; Mẹo Giải Nhanh
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
+              Công thức KaTeX, nghe đọc IUPAC, mẹo Ghép trục, Bayes, phổ IR/MS &amp; 7 mô hình Hình 9.
+            </p>
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+              Mở bài học Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+          </SpotlightCard>
+        </Link>
+
+        <Link href="/exam" className="md:col-span-6">
+          <SpotlightCard
+            className="h-full p-5 sm:p-6"
+            spotlightColor="rgba(37, 99, 235, 0.16)"
+          >
+            <div className="flex items-start justify-between">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-300">
+                <ClipboardCheck className="h-5 w-5" />
+              </div>
+              <Badge tone="blue">5 Bộ Đề Chuẩn 2027</Badge>
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+              Phòng Thi Trực Tuyến Chuẩn Thật
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
+              Chia đôi màn hình, bấm giờ, tự chấm Đúng/Sai lũy tiến (0.1–1.0đ) &amp; báo cáo lỗ hổng.
+            </p>
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+              Chọn đề thi ngay <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+          </SpotlightCard>
+        </Link>
+
+        <Link href="/writing-lab" className="md:col-span-7">
+          <SpotlightCard
+            className="h-full p-5 sm:p-6"
+            spotlightColor="rgba(225, 29, 72, 0.14)"
+          >
+            <div className="flex items-start justify-between">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/70 dark:text-rose-300">
+                <PenTool className="h-5 w-5" />
+              </div>
+              <Badge tone="rose">Gemini AI · Chụp Ảnh Viết Tay</Badge>
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+              Xưởng Viết Bài Thật &amp; AI Chấm Tự Luận
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
+              Chấm đoạn 200 chữ / bài 600 chữ chuẩn Rubric TP.HCM + đọc ảnh bài giải Toán bắt lỗi trình bày.
+            </p>
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
+              Vào viết &amp; nộp bài <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+          </SpotlightCard>
+        </Link>
+
+        <Link href="/admin" className="md:col-span-5">
+          <SpotlightCard
+            className="h-full p-5 sm:p-6"
+            spotlightColor="rgba(16, 185, 129, 0.14)"
+          >
+            <div className="flex items-start justify-between">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-300">
+                <Database className="h-5 w-5" />
+              </div>
+              <Badge tone="emerald">AI Sinh Đề TP.HCM</Badge>
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+              Kho Đề &amp; Tạo Đề Mới
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
+              Import đề LaTeX hoặc đổi số/bối cảnh Metro số 1, cầu Ba Son để luyện thêm.
+            </p>
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              Mở kho đề <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+          </SpotlightCard>
+        </Link>
+      </BentoGrid>
+
+      {/* 3. CLEAN SUBJECT CARDS (LOW TEXT, ACETERNITY HOVER HIGHLIGHT) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-slate-900 sm:text-lg dark:text-white">
+            Môn học Lớp {grade}{' '}
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              ({level} · {textbook})
+            </span>
+          </h2>
+          <Link
+            href={`/learn?grade=${grade}&book=${textbook}`}
+            className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Xem tất cả →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {subjects.map((subj, idx) => (
+            <div
+              key={subj.id}
+              className="relative p-1"
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onMouseLeave={() => setHoveredIdx(null)}
+            >
+              {hoveredIdx === idx && (
+                <motion.span
+                  layoutId="subject-hover-bg"
+                  className="pointer-events-none absolute inset-0 rounded-[26px] bg-blue-500/10 dark:bg-blue-400/10"
+                  transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
+                />
+              )}
+              <div className="relative z-10 flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: subj.accentColor }}
+                      />
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                        {subj.shortName}
+                      </h3>
+                    </div>
+                    <Badge tone="slate">
+                      {textbook === 'KNTT' ? 'KNTT' : 'CTST'}
+                    </Badge>
+                  </div>
+
+                  {subj.hasSubDisciplines && subj.subDisciplines ? (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {subj.subDisciplines.map((sd) => (
+                        <Badge key={sd} tone="emerald">
+                          {KHTN_SUB_LABELS[sd]}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                      {textbook === 'KNTT'
+                        ? subj.sampleChapters[0]?.titleKntt
+                        : subj.sampleChapters[0]?.titleCtst}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 flex gap-2">
+                  <Link
+                    href={`/learn?grade=${grade}&book=${textbook}&subject=${subj.code}`}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Học 3p
+                  </Link>
+                  <Link
+                    href="/exam"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                  >
+                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    Thi thử
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. QUICK 4-EXAM STRIP + OPTIONAL COLLAPSIBLE MATRIX */}
+      <section className="rounded-3xl border border-slate-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
+              4 Kỳ Thi Chuẩn 2026–2027 (Bấm để vào thi luôn)
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowMatrix((s) => !s)}
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            Cấu trúc {recBlueprint.shortTitle}
+            {showMatrix ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {PRESETS.map((p) => {
+            const isRec = p.id === recommendedPreset
+            return (
+              <Link
+                key={p.id}
+                href={`/exam?slug=${p.examSlug}`}
+                className={cn(
+                  'group rounded-2xl border p-3.5 transition-all hover:border-blue-500',
+                  isRec
+                    ? 'border-blue-500 bg-blue-50/60 dark:border-blue-500/80 dark:bg-blue-950/40'
+                    : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/60',
+                )}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 sm:text-sm dark:text-white dark:group-hover:text-blue-400">
+                    {p.label}
+                  </span>
+                  {isRec && <Badge tone="blue">Gợi ý</Badge>}
+                </div>
+                <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  {p.tag}
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+
+        {showMatrix && (
+          <div className="mt-4 overflow-x-auto border-t border-slate-200 pt-4 dark:border-slate-800">
+            <table className="w-full min-w-[480px] text-left text-xs">
+              <thead>
+                <tr className="text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                  <th className="py-2">Phần thi</th>
+                  <th className="py-2 text-right">Điểm</th>
+                  <th className="py-2 pl-4">Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {recBlueprint.variants[0].sections.map((s) => (
+                  <tr key={s.sectionIndex}>
+                    <td className="py-2 font-semibold text-slate-900 dark:text-slate-100">{s.title}</td>
+                    <td className="py-2 text-right font-mono font-bold text-blue-600 dark:text-blue-400">
+                      {s.totalPoints}đ
+                    </td>
+                    <td className="py-2 pl-4 text-slate-600 dark:text-slate-400">{s.scoringNote}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
