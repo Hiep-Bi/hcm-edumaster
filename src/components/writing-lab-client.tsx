@@ -16,6 +16,10 @@ import {
   Wand2,
 } from 'lucide-react'
 import type { AiRubricFeedbackPayload } from '@/types/exam'
+import {
+  buildLocalRubricFeedback,
+  type GradeRequestBody,
+} from '@/lib/local-rubric-grader'
 import { AnimatedTabs, MovingBorderButton, SpotlightCard } from '@/components/aceternity/ui'
 import { MathText } from '@/components/math-text'
 import { Badge, Button } from '@/components/ui/primitives'
@@ -102,35 +106,43 @@ export function WritingLabClient() {
     if (!text.trim() && !imageBase64) return
     setLoading(true)
     setFeedback(null)
-    try {
-      const payload =
-        labMode === 'lit'
-          ? {
-              mode: 'LITERATURE_RUBRIC',
-              prompt: currentLit.prompt,
-              text,
-              targetWords: currentLit.targetWords,
-              maxScore: currentLit.maxScore,
-            }
-          : {
-              mode: imageBase64 ? 'STEM_ESSAY_IMAGE' : 'STEM_ESSAY_TEXT',
-              prompt: currentStem.prompt,
-              text,
-              maxScore: currentStem.maxScore,
-              imageBase64,
-              imageMimeType: imageMime,
-            }
+    const payload: GradeRequestBody =
+      labMode === 'lit'
+        ? {
+            mode: 'LITERATURE_RUBRIC',
+            prompt: currentLit.prompt,
+            text,
+            targetWords: currentLit.targetWords,
+            maxScore: currentLit.maxScore,
+          }
+        : {
+            mode: imageBase64 ? 'STEM_ESSAY_IMAGE' : 'STEM_ESSAY_TEXT',
+            prompt: currentStem.prompt,
+            text,
+            maxScore: currentStem.maxScore,
+            imageBase64,
+            imageMimeType: imageMime,
+          }
 
+    try {
       const res = await fetch('/api/grade-essay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const data = await res.json()
-      if (data.feedback) {
-        setFeedback(data.feedback)
-        setProvider(data.provider || '')
+      if (res.ok) {
+        const data = await res.json()
+        if (data.feedback) {
+          setFeedback(data.feedback)
+          setProvider(data.provider || '')
+          return
+        }
       }
+      setFeedback(buildLocalRubricFeedback(payload))
+      setProvider('rubric-engine-browser')
+    } catch {
+      setFeedback(buildLocalRubricFeedback(payload))
+      setProvider('rubric-engine-browser')
     } finally {
       setLoading(false)
     }
