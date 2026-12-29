@@ -226,7 +226,7 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
             >
               <Zap className="h-4 w-4 text-amber-500" />
-              Học 3 phút · Mẹo 45s
+              Học lý thuyết &amp; Mẹo 45s
             </Link>
 
             <Link
@@ -289,16 +289,16 @@ export function DashboardClient() {
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-300">
                 <Flame className="h-5 w-5" />
               </div>
-              <Badge tone="amber">Cách 5p → 45 giây</Badge>
+              <Badge tone="amber">Lý thuyết 3p · Mẹo 45s</Badge>
             </div>
             <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
-              Học 3 Phút &amp; Mẹo Giải Nhanh
+              Học Lý Thuyết, Ví Dụ Mẫu &amp; Mẹo Giải Nhanh
             </h2>
             <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Công thức KaTeX, nghe đọc IUPAC, mẹo Ghép trục, Bayes, phổ IR/MS &amp; 7 mô hình Hình 9.
+              Tóm tắt lý thuyết SGK dễ hiểu từng bài, ví dụ mẫu có lời giải, công thức KaTeX, nghe đọc IUPAC &amp; mẹo giải nhanh 45 giây.
             </p>
             <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
-              Mở bài học Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
+              Mở bài học lý thuyết Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </SpotlightCard>
         </Link>
@@ -312,7 +312,7 @@ export function DashboardClient() {
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-300">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <Badge tone="blue">7 Bộ Đề Chuẩn 2027</Badge>
+              <Badge tone="blue">79 Đề Chuẩn (Chương · HK · TS10 · THPT)</Badge>
             </div>
             <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
               Phòng Thi Trực Tuyến Chuẩn Thật

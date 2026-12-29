@@ -48,6 +48,10 @@ import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 10
 
+function cleanTopicLabel(raw: string): string {
+  return raw.replace(/\s*\(\d+\)\s*$/, '').trim()
+}
+
 function normalizeAnswer(raw: string): string {
   return raw
     .trim()
@@ -86,6 +90,7 @@ export function PracticeArenaClient() {
 
   const [subject, setSubject] = useState<MasterSubject | 'ALL'>('ALL')
   const [topicId, setTopicId] = useState<string>('ALL')
+  const [showAllTopics, setShowAllTopics] = useState(false)
   const [difficulty, setDifficulty] = useState<MasterDifficulty | 'ALL'>('ALL')
   const [onlyRealExam, setOnlyRealExam] = useState(false)
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNSOLVED' | 'SOLVED'>('ALL')
@@ -334,10 +339,10 @@ export function PracticeArenaClient() {
             href="/exam"
             className="text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300"
           >
-            Xem tất cả 15 đề →
+            Xem tất cả 79 đề →
           </Link>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex flex-wrap gap-1.5">
           {(grade === 12
             ? [
                 { slug: 'toan12-de8-thay-chup', label: '⭐ Đề Thầy Hịp · Đề số 8 (22 câu)' },
@@ -371,194 +376,253 @@ export function PracticeArenaClient() {
       </div>
       )}
 
-      {/* TOPIC PILLS */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-            <Layers className="h-3.5 w-3.5" />
-            {topics.length} Chuyên đề trọng tâm Lớp {grade}
-          </h2>
-          <button
-            type="button"
-            onClick={pickRandomUnsolved}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
-          >
-            <Shuffle className="h-3.5 w-3.5" />
-            Bốc ngẫu nhiên 1 câu luyện ngay
-          </button>
-        </div>
-
-        {/* MULTI-SUBJECT SWITCHER BAR */}
-        <div className="mb-2.5 flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setSubject('ALL')
-              setTopicId('ALL')
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            className={cn(
-              'rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all',
-              subject === 'ALL'
-                ? 'border-slate-900 bg-slate-900 text-white shadow-xs dark:border-white dark:bg-white dark:text-slate-950'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
-            )}
-          >
-            🎯 Tất cả môn ({problems.length})
-          </button>
-          {availableSubjects.map((sub) => {
-            const meta = MASTER_SUBJECT_META[sub]
-            const active = subject === sub
-            return (
-              <button
-                key={sub}
-                type="button"
-                onClick={() => {
-                  setSubject(sub)
-                  setTopicId('ALL')
-                  setPage(1)
-                  setDrillIdx(0)
-                }}
-                className={cn(
-                  'rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all',
-                  active
-                    ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                    : cn(meta.badgeClass, 'hover:opacity-90'),
-                )}
-              >
-                {meta.emoji} {meta.shortLabel}{' '}
-                <span className="opacity-80">({subjectCounts[sub] ?? 0})</span>
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setTopicId('ALL')
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            className={cn(
-              'shrink-0 rounded-xl border px-3 py-2 text-xs font-bold transition-all',
-              topicId === 'ALL'
-                ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
-            )}
-          >
-            Tất cả chuyên đề ({subject === 'ALL' ? problems.length : subjectCounts[subject] ?? 0})
-          </button>
-          {topics.map((t) => (
+      {/* UNIFIED 3-STEP CLEAN FILTER PANEL */}
+      <div className="space-y-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        {/* Step 1: Subject Selector + Random Drill */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[11px] font-extrabold tracking-wide text-slate-400 uppercase">
+              1. Môn học:
+            </span>
             <button
-              key={t.id}
               type="button"
               onClick={() => {
-                setTopicId(t.id)
+                setSubject('ALL')
+                setTopicId('ALL')
+                setShowAllTopics(false)
                 setPage(1)
                 setDrillIdx(0)
               }}
               className={cn(
-                'shrink-0 rounded-xl border px-3 py-2 text-xs font-bold transition-all',
-                topicId === t.id
-                  ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+                'rounded-xl border px-3 py-1.5 text-xs font-bold transition-all',
+                subject === 'ALL'
+                  ? 'border-slate-900 bg-slate-900 text-white shadow-xs dark:border-white dark:bg-white dark:text-slate-950'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200',
               )}
             >
-              {t.shortLabel}{' '}
-              <span className="opacity-75">({topicCounts[t.id] ?? 0})</span>
+              Tất cả ({problems.length})
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* FILTER + SEARCH + MODE BAR */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
-        <div className="relative flex-1 sm:min-w-[230px]">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value)
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            placeholder="Tìm theo từ khóa (VD: tennis, Bayes, Casio, Norman, SAWACO, L12-001)..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setOnlyRealExam((v) => !v)
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            className={cn(
-              'inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all',
-              onlyRealExam
-                ? 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300',
-            )}
-          >
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-            Đề thật (2022–2026) &amp; Đề Thầy Hịp ({realExamCount})
-          </button>
+            {availableSubjects.map((sub) => {
+              const meta = MASTER_SUBJECT_META[sub]
+              const active = subject === sub
+              return (
+                <button
+                  key={sub}
+                  type="button"
+                  onClick={() => {
+                    setSubject(sub)
+                    setTopicId('ALL')
+                    setShowAllTopics(false)
+                    setPage(1)
+                    setDrillIdx(0)
+                  }}
+                  className={cn(
+                    'rounded-xl border px-3 py-1.5 text-xs font-bold transition-all',
+                    active
+                      ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                      : cn(meta.badgeClass, 'hover:opacity-90'),
+                  )}
+                >
+                  {meta.emoji} {meta.shortLabel}{' '}
+                  <span className="opacity-80">({subjectCounts[sub] ?? 0})</span>
+                </button>
+              )
+            })}
+          </div>
 
           <button
             type="button"
-            onClick={() => {
-              setDifficulty((d) => (d === 'VAN_DUNG_CAO' ? 'ALL' : 'VAN_DUNG_CAO'))
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            className={cn(
-              'inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all',
-              difficulty === 'VAN_DUNG_CAO'
-                ? 'border-rose-500 bg-rose-600 text-white shadow-xs'
-                : 'border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-400 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300',
-            )}
+            onClick={pickRandomUnsolved}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
           >
-            <Flame className="h-3.5 w-3.5" />
-            Săn 9–10đ (VDC)
+            <Shuffle className="h-3.5 w-3.5" />
+            Bốc ngẫu nhiên 1 câu
           </button>
+        </div>
 
-          <select
-            aria-label="Lọc theo mức độ"
-            value={difficulty}
-            onChange={(e) => {
-              setDifficulty(e.target.value as MasterDifficulty | 'ALL')
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-          >
-            <option value="ALL">Mọi mức độ</option>
-            <option value="NHAN_BIET">Nhận biết</option>
-            <option value="THONG_HIEU">Thông hiểu</option>
-            <option value="VAN_DUNG">Vận dụng</option>
-            <option value="VAN_DUNG_CAO">Vận dụng cao</option>
-          </select>
+        {/* Step 2: Clean Topic Dropdown + Search + Level + Status (Zero Horizontal Scrollbar!) */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <label className="mb-1 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              2. Chọn chuyên đề ({topics.length} chuyên đề)
+            </label>
+            <select
+              aria-label="Chọn chuyên đề"
+              value={topicId}
+              onChange={(e) => {
+                setTopicId(e.target.value)
+                setPage(1)
+                setDrillIdx(0)
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <option value="ALL">
+                Tất cả chuyên đề ({subject === 'ALL' ? problems.length : subjectCounts[subject] ?? 0} bài)
+              </option>
+              {topics.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {cleanTopicLabel(t.shortLabel)} ({topicCounts[t.id] ?? 0} bài)
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            aria-label="Lọc theo trạng thái"
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as 'ALL' | 'UNSOLVED' | 'SOLVED')
-              setPage(1)
-              setDrillIdx(0)
-            }}
-            className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-          >
-            <option value="ALL">Mọi trạng thái</option>
-            <option value="UNSOLVED">Chưa Master</option>
-            <option value="SOLVED">Đã Master</option>
-          </select>
+          <div className="lg:col-span-3">
+            <label className="mb-1 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Tìm từ khóa / Mã bài
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setPage(1)
+                  setDrillIdx(0)
+                }}
+                placeholder="VD: Viète, Bayes, KMnO4..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-2">
+            <label className="mb-1 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Mức độ
+            </label>
+            <select
+              aria-label="Lọc theo mức độ"
+              value={difficulty}
+              onChange={(e) => {
+                setDifficulty(e.target.value as MasterDifficulty | 'ALL')
+                setPage(1)
+                setDrillIdx(0)
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            >
+              <option value="ALL">Mọi mức độ</option>
+              <option value="NHAN_BIET">Nhận biết</option>
+              <option value="THONG_HIEU">Thông hiểu</option>
+              <option value="VAN_DUNG">Vận dụng</option>
+              <option value="VAN_DUNG_CAO">Vận dụng cao (9–10đ)</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-2">
+            <label className="mb-1 block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              Trạng thái
+            </label>
+            <select
+              aria-label="Lọc theo trạng thái"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'ALL' | 'UNSOLVED' | 'SOLVED')
+                setPage(1)
+                setDrillIdx(0)
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            >
+              <option value="ALL">Tất cả bài</option>
+              <option value="UNSOLVED">Chưa làm</option>
+              <option value="SOLVED">Đã xong</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Clean Wrapped Quick Topic Chips (Max 6 visible by default + Expand button, NO scrollbar!) */}
+        {topics.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 dark:border-slate-800">
+            {(showAllTopics ? topics : topics.slice(0, 6)).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setTopicId(topicId === t.id ? 'ALL' : t.id)
+                  setPage(1)
+                  setDrillIdx(0)
+                }}
+                className={cn(
+                  'rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition-all',
+                  topicId === t.id
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-2xs'
+                    : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-blue-400 hover:bg-blue-50/40 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300',
+                )}
+              >
+                {cleanTopicLabel(t.shortLabel)}{' '}
+                <span className="opacity-70">({topicCounts[t.id] ?? 0})</span>
+              </button>
+            ))}
+            {topics.length > 6 && (
+              <button
+                type="button"
+                onClick={() => setShowAllTopics((v) => !v)}
+                className="rounded-lg border border-dashed border-slate-300 px-2.5 py-1 text-[11.5px] font-bold text-blue-600 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-slate-800"
+              >
+                {showAllTopics ? 'Thu gọn ▲' : `+ Xem thêm ${topics.length - 6} chuyên đề ▾`}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Step 3: One-Tap Presets + Active Count + View Mode */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOnlyRealExam((v) => !v)
+                setPage(1)
+                setDrillIdx(0)
+              }}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all',
+                onlyRealExam
+                  ? 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300',
+              )}
+            >
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+              Đề thật &amp; Đề Thầy Hịp ({realExamCount})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDifficulty((d) => (d === 'VAN_DUNG_CAO' ? 'ALL' : 'VAN_DUNG_CAO'))
+                setPage(1)
+                setDrillIdx(0)
+              }}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all',
+                difficulty === 'VAN_DUNG_CAO'
+                  ? 'border-rose-500 bg-rose-600 text-white shadow-xs'
+                  : 'border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-400 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300',
+              )}
+            >
+              <Flame className="h-3.5 w-3.5" />
+              Săn 9–10đ (VDC)
+            </button>
+
+            {(subject !== 'ALL' || topicId !== 'ALL' || difficulty !== 'ALL' || onlyRealExam || statusFilter !== 'ALL' || searchQuery.trim() !== '') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSubject('ALL')
+                  setTopicId('ALL')
+                  setDifficulty('ALL')
+                  setOnlyRealExam(false)
+                  setStatusFilter('ALL')
+                  setSearchQuery('')
+                  setPage(1)
+                  setDrillIdx(0)
+                }}
+                className="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400"
+              >
+                ✕ Xóa lọc
+              </button>
+            )}
+          </div>
 
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
             <button

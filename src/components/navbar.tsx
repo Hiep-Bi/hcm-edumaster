@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
   { href: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: Home, mobile: true },
-  { href: '/learn', label: 'Học & Mẹo', shortLabel: 'Học 3p', icon: BookOpen, mobile: true },
+  { href: '/learn', label: 'Học lý thuyết', shortLabel: 'Lý thuyết', icon: BookOpen, mobile: true },
   { href: '/practice', label: 'Luyện 12K+', shortLabel: 'Luyện 12K', icon: Flame, mobile: true },
   { href: '/lab', label: 'Siêu Lab', shortLabel: 'Siêu Lab', icon: Box, mobile: true },
   { href: '/exam', label: 'Phòng thi', shortLabel: 'Thi thử', icon: ClipboardCheck, mobile: true },
