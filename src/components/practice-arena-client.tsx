@@ -25,13 +25,16 @@ import {
 } from 'lucide-react'
 import {
   DIFFICULTY_META,
+  MASTER_SUBJECT_META,
   type MasterDifficulty,
   type MasterGrade,
   type MasterProblem,
+  type MasterSubject,
 } from '@/types/master-bank'
 import {
   MASTER_BANK_STATS,
   MASTER_COUNT_BY_GRADE,
+  getSubjectsForGrade,
   getTopicsForMasterGrade,
   loadMasterBankByGrade,
 } from '@/data/master-bank'
@@ -80,6 +83,7 @@ export function PracticeArenaClient() {
   const [problems, setProblems] = useState<MasterProblem[]>([])
   const [loading, setLoading] = useState(true)
 
+  const [subject, setSubject] = useState<MasterSubject | 'ALL'>('ALL')
   const [topicId, setTopicId] = useState<string>('ALL')
   const [difficulty, setDifficulty] = useState<MasterDifficulty | 'ALL'>('ALL')
   const [onlyRealExam, setOnlyRealExam] = useState(false)
@@ -110,6 +114,7 @@ export function PracticeArenaClient() {
       if (!active) return
       setProblems(data)
       setLoading(false)
+      setSubject('ALL')
       setTopicId('ALL')
       setPage(1)
       setDrillIdx(0)
@@ -119,7 +124,16 @@ export function PracticeArenaClient() {
     }
   }, [grade])
 
-  const topics = useMemo(() => getTopicsForMasterGrade(grade), [grade])
+  const availableSubjects = useMemo(() => getSubjectsForGrade(grade), [grade])
+  const topics = useMemo(() => getTopicsForMasterGrade(grade, subject), [grade, subject])
+  const subjectCounts = useMemo(() => {
+    const map: Record<string, number> = {}
+    for (const p of problems) {
+      const s = p.subject ?? 'toan'
+      map[s] = (map[s] ?? 0) + 1
+    }
+    return map
+  }, [problems])
   const solvedSet = useMemo(
     () => new Set(activeProgress.solvedPracticeIds),
     [activeProgress.solvedPracticeIds],
@@ -146,6 +160,7 @@ export function PracticeArenaClient() {
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return problems.filter((p) => {
+      if (subject !== 'ALL' && (p.subject ?? 'toan') !== subject) return false
       if (topicId !== 'ALL' && p.topicId !== topicId) return false
       if (difficulty !== 'ALL' && p.difficulty !== difficulty) return false
       if (onlyRealExam && !p.isRealExam) return false
@@ -157,7 +172,7 @@ export function PracticeArenaClient() {
       }
       return true
     })
-  }, [problems, topicId, difficulty, onlyRealExam, statusFilter, searchQuery, solvedSet])
+  }, [problems, subject, topicId, difficulty, onlyRealExam, statusFilter, searchQuery, solvedSet])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
@@ -213,14 +228,14 @@ export function PracticeArenaClient() {
             </div>
 
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
-              Kho {MASTER_BANK_STATS.totalCount.toLocaleString('vi-VN')} Bài Tập Thực Chiến{' '}
+              Kho {MASTER_BANK_STATS.totalCount.toLocaleString('vi-VN')} Bài Tập Đa Môn{' '}
               <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 bg-clip-text text-transparent">
                 Lớp 1 → Lớp 12
               </span>
             </h1>
 
             <p className="max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Tiểu học <b>300 bài/khối</b> · THCS (6–8) <b>500 bài/khối</b> · Lớp 9 <b>1.050 bài</b> · Lớp 10–11 <b>900 bài/khối</b> · Lớp 12 <b>2.040 bài</b> (gồm trọn bộ <b>Đề Thầy Hịp</b> &amp; <b>Đề thật TS10 / TN THPT 2026</b>) — kèm hình vẽ SVG, Casio 580VNX và lời giải chi tiết!
+              Đủ mọi môn <b>Toán · Ngữ văn / Tiếng Việt · Tiếng Anh · KHTN · Vật lí · Hóa học · Sinh học</b> — gồm <b>7.890 bài Toán</b> (kèm 2.984 hình SVG &amp; trọn bộ <b>Đề Thầy Hịp</b>) + <b>4.310 bài Đa Môn</b> chuẩn SGK &amp; CV 14084 / TN THPT 2027!
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -229,7 +244,7 @@ export function PracticeArenaClient() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
               >
                 <Box className="h-3.5 w-3.5" />
-                Mở Lab Mô Phỏng Đồ Thị 2D &amp; Hình 3D
+                Mở Siêu Phòng Lab Đa Môn (Toán · Lý · Hóa · Sinh · Văn &amp; Anh)
               </Link>
             </div>
           </div>
@@ -372,6 +387,52 @@ export function PracticeArenaClient() {
           </button>
         </div>
 
+        {/* MULTI-SUBJECT SWITCHER BAR */}
+        <div className="mb-2.5 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSubject('ALL')
+              setTopicId('ALL')
+              setPage(1)
+              setDrillIdx(0)
+            }}
+            className={cn(
+              'rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all',
+              subject === 'ALL'
+                ? 'border-slate-900 bg-slate-900 text-white shadow-xs dark:border-white dark:bg-white dark:text-slate-950'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+            )}
+          >
+            🎯 Tất cả môn ({problems.length})
+          </button>
+          {availableSubjects.map((sub) => {
+            const meta = MASTER_SUBJECT_META[sub]
+            const active = subject === sub
+            return (
+              <button
+                key={sub}
+                type="button"
+                onClick={() => {
+                  setSubject(sub)
+                  setTopicId('ALL')
+                  setPage(1)
+                  setDrillIdx(0)
+                }}
+                className={cn(
+                  'rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all',
+                  active
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                    : cn(meta.badgeClass, 'hover:opacity-90'),
+                )}
+              >
+                {meta.emoji} {meta.shortLabel}{' '}
+                <span className="opacity-80">({subjectCounts[sub] ?? 0})</span>
+              </button>
+            )
+          })}
+        </div>
+
         <div className="flex gap-2 overflow-x-auto pb-1.5">
           <button
             type="button"
@@ -387,7 +448,7 @@ export function PracticeArenaClient() {
                 : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
             )}
           >
-            Tất cả ({problems.length})
+            Tất cả chuyên đề ({subject === 'ALL' ? problems.length : subjectCounts[subject] ?? 0})
           </button>
           {topics.map((t) => (
             <button
@@ -567,6 +628,7 @@ export function PracticeArenaClient() {
             type="button"
             onClick={() => {
               setTopicId('ALL')
+              setSubject('ALL')
               setDifficulty('ALL')
               setOnlyRealExam(false)
               setStatusFilter('ALL')
@@ -601,6 +663,14 @@ export function PracticeArenaClient() {
                     <span className="rounded-lg bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-slate-100 dark:text-slate-900">
                       {problem.code}
                     </span>
+                    {(() => {
+                      const sm = MASTER_SUBJECT_META[problem.subject ?? 'toan']
+                      return (
+                        <span className={cn('rounded-lg border px-2 py-0.5 text-[11px] font-bold', sm.badgeClass)}>
+                          {sm.emoji} {sm.shortLabel}
+                        </span>
+                      )
+                    })()}
                     <span
                       className={cn(
                         'rounded-lg border px-2 py-0.5 text-[11px] font-bold',

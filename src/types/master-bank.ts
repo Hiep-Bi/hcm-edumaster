@@ -1,5 +1,69 @@
 export type MasterGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
+export type MasterSubject =
+  | 'toan'
+  | 'tieng_viet'
+  | 'ngu_van'
+  | 'tieng_anh'
+  | 'khtn'
+  | 'vat_li'
+  | 'hoa_hoc'
+  | 'sinh_hoc'
+
+export const MASTER_SUBJECT_META: Record<
+  MasterSubject,
+  { label: string; shortLabel: string; emoji: string; badgeClass: string }
+> = {
+  toan: {
+    label: 'Toán học',
+    shortLabel: 'Toán',
+    emoji: '📐',
+    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900',
+  },
+  tieng_viet: {
+    label: 'Tiếng Việt',
+    shortLabel: 'Tiếng Việt',
+    emoji: '📖',
+    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900',
+  },
+  ngu_van: {
+    label: 'Ngữ văn',
+    shortLabel: 'Ngữ văn',
+    emoji: '✍️',
+    badgeClass: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-900',
+  },
+  tieng_anh: {
+    label: 'Tiếng Anh',
+    shortLabel: 'Tiếng Anh',
+    emoji: '🇬🇧',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-900',
+  },
+  khtn: {
+    label: 'KHTN (Lý·Hóa·Sinh)',
+    shortLabel: 'KHTN',
+    emoji: '🔬',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900',
+  },
+  vat_li: {
+    label: 'Vật lí',
+    shortLabel: 'Vật lí',
+    emoji: '⚡',
+    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900',
+  },
+  hoa_hoc: {
+    label: 'Hóa học',
+    shortLabel: 'Hóa học',
+    emoji: '🧪',
+    badgeClass: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-900',
+  },
+  sinh_hoc: {
+    label: 'Sinh học',
+    shortLabel: 'Sinh học',
+    emoji: '🧬',
+    badgeClass: 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-900',
+  },
+}
+
 export type MasterDifficulty = 'NHAN_BIET' | 'THONG_HIEU' | 'VAN_DUNG' | 'VAN_DUNG_CAO'
 
 export type MasterFormat = 'MCQ' | 'SHORT_ANSWER'
@@ -155,6 +219,7 @@ export interface MasterProblem {
   id: string
   code: string // e.g. "L9-001" or "L12-001"
   grade: MasterGrade
+  subject?: MasterSubject // Defaults to 'toan' when omitted
   topicId: string
   topicTitle: string
   difficulty: MasterDifficulty
@@ -177,6 +242,7 @@ export interface MasterProblem {
 export interface MasterTopicMeta {
   id: string
   grade: MasterGrade
+  subject?: MasterSubject // Defaults to 'toan' when omitted
   title: string
   shortLabel: string
   badge: string

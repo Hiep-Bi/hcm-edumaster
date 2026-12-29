@@ -2,9 +2,13 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Atom,
   Axis3d,
+  BookOpen,
   Box,
+  Calculator,
   Compass,
+  Dna,
   Eye,
   LineChart,
   Pause,
@@ -12,11 +16,18 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
+  Zap,
 } from 'lucide-react'
 import { BackgroundDotAura } from '@/components/aceternity/ui'
+import { PhysicsLab } from '@/components/lab/physics-lab'
+import { ChemistryLab } from '@/components/lab/chemistry-lab'
+import { BiologyLab } from '@/components/lab/biology-lab'
+import { LanguageLab } from '@/components/lab/language-lab'
+import { CustomMathPlotter } from '@/components/lab/custom-math-plotter'
 import { cn } from '@/lib/utils'
 
-type LabTab = 'graph2d' | 'solid3d' | 'draw2d'
+type SubjectZone = 'math' | 'physics' | 'chemistry' | 'biology' | 'language'
+type LabTab = 'custom_math' | 'graph2d' | 'solid3d' | 'draw2d'
 type GraphPreset = 'parabola' | 'cubic' | 'rational' | 'integral' | 'trig'
 type SolidPreset =
   | 'pyramid'
@@ -53,6 +64,7 @@ function project3D(p: Vec3, yaw: number, pitch: number, cx: number, cy: number, 
 }
 
 export function MathLabClient() {
+  const [subjectZone, setSubjectZone] = useState<SubjectZone>('math')
   const [tab, setTab] = useState<LabTab>('solid3d')
 
   // ============ TAB 1: 2D GRAPH SIMULATOR ============
@@ -168,7 +180,7 @@ export function MathLabClient() {
   }, [graphPreset, pA, pB, pC, pD, paramM, intLeft, intRight])
 
   useEffect(() => {
-    if (tab !== 'graph2d') return
+    if (subjectZone !== 'math' || tab !== 'graph2d') return
     const canvas = graphCanvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -293,7 +305,7 @@ export function MathLabClient() {
     } else {
       plotFn((x) => pA * Math.sin(pB * x + pC), '#7c3aed')
     }
-  }, [tab, graphPreset, pA, pB, pC, pD, paramM, intLeft, intRight])
+  }, [subjectZone, tab, graphPreset, pA, pB, pC, pD, paramM, intLeft, intRight])
 
   // ============ TAB 2: 3D INTERACTIVE GEOMETRY LAB ============
   const solidCanvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -308,7 +320,7 @@ export function MathLabClient() {
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 })
 
   useEffect(() => {
-    if (tab !== 'solid3d' || !autoSpin) return
+    if (subjectZone !== 'math' || tab !== 'solid3d' || !autoSpin) return
     let raf = 0
     const tick = () => {
       setYaw((y) => y + 0.008)
@@ -316,7 +328,7 @@ export function MathLabClient() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [tab, autoSpin])
+  }, [subjectZone, tab, autoSpin])
 
   const solidStats = useMemo(() => {
     if (solidPreset === 'pyramid') {
@@ -382,7 +394,7 @@ export function MathLabClient() {
   }, [solidPreset, dimA, dimB, dimH])
 
   useEffect(() => {
-    if (tab !== 'solid3d') return
+    if (subjectZone !== 'math' || tab !== 'solid3d') return
     const canvas = solidCanvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -599,7 +611,7 @@ export function MathLabClient() {
       drawLabel(A, 'A'); drawLabel(B, 'B'); drawLabel(C, 'C')
       drawLabel(A1, "A'"); drawLabel(B1, "B'"); drawLabel(C1, "C'")
     }
-  }, [tab, solidPreset, yaw, pitch, showAxes, dimA, dimB, dimH])
+  }, [subjectZone, tab, solidPreset, yaw, pitch, showAxes, dimA, dimB, dimH])
 
   // ============ TAB 3: INTERACTIVE PLANE GEOMETRY BOARD ============
   const drawCanvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -612,7 +624,7 @@ export function MathLabClient() {
   ])
 
   useEffect(() => {
-    if (tab !== 'draw2d') return
+    if (subjectZone !== 'math' || tab !== 'draw2d') return
     const canvas = drawCanvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
@@ -681,29 +693,45 @@ export function MathLabClient() {
       ctx.font = 'bold 12px system-ui'
       ctx.fillText(`Đo trực tiếp: AH = ${distAH.toFixed(2)} · OM = ${distOM.toFixed(2)} ⇒ AH / OM = ${(distAH / Math.max(0.01, distOM)).toFixed(2)} (Luôn = 2,00!)`, 16, 24)
     } else {
-      // Freehand polygon & segments
+      // Freehand polygon & segments + live Shoelace Area & Perimeter
       if (freePoints.length >= 2) {
         ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2
         ctx.beginPath()
         freePoints.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
-        if (freePoints.length >= 3) ctx.closePath()
+        if (freePoints.length >= 3) {
+          ctx.closePath()
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.12)'
+          ctx.fill()
+        }
         ctx.stroke()
       }
+      let perim = 0
+      let area2 = 0
       freePoints.forEach((p, idx) => {
         ctx.fillStyle = '#e11d48'
         ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill()
         ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a'
         ctx.font = 'bold 13px system-ui'
         ctx.fillText(p.label, p.x + 8, p.y - 6)
-        if (idx > 0) {
-          const prev = freePoints[idx - 1]
-          const len = (Math.hypot(p.x - prev.x, p.y - prev.y) / 30).toFixed(1)
+        const next = freePoints[(idx + 1) % freePoints.length]
+        if (freePoints.length >= 2 && (idx < freePoints.length - 1 || freePoints.length >= 3)) {
+          const segCm = Math.hypot(next.x - p.x, next.y - p.y) / 30
+          perim += segCm
           ctx.fillStyle = '#0284c7'; ctx.font = '11px system-ui'
-          ctx.fillText(`${len} cm`, (p.x + prev.x) / 2 + 4, (p.y + prev.y) / 2 - 4)
+          ctx.fillText(`${segCm.toFixed(1)} cm`, (p.x + next.x) / 2 + 4, (p.y + next.y) / 2 - 4)
+        }
+        if (freePoints.length >= 3) {
+          area2 += (p.x / 30) * (next.y / 30) - (next.x / 30) * (p.y / 30)
         }
       })
+      if (freePoints.length >= 3) {
+        const polyArea = Math.abs(area2) / 2
+        ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a'
+        ctx.font = 'bold 12px system-ui'
+        ctx.fillText(`Đa giác ${freePoints.length} đỉnh · Chu vi ≈ ${perim.toFixed(2)} cm · Diện tích ≈ ${polyArea.toFixed(2)} cm²`, 14, 24)
+      }
     }
-  }, [tab, geoMode, vertexAngleDeg, freePoints])
+  }, [subjectZone, tab, geoMode, vertexAngleDeg, freePoints])
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     setAutoSpin(false)
@@ -725,63 +753,125 @@ export function MathLabClient() {
   return (
     <div className="space-y-6 pb-24 md:pb-10">
       <BackgroundDotAura className="p-5 sm:p-7">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800 dark:border-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Phòng Lab Tương Tác Trực Quan 2D &amp; 3D · Lớp 1–12
-            </span>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
-              Lab Mô Phỏng Đồ Thị 2D &amp;{' '}
-              <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-violet-500 bg-clip-text text-transparent">
-                Hình Học Không Gian 3D
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800 dark:border-cyan-900 dark:bg-cyan-950/70 dark:text-cyan-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                Siêu Phòng Lab STEM &amp; Ngôn Ngữ Đa Môn · Lớp 1–12
               </span>
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Kéo thanh trượt xem đồ thị &amp; nghiệm biến đổi tức thì, <b>xoay tự do 360° các khối hình 3D / Oxyz</b> bằng chuột hoặc ngón tay, và thử nghiệm mô hình hình học Bài 7!
-            </p>
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+                Phòng Thí Nghiệm Ảo{' '}
+                <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-violet-500 bg-clip-text text-transparent">
+                  Toán · Lý · Hóa · Sinh · Văn &amp; Anh
+                </span>
+              </h1>
+              <p className="mt-1.5 max-w-3xl text-xs text-slate-600 sm:text-sm dark:text-slate-400">
+                Tự gõ bất kỳ hàm số <b>f(x)</b> nào, xoay 360° hình khối 3D &amp; phân tử Hóa học, chạy thí nghiệm Vật lí 60fps, giải mã ADN 3D, bảng Punnett Mendel và luyện Ngữ văn · Tiếng Anh có loa đọc chuẩn!
+              </p>
+            </div>
           </div>
 
-          <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white/90 p-1.5 dark:border-slate-800 dark:bg-slate-900">
-            <button
-              type="button"
-              onClick={() => setTab('solid3d')}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
-                tab === 'solid3d' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
-              )}
-            >
-              <Box className="h-4 w-4" />
-              Hình học 3D (Xoay 360°)
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('graph2d')}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
-                tab === 'graph2d' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
-              )}
-            >
-              <LineChart className="h-4 w-4" />
-              Đồ thị 2D &amp; Tham số m
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('draw2d')}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
-                tab === 'draw2d' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
-              )}
-            >
-              <Compass className="h-4 w-4" />
-              Vẽ Hình Phẳng 2D
-            </button>
+          {/* Master 5-Subject Lab Zone Switcher */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { id: 'math' as const, label: 'Toán 2D/3D', sub: 'Tự gõ hàm · Oxyz · Bài 7', icon: Box, active: 'border-blue-600 bg-blue-600 text-white shadow-md' },
+              { id: 'physics' as const, label: 'Vật lí Lab', sub: 'Con lắc · RLC · Thấu kính', icon: Zap, active: 'border-amber-500 bg-amber-500 text-white shadow-md' },
+              { id: 'chemistry' as const, label: 'Hóa học 3D', sub: '10 Phân tử · Pha chế · pH', icon: Atom, active: 'border-emerald-600 bg-emerald-600 text-white shadow-md' },
+              { id: 'biology' as const, label: 'Sinh học Lab', sub: 'ADN 3D · Mendel · Tế bào', icon: Dna, active: 'border-rose-600 bg-rose-600 text-white shadow-md' },
+              { id: 'language' as const, label: 'Văn & Tiếng Anh', sub: 'Tu từ · P-A-S-R · 8 Thì', icon: BookOpen, active: 'border-violet-600 bg-violet-600 text-white shadow-md' },
+            ].map((z) => {
+              const Icon = z.icon
+              const isAct = subjectZone === z.id
+              return (
+                <button
+                  key={z.id}
+                  type="button"
+                  onClick={() => setSubjectZone(z.id)}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-2xl border p-3 text-left transition-all',
+                    isAct
+                      ? z.active
+                      : 'border-slate-200 bg-white/90 text-slate-800 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+                  )}
+                >
+                  <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', isAct ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800')}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-black">{z.label}</div>
+                    <div className={cn('truncate text-[10px] font-medium', isAct ? 'text-white/85' : 'text-slate-500 dark:text-slate-400')}>
+                      {z.sub}
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
           </div>
+
+          {/* Sub-tabs for Math Zone */}
+          {subjectZone === 'math' && (
+            <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white/90 p-1.5 dark:border-slate-800 dark:bg-slate-900">
+              <button
+                type="button"
+                onClick={() => setTab('solid3d')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
+                  tab === 'solid3d' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
+                )}
+              >
+                <Box className="h-4 w-4" />
+                Hình học 3D (Xoay 360°)
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('custom_math')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
+                  tab === 'custom_math' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
+                )}
+              >
+                <Calculator className="h-4 w-4" />
+                Tự gõ hàm f(x) · Đạo hàm &amp; Tích phân
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('graph2d')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
+                  tab === 'graph2d' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
+                )}
+              >
+                <LineChart className="h-4 w-4" />
+                Đồ thị 2D &amp; Tham số m
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('draw2d')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
+                  tab === 'draw2d' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
+                )}
+              >
+                <Compass className="h-4 w-4" />
+                Vẽ Hình Phẳng 2D &amp; Bài 7
+              </button>
+            </div>
+          )}
         </div>
       </BackgroundDotAura>
 
+      {/* ============ MULTI-SUBJECT LAB ZONES ============ */}
+      {subjectZone === 'physics' && <PhysicsLab />}
+      {subjectZone === 'chemistry' && <ChemistryLab />}
+      {subjectZone === 'biology' && <BiologyLab />}
+      {subjectZone === 'language' && <LanguageLab />}
+
+      {/* ============ MATH ZONE: FREE-FORM CUSTOM PLOTTER ============ */}
+      {subjectZone === 'math' && tab === 'custom_math' && <CustomMathPlotter />}
+
       {/* ============ TAB 2: 3D SOLID & OXYZ LAB ============ */}
-      {tab === 'solid3d' && (
+      {subjectZone === 'math' && tab === 'solid3d' && (
         <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -892,7 +982,7 @@ export function MathLabClient() {
       )}
 
       {/* ============ TAB 1: 2D GRAPH SIMULATOR ============ */}
-      {tab === 'graph2d' && (
+      {subjectZone === 'math' && tab === 'graph2d' && (
         <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <canvas
@@ -983,7 +1073,7 @@ export function MathLabClient() {
       )}
 
       {/* ============ TAB 3: INTERACTIVE PLANE GEOMETRY BOARD ============ */}
-      {tab === 'draw2d' && (
+      {subjectZone === 'math' && tab === 'draw2d' && (
         <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
             <canvas

@@ -1,9 +1,9 @@
 import { MathLabClient } from '@/components/math-lab-client'
 
 export const metadata = {
-  title: 'Lab Mô Phỏng Đồ Thị 2D & Hình Học 3D · HCM-EduMaster',
+  title: 'Siêu Phòng Lab Đa Môn (Toán · Lý · Hóa · Sinh · Văn & Anh) · HCM-EduMaster',
   description:
-    'Phòng Lab tương tác trực quan: mô phỏng đồ thị hàm số 2D kéo tham số m, xoay tự do 360° các khối hình học không gian 3D & Oxyz, và bảng vẽ hình phẳng.',
+    'Phòng Lab tương tác đa môn Lớp 1–12: tự gõ hàm số f(x) + 3D Oxyz, thí nghiệm Vật lí 60fps, phân tử Hóa 3D & pha chế, ADN 3D & bảng Punnett Mendel, Ngữ văn & Tiếng Anh có loa đọc.',
 }
 
 export default function MathLabPage() {

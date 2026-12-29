@@ -4,6 +4,7 @@ import { EXAM_TIENG_ANH_TS10_2027 } from './exam-tieng-anh-ts10'
 import { EXAM_TOAN_LOP_5 } from './exam-toan-lop5'
 import { GRADE_12_EXAMS_PACK } from './exams-grade12-pack'
 import { GRADE_9_EXAMS_PACK } from './exams-grade9-pack'
+import { MULTI_SUBJECT_EXAMS_PACK } from './exams-multisubject-pack'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -972,7 +973,12 @@ export const SEED_EXAMS: ExamDefinition[] = [
   ...GRADE_9_EXAMS_PACK,
 
   // =========================================================================
-  // 7. BỘ 6 ĐỀ TOÁN 12 CHUẨN THẬT (ĐỀ 8, 9, MÃ 101, 102 THẦY CHỤP + THPT 2026 + TỔNG ÔN 2027)
+  // 7. BỘ 6 ĐỀ TOÁN 12 CHUẨN THẬT (ĐỀ 8, 9, MÃ 101, 102 ĐỀ THẦY HỊP + THPT 2026 + TỔNG ÔN 2027)
   // =========================================================================
   ...GRADE_12_EXAMS_PACK,
+
+  // =========================================================================
+  // 8. BỘ 4 ĐỀ ĐA MÔN TN THPT 2027 (VẬT LÍ 12 · HÓA HỌC 12 · SINH HỌC 12 · TIẾNG ANH 12)
+  // =========================================================================
+  ...MULTI_SUBJECT_EXAMS_PACK,
 ]

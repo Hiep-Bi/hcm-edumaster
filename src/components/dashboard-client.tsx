@@ -234,7 +234,7 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-2.5 text-sm font-bold text-amber-900 transition-colors hover:from-amber-100 hover:to-orange-100 dark:border-amber-800 dark:from-amber-950/70 dark:to-orange-950/60 dark:text-amber-200"
             >
               <Flame className="h-4 w-4 text-orange-500" />
-              Luyện 7.890 Bài (Lớp 1–12)
+              Luyện 12.200 Bài Đa Môn
             </Link>
 
             <Link
@@ -242,7 +242,7 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-cyan-300 bg-gradient-to-r from-cyan-50 to-blue-50 px-5 py-2.5 text-sm font-bold text-cyan-900 transition-colors hover:from-cyan-100 hover:to-blue-100 dark:border-cyan-800 dark:from-cyan-950/70 dark:to-blue-950/60 dark:text-cyan-200"
             >
               <Box className="h-4 w-4 text-cyan-600" />
-              Lab Đồ Thị &amp; Hình 3D
+              Siêu Phòng Lab 5 Môn (2D/3D)
             </Link>
           </div>
         </div>
@@ -262,12 +262,12 @@ export function DashboardClient() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-extrabold text-slate-950 sm:text-base dark:text-white">
-                    Đấu Trường 7.890 Bài Master (Lớp 1 → 12) · Đề Thầy Hịp &amp; Lab Hình 3D
+                    Đấu Trường 12.200 Bài Đa Môn (Lớp 1 → 12) · Đề Thầy Hịp &amp; Siêu Lab 5 Môn
                   </span>
-                  <Badge tone="amber">Mới · Hình SVG + Xoay 3D</Badge>
+                  <Badge tone="amber">Mới · Toán · Lý · Hóa · Sinh · Văn · Anh</Badge>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  Tiểu học <b>300/khối</b> · THCS <b>500–1.050/khối</b> · Lớp 10–11 <b>900/khối</b> · Lớp 12 <b>2.040 bài</b> + trọn bộ <b>Đề Thầy Hịp</b> &amp; <b>15 Đề thi chuẩn thật</b>!
+                  <b>7.890 bài Toán</b> (2.984 hình SVG) + <b>4.310 bài Đa Môn</b> (Văn/Tiếng Việt, Tiếng Anh, KHTN, Lý, Hóa, Sinh) + <b>19 Đề thi chuẩn thật</b> &amp; <b>Phòng Lab ảo 3D</b>!
                 </p>
               </div>
             </div>
