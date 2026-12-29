@@ -49,7 +49,7 @@ import {
   resolveGradeForLessonId,
 } from '@/data/curriculum'
 import { MathText } from '@/components/math-text'
-import { ThayHipClinic } from '@/components/thay-hip-clinic'
+import { ThayHipClinic, type ThayHipClinicTab } from '@/components/thay-hip-clinic'
 import { AnimatedTabs, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
 import { useStudent } from '@/components/student-provider'
@@ -118,7 +118,7 @@ export function LearnHubClient() {
 
   const lessonParam = searchParams.get('lesson') || ''
   const gradeParam = searchParams.get('grade')
-  const clinicParam = searchParams.get('clinic') as 'toan' | 'vat_li' | 'hoa_hoc' | null
+  const clinicParam = searchParams.get('clinic') as ThayHipClinicTab | null
   const [showClinic, setShowClinic] = useState(true)
 
   const initialGrade = useMemo<Grade>(() => {
@@ -344,7 +344,23 @@ export function LearnHubClient() {
 
       {/* Signature Thầy Hịp Pain-Point Clinic */}
       {showClinic && (
-        <ThayHipClinic initialTab={clinicParam || 'toan'} />
+        <ThayHipClinic
+          initialTab={
+            subject === 'VAT_LI_THPT' || (subject === 'KHTN' && khtnSub === 'VAT_LI')
+              ? 'vat_li'
+              : subject === 'HOA_HOC_THPT' || (subject === 'KHTN' && khtnSub === 'HOA_HOC')
+                ? 'hoa_hoc'
+                : subject === 'SINH_HOC_THPT' || (subject === 'KHTN' && khtnSub === 'SINH_HOC')
+                  ? 'sinh_hoc'
+                  : subject === 'NGU_VAN_THCS' || subject === 'NGU_VAN_THPT' || subject === 'TIENG_VIET'
+                    ? 'van'
+                    : subject === 'TIENG_ANH_THCS' || subject === 'TIENG_ANH_THPT'
+                      ? 'anh'
+                      : subject === 'TOAN_TH' || subject === 'TOAN_THCS' || subject === 'TOAN_THPT'
+                        ? 'toan'
+                        : clinicParam || 'toan'
+          }
+        />
       )}
 
       {/* Filter Bar: 3 Levels (Lớp 1-12) + Subjects + Semester (HK1/HK2) + Instant Search */}

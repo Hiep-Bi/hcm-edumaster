@@ -386,6 +386,12 @@ function extractSummaryAndUnitTrap(
     unitTrap = 'Bẫy thời gian: Luôn đổi phút → giây ($t = \\text{phút} \\times 60$) trước khi tính $A = P\\cdot t$ hay $n_e = \\dfrac{I\\cdot t}{96500}$!'
   } else if (lower.includes('cm') && (lower.includes('m²') || lower.includes('m³') || lower.includes('từ trường') || lower.includes('lực'))) {
     unitTrap = 'Bẫy đơn vị chiều dài: Đổi $\\text{cm} \\to \\text{m}$ (chia $100$), $\\text{cm}^2 \\to \\text{m}^2$ (chia $10^4$) trước khi bấm máy!'
+  } else if (subjectGroup === 'sinh_hoc' && (lower.includes('µm') || lower.includes('μm') || lower.includes('nm') || lower.includes('angstrom') || lower.includes('å'))) {
+    unitTrap = 'Bẫy đơn vị chiều dài DNA: Nhớ $1\\,\\mu\\text{m} = 10^4\\,\\text{\\AA}$ và $1\\,\\text{nm} = 10\\,\\text{\\AA}$ trước khi dùng $L = \\dfrac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$!'
+  } else if (subjectGroup === 'van' && (lower.includes('tu từ') || lower.includes('so sánh') || lower.includes('nhân hóa') || lower.includes('ẩn dụ') || lower.includes('điệp'))) {
+    unitTrap = 'Bẫy mất 0,5đ Ngữ văn: Chỉ gọi tên biện pháp tu từ mà QUÊN trích từ ngữ trong đề hoặc QUÊN nêu tác dụng nghệ thuật sẽ bị trừ ngay nửa số điểm!'
+  } else if (subjectGroup === 'anh' && (lower.includes('because') || lower.includes('although') || lower.includes('despite') || lower.includes('in spite'))) {
+    unitTrap = 'Bẫy Tiếng Anh CV 14084: `Because / Although` đi với **Mệnh đề (S + V)**, còn `Because of / Despite / In spite of` đi với **Cụm danh từ hoặc V-ing**!'
   }
 
   return { summaryItems: items, unitTrap }
@@ -626,6 +632,89 @@ function annotateStep(
       whyHere: 'Nhìn thẳng đầu vào → đầu ra để tính 1 dòng, tránh phải viết nhiều phương trình trung gian dễ rối.',
     }
   }
+  if (subjectGroup === 'sinh_hoc') {
+    if (s.includes('lặn') || s.includes('trội') || s.includes('2/3') || s.includes('phả hệ')) {
+      return {
+        stepText,
+        ruleUsed: 'Quy tắc Phả hệ (Xác định gen lặn & Xác suất 2/3)',
+        whyHere: 'Bố mẹ bình thường sinh con bệnh $\\Rightarrow$ gen lặn ($Aa \\times Aa$), con bình thường có tỉ lệ $1AA : 2Aa$ nên xác suất dị hợp là $\\frac{2}{3}$!',
+      }
+    }
+    if (s.includes('dna') || s.includes('adn') || s.includes('3,4') || s.includes('3.4') || s.includes('nu') || s.includes('liên kết hiđrô') || s.includes('liên kết hydro')) {
+      return {
+        stepText,
+        ruleUsed: 'Hệ công thức DNA & Phương pháp Thế ($G = H - N$)',
+        whyHere: 'Từ $N = 2A + 2G$ và $H = 2A + 3G$, trừ 2 vế cho nhau ra ngay $G = H - N$ và đổi chiều dài $L = \\frac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$!',
+      }
+    }
+    if (s.includes('hoán vị') || s.includes('giao tử') || s.includes('f/2') || s.includes('(1-f)')) {
+      return {
+        stepText,
+        ruleUsed: 'Công thức Giao tử Hoán vị & Liên kết',
+        whyHere: 'Tách đúng 2 nhóm: giao tử liên kết $= \\frac{1-f}{2}$, giao tử hoán vị $= \\frac{f}{2}$ (nhớ luôn chia đôi $f$!).',
+      }
+    }
+    if (s.includes('tách') || s.includes('độc lập') || s.includes('nhân') || s.includes('quần thể') || s.includes('hardy')) {
+      return {
+        stepText,
+        ruleUsed: 'Tách từng cặp tính trạng → Nhân xác suất',
+        whyHere: 'Đừng viết khung Punnett 16 ô mất thời gian — cứ tính riêng từng cặp ($Aa\\times Aa$, $Bb\\times Bb$) rồi nhân kết quả lại!',
+      }
+    }
+  }
+  if (subjectGroup === 'van') {
+    if (s.includes('biện pháp') || s.includes('so sánh') || s.includes('nhân hóa') || s.includes('ẩn dụ') || s.includes('hoán dụ') || s.includes('điệp') || s.includes('liệt kê')) {
+      return {
+        stepText,
+        ruleUsed: 'Barem 3 Ý Biện pháp Tu từ (Tên + Nghệ thuật + Nội dung)',
+        whyHere: 'Phải gọi đúng tên kèm trích dẫn nguyên văn rồi mới phân tích tác dụng hình ảnh/nhịp điệu và thông điệp mới đạt tối đa điểm.',
+      }
+    }
+    if (s.includes('thực trạng') || s.includes('nguyên nhân') || s.includes('giải pháp') || s.includes('bản thân') || s.includes('nghị luận')) {
+      return {
+        stepText,
+        ruleUsed: 'Công thức P-A-S-R viết Nghị luận Xã hội TP.HCM',
+        whyHere: 'Triển khai đúng trục: Thực trạng (P) → Nguyên nhân (A) → Giải pháp 3 tầng (S) → Liên hệ bản thân (R) để bài sắc sảo, không lan man.',
+      }
+    }
+    if (s.includes('chủ ngữ') || s.includes('vị ngữ') || s.includes('trạng ngữ') || s.includes('danh từ') || s.includes('động từ') || s.includes('tính từ') || s.includes('thành phần')) {
+      return {
+        stepText,
+        ruleUsed: 'Đặt câu hỏi phân tích Ngữ pháp Tiếng Việt',
+        whyHere: 'Đặt câu hỏi "Ai/Cái gì?" tìm Chủ ngữ, "Làm gì/Thế nào?" tìm Vị ngữ, "Khi nào/Ở đâu/Vì sao?" tìm Trạng ngữ → không bao giờ nhầm!',
+      }
+    }
+  }
+  if (subjectGroup === 'anh') {
+    if (s.includes('/ɪd/') || s.includes('/t/') || s.includes('/s/') || s.includes('/ɪz/') || s.includes('trọng âm') || s.includes('phát âm') || s.includes('stress')) {
+      return {
+        stepText,
+        ruleUsed: 'Thần chú Phát âm `-ed` / `-s/-es` & Quy tắc Trọng âm',
+        whyHere: 'Chỉ cần soi chữ cái đứng NGAY TRƯỚC đuôi `-ed` (`t, d` → /ɪd/) hoặc đuôi đặc biệt (`-tion, -ic, -ity` nhấn ngay trước nó) là chốt trong 3 giây!',
+      }
+    }
+    if (s.includes('danh từ') || s.includes('tính từ') || s.includes('trạng từ') || s.includes('động từ') || s.includes('word form') || s.includes('noun') || s.includes('adj') || s.includes('adv')) {
+      return {
+        stepText,
+        ruleUsed: 'Mẹo Word Form: Soi từ đứng TRƯỚC & SAU chỗ trống',
+        whyHere: 'Nhìn khung `mạo từ + Adj + N`, `be + Adj`, `V thường + Adv` để chọn đúng từ loại trước khi thêm hậu tố (`-tion, -ful, -ly`).',
+      }
+    }
+    if (s.includes('despite') || s.includes('although') || s.includes('because') || s.includes('wish') || s.includes('bị động') || s.includes('passive') || s.includes('reported') || s.includes('đảo ngữ')) {
+      return {
+        stepText,
+        ruleUsed: 'Phương pháp "Thế Cấu Trúc" Viết lại câu CV 14084',
+        whyHere: 'Giữ nguyên ý gốc, đổi đúng cặp cấu trúc tương đương (`Although + S+V` ↔ `Despite + N/V-ing`, `Wish` lùi 1 thì) là ăn trọn điểm!',
+      }
+    }
+    if (s.includes('dấu hiệu') || s.includes('thì') || s.includes('since') || s.includes('for') || s.includes('yesterday') || s.includes('ago')) {
+      return {
+        stepText,
+        ruleUsed: 'Soi Trạng từ Dấu hiệu chia Thì Động từ',
+        whyHere: 'Khoanh ngay từ khóa thời gian (`since/for` → HTHT, `ago/last` → QKĐ, `at the moment` → HTTD) trước khi chọn đáp án.',
+      }
+    }
+  }
   if (idx === total - 1) {
     return {
       stepText,
@@ -795,6 +884,24 @@ function buildThayHipCoachCore(input: {
         formulaFlow: '$t = u(x) \\implies \\text{Thế toàn bộ } u(x) \\text{ bằng } t \\;(\\text{nhớ điều kiện của } t!)$',
         explanation: 'Thay vì ôm cả cụm to cồng kềnh, thế nó bằng 1 chữ $t$ duy nhất để đưa về bậc 2/bậc 3 quen thuộc.',
       }
+    } else if (s.includes('tổng') && (s.includes('hiệu') || s.includes('tỉ số') || s.includes('gấp'))) {
+      painPoint = 'Học sinh Tiểu học hay cộng nhầm số lớn/số bé hoặc quên tính "Tổng số phần bằng nhau" trước khi chia.'
+      methodLabel = 'Sơ Đồ Đoạn Thẳng & Rút Về 1 Phần (Tiểu Học)'
+      coreRule = 'Vẽ sơ đồ đoạn thẳng ngay: **Tổng – Hiệu** thì Số lớn $= (\\text{Tổng} + \\text{Hiệu}) : 2$; **Tổng – Tỉ** thì tìm **Tổng số phần** trước, chia ra giá trị 1 phần rồi nhân lên!'
+      crossOrSubExample = {
+        title: '📏 Công thức Vàng Toán Tiểu Học Thầy Hịp',
+        formulaFlow: '$\\text{Số lớn} = \\dfrac{\\text{Tổng} + \\text{Hiệu}}{2} \\quad ; \\quad \\text{Giá trị 1 phần} = \\dfrac{\\text{Tổng}}{\\text{Tổng số phần}}$',
+        explanation: 'Tìm được giá trị 1 phần xong, muốn tìm số nào chỉ cần lấy giá trị 1 phần nhân với số phần của nó!',
+      }
+    } else if (s.includes('tìm x') || s.includes('tìm $x$')) {
+      painPoint = 'Học sinh hay nhầm phép tính ngược khi $x$ đứng SAU dấu trừ (`a - x = b`) hoặc SAU dấu chia (`a : x = b`).'
+      methodLabel = 'Quy Tắc "Ngược Phép Tính" Tìm $x$'
+      coreRule = 'Nhớ thần chú Thầy Hịp: **Chuyển vế đổi dấu** (`+` ↔ `-`, `×` ↔ `:`), RIÊNG khi $x$ đứng **SAU dấu trừ hoặc dấu chia** thì giữ nguyên phép trừ/chia lấy số đầu trừ/chia kết quả!'
+      crossOrSubExample = {
+        title: '🔄 Thần chú Tìm $x$ Không Bao Giờ Nhầm',
+        formulaFlow: '$a - x = b \\implies x = a - b \\quad ; \\quad a : x = b \\implies x = a : b$',
+        explanation: 'Đừng bao giờ cộng hay nhân khi $x$ là số trừ hoặc số chia — thử thay $x$ ngược lại vào đề kiểm tra trong 2 giây!',
+      }
     } else {
       painPoint = 'Học sinh hay biến đổi dài dòng, quên điều kiện xác định hoặc dễ sai dấu khi chuyển vế.'
       methodLabel = 'Tóm tắt Đề · Thế Ẩn & Quy Tắc Nhân Chéo'
@@ -806,17 +913,137 @@ function buildThayHipCoachCore(input: {
       }
     }
   } else if (subjectGroup === 'sinh_hoc') {
-    painPoint = 'Hay nhầm xác suất có điều kiện trong phả hệ ($2/3\\,Aa$ thay vì $1/2$) và quên chia đôi tần số hoán vị $f/2$.'
-    methodLabel = 'Sơ Đồ Lai · Nhân Xác Suất Độc Lập'
-    coreRule = 'Tách từng cặp tính trạng ra tính riêng rồi **nhân kết quả lại**; với phả hệ: bố mẹ bình thường sinh con bệnh $\\Rightarrow$ bệnh do **gen lặn** ($Aa \\times Aa$), người con bình thường có xác suất mang gen bệnh là $\\dfrac{2}{3}$!'
+    if (s.includes('dna') || s.includes('adn') || s.includes('rna') || s.includes('arn') || s.includes('nucl') || s.includes('liên kết hydro') || s.includes('liên kết hiđrô') || s.includes('3,4')) {
+      painPoint = 'Học sinh hay loạn cả chục công thức DNA/RNA, quên chia đôi $N/2$ khi tính chiều dài $L$ và nhầm đơn vị $\\text{\\AA}$ với $\\mu\\text{m}$.'
+      methodLabel = 'Nhân Chéo – Chia Ngang & Thế Công Thức DNA'
+      coreRule = 'CHỈ NHỚ 3 GỐC: $N = 2A + 2G$, $H = 2A + 3G$, $L = \\dfrac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$. Thấy đề cho cả $N$ và $H$ → trừ 2 phương trình ra ngay $G = H - N$, rồi thế ngược ra $A = \\dfrac{N}{2} - G$!'
+      crossOrSubExample = {
+        title: '🧬 Mẹo Thế & Nhân Chéo DNA 3 Giây Thầy Hịp',
+        formulaFlow: '$\\begin{cases} N = 2A + 2G \\\\ H = 2A + 3G \\end{cases} \\xrightarrow{\\text{Trừ 2 vế}} G = H - N \\quad ; \\quad L = \\dfrac{N}{2} \\cdot 3{,}4 \\implies N = \\dfrac{2L}{3{,}4}$',
+        explanation: 'Muốn tìm tổng số Nu ($N$) từ chiều dài $L$: nhân chéo $2\\cdot L$ rồi chia ngang $3{,}4$ — không cần thuộc vẹt công thức suy ra!',
+      }
+    } else if (s.includes('hoán vị') || s.includes('liên kết gen') || s.includes('liên kết gene')) {
+      painPoint = 'Học sinh cực hay quên chia đôi tần số hoán vị $f$ (lấy thẳng $f$ làm tỉ lệ giao tử thay vì $f/2$) hoặc nhầm giao tử liên kết với hoán vị.'
+      methodLabel = 'Tách 2 Nhóm Giao Tử · Công Thức $f/2$'
+      coreRule = 'Kiểu gen dị hợp 2 cặp có hoán vị tần số $f$: mỗi **giao tử hoán vị** chiếm $\\dfrac{f}{2}$, mỗi **giao tử liên kết** chiếm $\\dfrac{1-f}{2} = 0{,}5 - \\dfrac{f}{2}$!'
+      crossOrSubExample = {
+        title: '🧬 Khung Tính Giao Tử Hoán Vị Chuẩn 100%',
+        formulaFlow: '$\\text{GT hoán vị} = \\dfrac{f}{2} \\quad ; \\quad \\text{GT liên kết} = \\dfrac{1 - f}{2} \\quad (f \\le 50\\%)$',
+        explanation: 'Ví dụ $f = 20\\%$: giao tử hoán vị $= 10\\%$ mỗi loại, giao tử liên kết $= 40\\%$ mỗi loại (cộng 4 loại luôn bằng $100\\%$!).',
+      }
+    } else if (s.includes('quần thể') || s.includes('hardy') || s.includes('cân bằng di truyền')) {
+      painPoint = 'Tính sai tần số alen $p, q$ khi quần thể chưa cân bằng hoặc quên lấy căn bậc 2 từ kiểu hình lặn $q^2$.'
+      methodLabel = 'Phương Pháp Thế Hardy–Weinberg ($q = \\sqrt{aa}$)'
+      coreRule = 'Quần thể cân bằng $p^2 AA + 2pq Aa + q^2 aa = 1$: LUÔN tìm $q$ từ tỉ lệ kiểu hình lặn $q = \\sqrt{\\text{tỉ lệ } aa}$ trước, rồi **thế $p = 1 - q$** để tính tất cả các kiểu gen còn lại!'
+      crossOrSubExample = {
+        title: '🧬 Bước Thế Tần Số Alen Quần Thể',
+        formulaFlow: '$q^2 = \\text{tỉ lệ } aa \\implies q = \\sqrt{\\text{tỉ lệ } aa} \\xrightarrow{\\text{Thế } p = 1-q} Aa = 2pq$',
+        explanation: 'Chỉ cần tính đúng $q$ là tự động mở khóa toàn bộ bảng thành phần kiểu gen của quần thể!',
+      }
+    } else if (s.includes('nguyên phân') || s.includes('giảm phân') || s.includes('tế bào con')) {
+      painPoint = 'Hay nhầm số tế bào con tạo ra ($2^k$) với số NST môi trường cung cấp ($2^k - 1$).'
+      methodLabel = 'Công Thức Lũy Thừa $2^k$ & Tỉ Lệ Giao Tử'
+      coreRule = 'Qua $k$ lần nguyên phân: số tế bào con $= a \\cdot 2^k$, số NST môi trường cung cấp $= a \\cdot 2n \\cdot (2^k - 1)$ (trừ đi 1 tế bào gốc ban đầu!).'
+      crossOrSubExample = {
+        title: '🧬 Phân Biệt $2^k$ và $(2^k - 1)$ Trong 2 Giây',
+        formulaFlow: '$\\text{Tổng TB con} = a\\cdot 2^k \\quad ; \\quad \\text{NST môi trường cấp} = a\\cdot 2n\\cdot (2^k - 1)$',
+        explanation: 'Tế bào mẹ ban đầu đã có sẵn $2n$ NST rồi nên môi trường chỉ phải cấp thêm phần mới là $(2^k - 1)$!',
+      }
+    } else {
+      painPoint = 'Hay nhầm xác suất có điều kiện trong phả hệ ($2/3\\,Aa$ thay vì $1/2$) và vẽ khung Punnett 16 ô quá chậm.'
+      methodLabel = 'Tách Cặp Độc Lập · Phả Hệ $2/3\\,Aa$'
+      coreRule = 'Tách từng cặp tính trạng ra tính riêng rồi **nhân kết quả lại**; với phả hệ: bố mẹ bình thường sinh con bệnh $\\Rightarrow$ bệnh do **gen lặn** ($Aa \\times Aa$), người con bình thường có xác suất mang gen bệnh là $\\dfrac{2}{3}$!'
+      crossOrSubExample = {
+        title: '🧬 Quy Tắc Phả Hệ & Nhân Xác Suất Độc Lập',
+        formulaFlow: '$Aa \\times Aa \\to 1AA : 2Aa : 1aa \\implies P(\\text{con BT là } Aa) = \\dfrac{2}{3} \\implies P(aa) = P(Aa)_{\\text{bố}} \\cdot P(Aa)_{\\text{mẹ}} \\cdot \\dfrac{1}{4}$',
+        explanation: 'Đã loại bỏ khả năng $aa$ (vì người đó bình thường), nên chỉ còn 3 phần $(1AA + 2Aa)$ → xác suất mang gen bệnh PHẢI là $\\frac{2}{3}$!',
+      }
+    }
   } else if (subjectGroup === 'van') {
-    painPoint = 'Viết dài nhưng sót ý Barems (nêu tên biện pháp tu từ mà quên trích dẫn từ ngữ hoặc quên phân tích tác dụng nội dung).'
-    methodLabel = 'Khung 3 Ý Đọc Hiểu & Công Thức P-A-S-R'
-    coreRule = 'Mọi câu phân tích tác dụng PHẢI đủ 3 gạch đầu dòng: **(1)** Gọi tên + trích nguyên văn → **(2)** Tác dụng nghệ thuật (nhịp điệu, gợi hình) → **(3)** Tác dụng nội dung & thái độ tác giả.'
+    if (s.includes('tu từ') || s.includes('so sánh') || s.includes('nhân hóa') || s.includes('ẩn dụ') || s.includes('hoán dụ') || s.includes('điệp') || s.includes('liệt kê')) {
+      painPoint = 'Học sinh hay gọi đúng tên biện pháp tu từ nhưng viết cụt lủn 1 dòng → mất ngay 0,5đ–0,75đ theo barem Sở GD-ĐT TP.HCM!'
+      methodLabel = 'Khung Barem 3 Ý Ăn Trọn 1,0đ Tu Từ'
+      coreRule = 'Mọi câu phân tích biện pháp tu từ PHẢI đủ 3 gạch đầu dòng: **(1)** Gọi tên + trích nguyên văn từ ngữ → **(2)** Tác dụng nghệ thuật (gợi hình, tạo nhịp điệu, nhấn mạnh) → **(3)** Tác dụng nội dung & tình cảm tác giả.'
+      crossOrSubExample = {
+        title: '✍️ Công Thức 3 Gạch Đầu Dòng Ăn Trọn Điểm Đọc Hiểu',
+        formulaFlow: 'Ý 1 (0,25đ): Gọi tên + Trích dẫn  →  Ý 2 (0,25đ): Nghệ thuật  →  Ý 3 (0,5đ): Nội dung & Thông điệp',
+        explanation: 'Thiếu 1 trong 3 ý là bị trừ điểm ngay; trình bày rõ 3 gạch đầu dòng giúp giám khảo chấm trọn 100% điểm tức thì!',
+      }
+    } else if (s.includes('nghị luận xã hội') || s.includes('nlxh') || s.includes('600 chữ') || s.includes('200 chữ') || s.includes('giải pháp') || s.includes('đoạn văn')) {
+      painPoint = 'Viết dài dòng nhưng thiếu chiều sâu, sáo rỗng, hoặc quên đề xuất **giải pháp cụ thể** (trọng tâm đề Tuyển sinh 10 TP.HCM 2027!).'
+      methodLabel = 'Khung 4 Bước P-A-S-R Chuẩn TP.HCM'
+      coreRule = 'Bám đúng khung **P-A-S-R**: **P** (Thực trạng ngắn 2–3 câu) → **A** (Nguyên nhân chủ quan & khách quan) → **S** (Giải pháp 3 tầng: Cá nhân – Gia đình/Nhà trường – Xã hội) → **R** (Liên hệ hành động bản thân + dẫn chứng thật).'
+      crossOrSubExample = {
+        title: '✍️ Công Thức Viết NLXH Band 8.5–9.5 (P-A-S-R)',
+        formulaFlow: 'P (Thực trạng) → A (Nguyên nhân) → S (Giải pháp 3 tầng + Dẫn chứng) → R (Bài học bản thân)',
+        explanation: 'Dành 50% dung lượng cho phần S (Giải pháp cụ thể + 1–2 dẫn chứng thực tế TP.HCM/Việt Nam) để bứt phá điểm sáng tạo!',
+      }
+    } else if (s.includes('danh từ') || s.includes('động từ') || s.includes('tính từ') || s.includes('chủ ngữ') || s.includes('vị ngữ') || s.includes('trạng ngữ') || s.includes('chính tả') || s.includes('từ láy') || s.includes('câu ghép')) {
+      painPoint = 'Học sinh Tiểu học & THCS hay nhầm giữa Trạng ngữ với Chủ ngữ, nhầm Từ láy với Từ ghép, hoặc nhầm Động từ với Tính từ.'
+      methodLabel = 'Mẹo Đặt Câu Hỏi Soi Từ Loại & Thành Phần Câu'
+      coreRule = 'Dùng phép thử 3 giây: Thêm `"rất/quá"` trước từ hợp nghĩa → **Tính từ**; thêm `"đang/sẽ/hãy"` hợp nghĩa → **Động từ**; thêm `"cái/con/những"` hợp nghĩa → **Danh từ**! Tách Trạng ngữ bằng dấu phẩy và câu hỏi *"Khi nào / Ở đâu / Vì sao?"*.'
+      crossOrSubExample = {
+        title: '📖 Phép Thử 3 Giây Phân Biệt Từ Loại Tiếng Việt',
+        formulaFlow: '`những/các + [Từ]` = Danh từ  |  `đang/hãy + [Từ]` = Động từ  |  `rất/quá + [Từ]` = Tính từ',
+        explanation: 'Thử ghép 1 từ khóa vào trước là phân biệt chính xác 100%, không cần đoán mò!',
+      }
+    } else {
+      painPoint = 'Đọc lướt ngữ liệu ngoài SGK nên trả lời chung chung, không bám sát từ ngữ trong văn bản hoặc bỏ sót vế thứ 2 của câu hỏi.'
+      methodLabel = 'Đọc Câu Hỏi Trước · Khoanh Từ Khóa Ngữ Liệu'
+      coreRule = 'Đọc câu hỏi trước rồi mới quay lên ngữ liệu gạch chân từ khóa; trả lời đúng trọng tâm theo số vế đề hỏi (mỗi vế 1 gạch đầu dòng rõ ràng).'
+      crossOrSubExample = {
+        title: '✍️ Quy Trình 3 Bước Làm Đọc Hiểu Ngữ Liệu Ngoài SGK',
+        formulaFlow: 'Đọc câu hỏi (đếm số vế) → Gạch chân câu chứa từ khóa trong bài → Viết đủ gạch đầu dòng từng vế',
+        explanation: 'Câu hỏi có từ "và / vì sao" luôn có 2 vế điểm riêng — trả lời tách thành 2 ý sẽ không bao giờ mất điểm oan!',
+      }
+    }
   } else {
-    painPoint = 'Học sinh hay dịch nghĩa từng từ thay vì soi từ khóa dấu hiệu ngữ pháp (thì, giới từ, từ loại trước/sau chỗ trống).'
-    methodLabel = 'Soi Từ Khóa Dấu Hiệu Trước Khi Dịch'
-    coreRule = 'Khoanh ngay từ đứng NGAY TRƯỚC và NGAY SAU chỗ trống (mạo từ `a/an/the`, giới từ, trạng từ thời gian) để chốt cấu trúc ngữ pháp trong 5 giây!'
+    if (s.includes('pronunciation') || s.includes('phát âm') || s.includes('-ed') || s.includes('-s') || s.includes('stress') || s.includes('trọng âm')) {
+      painPoint = 'Học sinh đọc nhẩm theo cảm tính nên chọn sai câu Phát âm `-ed`, `-s/-es` hoặc Trọng âm 2–3 âm tiết.'
+      methodLabel = 'Thần Chú Phát Âm `-ed / -s` & Đuôi Trọng Âm'
+      coreRule = 'Nhớ 2 câu thần chú: **`-ed`:** `/ɪd/` (*Tiền Đô* = `t, d`) · `/t/` (*Sáng Sớm Chạy Khắp Phố Phường* = `s, x, sh, ch, k, f, p`) · còn lại `/d/`. **`-s/-es`:** `/ɪz/` (*Sóng Gió Chẳng Sợ Xưa Zờ*) · `/s/` (*Thời Phong Kiến Phương Tây* = `t, p, k, f, th`) · còn lại `/z/`!'
+      crossOrSubExample = {
+        title: '🇬🇧 Thần Chú Chốt Phát Âm & Trọng Âm 3 Giây',
+        formulaFlow: '`-ed`: t,d → /ɪd/ · s,sh,ch,k,f,p → /t/ · còn lại → /d/  |  Đuôi `-tion, -ic, -ity`: nhấn NGAY TRƯỚC nó!',
+        explanation: 'Soi đúng chữ cái đứng sát đuôi `-ed/-s` hoặc hậu tố trọng âm, KHÔNG đoán theo cách đọc quen miệng!',
+      }
+    } else if (s.includes('word form') || s.includes('từ loại') || s.includes('danh từ') || s.includes('tính từ') || s.includes('trạng từ')) {
+      painPoint = 'Thuộc nghĩa từ gốc nhưng chia sai từ loại (điền Tính từ vào chỗ cần Trạng từ, hoặc quên số nhiều Danh từ).'
+      methodLabel = 'Soi Vị Trí Trước/Sau Chỗ Trống (Word Form)'
+      coreRule = 'Khoanh 2 từ kẹp 2 bên chỗ trống: **`a/an/the/my + (Adj) + N`** · **`be/seem/look + Adj`** · **`V thường + Adv`** · **`Giới từ (in/of/for/about) + N / V-ing`**!'
+      crossOrSubExample = {
+        title: '🇬🇧 Khung Soi Word Form Chuẩn CV 14084 TP.HCM',
+        formulaFlow: '`a/an/the + [Adj] + [N]`  |  `be/feel/look + [Adj]`  |  `V thường + [Adv (-ly)]`',
+        explanation: 'Xác định xong từ loại cần điền (N/V/Adj/Adv), nhớ kiểm tra thêm: Danh từ có cần `-s/-es` không? Nghĩa câu có cần tiền tố phủ định `un-/im-/dis-` không?',
+      }
+    } else if (s.includes('rewrite') || s.includes('viết lại câu') || s.includes('despite') || s.includes('although') || s.includes('because') || s.includes('wish') || s.includes('passive') || s.includes('bị động') || s.includes('đảo ngữ') || s.includes('reported')) {
+      painPoint = 'Lúng túng không biết giữ gì, bỏ gì khi viết lại câu (hay quên đổi `S+V` thành `Cụm N/V-ing` sau `Despite/Because of`, hoặc quên lùi thì trong `Wish / Reported`).'
+      methodLabel = 'Phương Pháp "Thế Cấu Trúc" Chuẩn CV 14084'
+      coreRule = 'Nhận diện cặp cấu trúc song sinh rồi **thế thẳng khung**: `Although + S+V` ↔ `Despite + N/V-ing` · `Because + S+V` ↔ `Because of + N/V-ing` · `Started + V-ing + ago` ↔ `Have/Has + V3 + for/since` · `Wish` luôn **lùi 1 thì**!'
+      crossOrSubExample = {
+        title: '🇬🇧 Cặp Thế Cấu Trúc Ăn Trọn Phần Viết Lại Câu',
+        formulaFlow: '`Although + S + V` ⇔ `Despite + N/V-ing`  |  `S + started + V-ing + ... ago` ⇔ `S + have/has + V3 + for ...`',
+        explanation: 'Đối chiếu từng vế sau khi thế cấu trúc: giữ nguyên chủ ngữ/thời gian, tuyệt đối không viết thừa chữ `but` sau `Although`!',
+      }
+    } else if (s.includes('dictionary') || s.includes('từ điển') || s.includes('rearrangement') || s.includes('sắp xếp')) {
+      painPoint = 'Dạng mới CV 14084 TP.HCM (Tra từ điển & Sắp xếp câu): học sinh đọc sót cụm từ cố định (collocation) in đậm trong khung từ điển.'
+      methodLabel = 'Săn Cụm In Đậm (Collocation) & Giới Từ Đi Kèm'
+      coreRule = 'Với câu **Dictionary Entry**: nhìn thẳng vào các cụm in đậm (`verb + noun`, `adj + noun`, `preposition`) khớp với từ đứng trước/sau chỗ trống; nhớ chọn đúng 2–3 từ theo yêu cầu đề!'
+      crossOrSubExample = {
+        title: '🇬🇧 Chiến Thuật Ăn Trọn Câu Từ Điển CV 14084',
+        formulaFlow: 'Đọc chỗ trống (soi từ kề bên) → Tìm đúng cụm in đậm trong khung từ điển → Kiểm tra số từ (2 hoặc 3 từ)',
+        explanation: '100% đáp án nằm sẵn trong ví dụ hoặc cụm in đậm của khung từ điển — tuyệt đối không tự bịa từ ngoài!',
+      }
+    } else {
+      painPoint = 'Học sinh hay dịch nghĩa từng từ thay vì soi từ khóa dấu hiệu ngữ pháp (thì động từ, giới từ, hòa hợp chủ–vị).'
+      methodLabel = 'Soi Từ Khóa Dấu Hiệu Trước Khi Dịch'
+      coreRule = 'Khoanh ngay từ đứng NGAY TRƯỚC và NGAY SAU chỗ trống (mạo từ `a/an/the`, giới từ, trạng từ thời gian `since/for/ago/by`, câu điều kiện `If`) để chốt ngữ pháp trong 5 giây!'
+      crossOrSubExample = {
+        title: '🇬🇧 Quy Trình 3 Bước Giải Trắc Nghiệm Tiếng Anh Siêu Nhanh',
+        formulaFlow: '1. Soi dấu hiệu (Thì / Giới từ / Từ loại) → 2. Loại ngay 2 đáp án sai cấu trúc → 3. Dịch gọn chốt nghĩa',
+        explanation: 'Soi ngữ pháp trước giúp loại ngay 50% đáp án nhiễu mà không cần hiểu hết 100% từ vựng trong câu!',
+      }
+    }
   }
 
   const stepNotes = input.steps.map((st, idx) =>

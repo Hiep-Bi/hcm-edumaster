@@ -255,11 +255,23 @@ export function PracticeArenaClient() {
                 Mở Siêu Phòng Lab Đa Môn
               </Link>
               <Link
-                href="/learn?clinic=toan"
+                href={`/learn?clinic=${
+                  subject === 'vat_li'
+                    ? 'vat_li'
+                    : subject === 'hoa_hoc'
+                      ? 'hoa_hoc'
+                      : subject === 'sinh_hoc'
+                        ? 'sinh_hoc'
+                        : subject === 'ngu_van' || subject === 'tieng_viet'
+                          ? 'van'
+                          : subject === 'tieng_anh'
+                            ? 'anh'
+                            : 'toan'
+                }`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 shadow-2xs hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
               >
                 <Flame className="h-3.5 w-3.5 text-amber-600" />
-                Bí Kíp Thầy Hịp (Hình · Nhân chéo · Hóa IUPAC)
+                Bí Kíp Thầy Hịp Đủ 6 Môn (Toán · Lý · Hóa · Sinh · Văn · Anh)
               </Link>
             </div>
           </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   Compass,
@@ -12,7 +12,14 @@ import {
   Zap,
 } from 'lucide-react'
 import { MathText } from '@/components/math-text'
+import {
+  BioClinicTab,
+  EnglishClinicTab,
+  VanClinicTab,
+} from '@/components/thay-hip-clinic-extra-tabs'
 import { cn } from '@/lib/utils'
+
+export type ThayHipClinicTab = 'toan' | 'vat_li' | 'hoa_hoc' | 'sinh_hoc' | 'van' | 'anh'
 
 // ==================== TAB 1 DATA: TOÁN HÌNH & PHƯƠNG PHÁP THẾ ====================
 
@@ -653,9 +660,12 @@ const INORGANIC_IUPAC_CARDS = [
 export function ThayHipClinic({
   initialTab = 'toan',
 }: {
-  initialTab?: 'toan' | 'vat_li' | 'hoa_hoc'
+  initialTab?: ThayHipClinicTab
 }) {
-  const [activeTab, setActiveTab] = useState<'toan' | 'vat_li' | 'hoa_hoc'>(initialTab)
+  const [activeTab, setActiveTab] = useState<ThayHipClinicTab>(initialTab)
+  useEffect(() => {
+    setActiveTab(initialTab)
+  }, [initialTab])
   const [selectedGeoId, setSelectedGeoId] = useState<string>(GEO_REFLEXES[0].id)
   const [selectedFormulaId, setSelectedFormulaId] = useState<string>(CROSS_FORMULAS[0].id)
   const [selectedTargetIdx, setSelectedTargetIdx] = useState<number>(0)
@@ -691,21 +701,24 @@ export function ThayHipClinic({
               ĐẶC SẢN PHƯƠNG PHÁP THẦY HỊP
             </span>
             <span className="rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-300">
-              Trị tận gốc 3 điểm đau lớn nhất của học sinh
+              Trị tận gốc điểm đau ĐỦ 6 MÔN · Lớp 1 → 12
             </span>
           </div>
           <h2 className="mt-2 text-lg font-extrabold tracking-tight text-slate-950 sm:text-xl dark:text-white">
-            Hiểu Rõ &ldquo;Chỗ Này Dùng Gì · Tại Sao?&rdquo; — Không Học Vẹt Công Thức!
+            Hiểu Rõ &ldquo;Chỗ Này Dùng Gì · Tại Sao?&rdquo; — Toàn Bộ Các Môn!
           </h2>
         </div>
 
-        {/* 3 Core Subject Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200 bg-white/90 p-1.5 shadow-2xs dark:border-slate-700 dark:bg-slate-900">
+        {/* 6 Core Subject Tabs */}
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200 bg-white/90 p-1.5 shadow-2xs sm:grid-cols-6 dark:border-slate-700 dark:bg-slate-900">
           {(
             [
-              { id: 'toan', label: '📐 Toán Hình & Thế', short: '📐 Toán Hình' },
-              { id: 'vat_li', label: '⚡ Lý: Nhân Chéo & Thế', short: '⚡ Lý: Nhân chéo' },
-              { id: 'hoa_hoc', label: '🧪 Hóa: Tên & CTCT', short: '🧪 Hóa: Tên/CTCT' },
+              { id: 'toan', label: '📐 Toán', sub: 'Hình & Thế' },
+              { id: 'vat_li', label: '⚡ Vật lí', sub: 'Nhân chéo' },
+              { id: 'hoa_hoc', label: '🧪 Hóa học', sub: 'Tên & CTCT' },
+              { id: 'sinh_hoc', label: '🧬 Sinh học', sub: 'DNA & Phả hệ' },
+              { id: 'van', label: '✍️ Văn · TV', sub: '3 Ý & P-A-S-R' },
+              { id: 'anh', label: '🇬🇧 Tiếng Anh', sub: 'Word Form' },
             ] as const
           ).map((t) => (
             <button
@@ -713,14 +726,16 @@ export function ThayHipClinic({
               type="button"
               onClick={() => setActiveTab(t.id)}
               className={cn(
-                'rounded-xl px-2.5 py-2 text-xs font-extrabold transition-all',
+                'rounded-xl px-2 py-1.5 text-center transition-all',
                 activeTab === t.id
                   ? 'bg-slate-950 text-white shadow-xs dark:bg-blue-600'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
               )}
             >
-              <span className="hidden sm:inline">{t.label}</span>
-              <span className="sm:hidden">{t.short}</span>
+              <div className="text-xs font-extrabold">{t.label}</div>
+              <div className={cn('text-[10px] font-medium', activeTab === t.id ? 'text-slate-300 dark:text-blue-100' : 'text-slate-400')}>
+                {t.sub}
+              </div>
             </button>
           ))}
         </div>
@@ -1128,6 +1143,15 @@ export function ThayHipClinic({
           </div>
         </div>
       )}
+
+      {/* ==================== TAB 4: SINH HỌC ==================== */}
+      {activeTab === 'sinh_hoc' && <BioClinicTab />}
+
+      {/* ==================== TAB 5: NGỮ VĂN & TIẾNG VIỆT ==================== */}
+      {activeTab === 'van' && <VanClinicTab />}
+
+      {/* ==================== TAB 6: TIẾNG ANH ==================== */}
+      {activeTab === 'anh' && <EnglishClinicTab />}
     </section>
   )
 }

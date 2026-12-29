@@ -226,7 +226,7 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-amber-50 px-5 py-2.5 text-sm font-bold text-rose-900 transition-colors hover:from-rose-100 hover:to-amber-100 dark:border-rose-900 dark:from-rose-950/60 dark:to-amber-950/50 dark:text-rose-200"
             >
               <Zap className="h-4 w-4 text-amber-500" />
-              Học lý thuyết &amp; Bí Kíp Thầy Hịp
+              Học lý thuyết &amp; Bí Kíp 6 Môn Thầy Hịp
             </Link>
 
             <Link
