@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   Award,
   BookOpen,
@@ -11,7 +12,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   Compass,
-  Flame,
   Lightbulb,
   ListChecks,
   Search,
@@ -80,14 +80,28 @@ function checkMasterAnswer(problem: MasterProblem, userInput: string): boolean {
 }
 
 export function PracticeArenaClient() {
+  const searchParams = useSearchParams()
   const { activeStudent, activeProgress, markPracticeSolved } = useStudent()
-  const [grade, setGrade] = useState<MasterGrade>(9)
+
+  const urlGradeParam = searchParams.get('grade')
+  const urlSubjectParam = searchParams.get('subject') as MasterSubject | null
+  const urlTierParam = searchParams.get('tier') as GoalTier | null
+
+  const initialGrade: MasterGrade = (() => {
+    const n = Number(urlGradeParam)
+    if (n >= 1 && n <= 12) return n as MasterGrade
+    return (activeStudent?.grade as MasterGrade) || 9
+  })()
+
+  const [grade, setGrade] = useState<MasterGrade>(initialGrade)
   const [problems, setProblems] = useState<MasterProblem[]>([])
   const [loading, setLoading] = useState(true)
 
-  const [subject, setSubject] = useState<MasterSubject | 'ALL'>('ALL')
+  const [subject, setSubject] = useState<MasterSubject | 'ALL'>(urlSubjectParam || 'ALL')
   const [topicId, setTopicId] = useState<string>('ALL')
-  const [goalTier, setGoalTier] = useState<GoalTier>('ALL')
+  const [goalTier, setGoalTier] = useState<GoalTier>(
+    urlTierParam && ['ALL', 'BASIC', 'GOOD', 'VDC'].includes(urlTierParam) ? urlTierParam : 'ALL',
+  )
   const [onlyRealExam, setOnlyRealExam] = useState(false)
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNSOLVED' | 'SOLVED'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
@@ -97,17 +111,31 @@ export function PracticeArenaClient() {
   const [page, setPage] = useState(1)
   const [drillIdx, setDrillIdx] = useState(0)
 
+  // Track initial URL subject so the first bank load keeps it instead of resetting to ALL
+  const pendingUrlSubjectRef = useRef<MasterSubject | null>(urlSubjectParam)
+
   // Local per-problem interaction state
   const [inputs, setInputs] = useState<Record<string, string>>({})
   const [checkedStatus, setCheckedStatus] = useState<Record<string, 'correct' | 'wrong'>>({})
   const [openHint, setOpenHint] = useState<Record<string, boolean>>({})
   const [openSolution, setOpenSolution] = useState<Record<string, boolean>>({})
 
+  // Sync URL query changes cleanly (e.g. clicking Subject card on Home -> /practice?grade=9&subject=toan)
   useEffect(() => {
-    if (activeStudent?.grade) {
+    const n = Number(urlGradeParam)
+    if (n >= 1 && n <= 12) {
+      setGrade(n as MasterGrade)
+    } else if (!urlGradeParam && activeStudent?.grade) {
       setGrade(activeStudent.grade as MasterGrade)
     }
-  }, [activeStudent])
+    if (urlSubjectParam) {
+      pendingUrlSubjectRef.current = urlSubjectParam
+      setSubject(urlSubjectParam)
+    }
+    if (urlTierParam && ['ALL', 'BASIC', 'GOOD', 'VDC'].includes(urlTierParam)) {
+      setGoalTier(urlTierParam)
+    }
+  }, [urlGradeParam, urlSubjectParam, urlTierParam, activeStudent])
 
   useEffect(() => {
     let active = true
@@ -116,7 +144,14 @@ export function PracticeArenaClient() {
       if (!active) return
       setProblems(data)
       setLoading(false)
-      setSubject('ALL')
+      const validSubjects = getSubjectsForGrade(grade)
+      const keepSubj = pendingUrlSubjectRef.current
+      if (keepSubj && validSubjects.includes(keepSubj)) {
+        setSubject(keepSubj)
+        pendingUrlSubjectRef.current = null
+      } else {
+        setSubject((prev) => (prev !== 'ALL' && validSubjects.includes(prev) ? prev : 'ALL'))
+      }
       setTopicId('ALL')
       setPage(1)
       setDrillIdx(0)
@@ -330,11 +365,11 @@ export function PracticeArenaClient() {
           )}
 
           <Link
-            href={`/learn?clinic=${clinicSlug}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+            href={`/learn?grade=${grade}&clinic=${clinicSlug}`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-blue-400 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           >
-            <BookOpen className="h-3.5 w-3.5 text-amber-600" />
-            Bí Kíp Thầy Hịp
+            <BookOpen className="h-3.5 w-3.5 text-blue-600" />
+            Phương pháp Thầy Hịp
           </Link>
         </div>
       </div>
@@ -352,10 +387,10 @@ export function PracticeArenaClient() {
             </Link>
           ))}
           <Link
-            href="/exam"
+            href={`/exam?grade=${grade}`}
             className="ml-auto text-xs font-bold text-blue-700 hover:underline dark:text-blue-300"
           >
-            Tất cả 79 đề →
+            Xem tất cả đề Lớp {grade} →
           </Link>
         </div>
       )}
@@ -402,7 +437,7 @@ export function PracticeArenaClient() {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200',
                   )}
                 >
-                  {meta.emoji} {meta.shortLabel}{' '}
+                  {meta.shortLabel}{' '}
                   <span className="opacity-70">({subjectCounts[sub] ?? 0})</span>
                 </button>
               )
@@ -451,7 +486,7 @@ export function PracticeArenaClient() {
                 { id: 'ALL', label: 'Mọi mức' },
                 { id: 'BASIC', label: 'Cơ bản 6–7đ' },
                 { id: 'GOOD', label: 'Khá 8đ' },
-                { id: 'VDC', label: `🔥 Săn 9–10đ (${vdcCount})` },
+                { id: 'VDC', label: `Vận dụng cao 9–10đ (${vdcCount})` },
               ] as const
             ).map((tier) => (
               <button
@@ -682,15 +717,15 @@ export function PracticeArenaClient() {
                     </span>
                     <span className="text-slate-300 dark:text-slate-700">•</span>
                     <span className="font-bold text-slate-600 dark:text-slate-300">
-                      {sm.emoji} {sm.shortLabel}
+                      {sm.shortLabel}
                     </span>
                     <span className="text-slate-300 dark:text-slate-700">•</span>
                     <span className={cn('rounded-md border px-2 py-0.5 font-bold', diffMeta.colorClass)}>
-                      {problem.difficulty === 'VAN_DUNG_CAO' ? '🔥 Săn 9–10đ' : diffMeta.label}
+                      {problem.difficulty === 'VAN_DUNG_CAO' ? 'VDC 9–10đ' : diffMeta.label}
                     </span>
                     {problem.isRealExam && (
-                      <span className="font-semibold text-amber-700 dark:text-amber-400">
-                        · {problem.sourceTag}
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">
+                        · {problem.sourceTag.replace(/^🔥\s*/, '')}
                       </span>
                     )}
                   </div>
@@ -831,7 +866,7 @@ export function PracticeArenaClient() {
                         : 'border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300',
                     )}
                   >
-                    <Flame className="h-3.5 w-3.5" />
+                    <BookOpen className="h-3.5 w-3.5" />
                     {openSolution[problem.id] ? 'Ẩn lời giải' : 'Xem lời giải chi tiết'}
                   </button>
 
@@ -851,7 +886,7 @@ export function PracticeArenaClient() {
                 {openHint[problem.id] && (
                   <div className="mt-3 space-y-1.5 rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 text-xs leading-relaxed text-slate-800 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-slate-200">
                     <div>
-                      <b className="text-amber-800 dark:text-amber-300">💡 Hướng tư duy: </b>
+                      <b className="text-slate-900 dark:text-white">Hướng tư duy: </b>
                       <MathText text={problem.hint} />
                     </div>
                     {problem.casioTip && (

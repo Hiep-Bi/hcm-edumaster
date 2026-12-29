@@ -60,16 +60,56 @@ function formatClock(sec: number) {
 export function ExamRoomClient() {
   const searchParams = useSearchParams()
   const initialSlug = searchParams.get('slug')
+  const urlGradeParam = searchParams.get('grade')
+  const urlPeriodParam = searchParams.get('period') as
+    | 'ALL'
+    | 'CHUONG'
+    | 'GK1'
+    | 'CK1'
+    | 'GK2'
+    | 'CK2'
+    | 'OFFICIAL'
+    | null
   const { recordExamAttempt } = useStudent()
 
   const [exams, setExams] = useState<ExamDefinition[]>(SEED_EXAMS)
-  const [gradeFilter, setGradeFilter] = useState<number | 'ALL'>('ALL')
-  const [periodFilter, setPeriodFilter] = useState<'ALL' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL'>('ALL')
+  const [gradeFilter, setGradeFilter] = useState<number | 'ALL'>(() => {
+    const n = Number(urlGradeParam)
+    return n >= 1 && n <= 12 ? n : 'ALL'
+  })
+  const [periodFilter, setPeriodFilter] = useState<
+    'ALL' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL'
+  >(() =>
+    urlPeriodParam && ['ALL', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)
+      ? urlPeriodParam
+      : 'ALL',
+  )
   const [examQuery, setExamQuery] = useState('')
   const [activeExamId, setActiveExamId] = useState<string | null>(() => {
     if (!initialSlug) return null
     return SEED_EXAMS.find((e) => e.slug === initialSlug)?.id ?? null
   })
+
+  // Keep filters and active exam in sync when navigating via links like /exam?grade=9 or /exam?slug=...
+  useEffect(() => {
+    if (initialSlug) {
+      const found = exams.find((e) => e.slug === initialSlug)
+      if (found) setActiveExamId(found.id)
+    } else {
+      setActiveExamId(null)
+    }
+    const n = Number(urlGradeParam)
+    if (n >= 1 && n <= 12) {
+      setGradeFilter(n)
+    } else if (!urlGradeParam) {
+      setGradeFilter('ALL')
+    }
+    if (urlPeriodParam && ['ALL', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)) {
+      setPeriodFilter(urlPeriodParam)
+    } else if (!urlPeriodParam) {
+      setPeriodFilter('ALL')
+    }
+  }, [initialSlug, urlGradeParam, urlPeriodParam, exams])
   const [currentIdx, setCurrentIdx] = useState(0)
   const [answers, setAnswers] = useState<Record<string, StudentAnswer>>({})
   const [secondsLeft, setSecondsLeft] = useState(0)
@@ -508,9 +548,9 @@ export function ExamRoomClient() {
                     return (
                       <>
                         {solDiag && (
-                          <div className="rounded-xl border border-emerald-200/80 bg-white/90 p-2 dark:border-emerald-900/70 dark:bg-slate-900/85">
-                            <div className="mb-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                              🎨 Hình vẽ minh họa lời giải (Dễ hình dung):
+                          <div className="rounded-xl border border-slate-200 bg-white/95 p-2 dark:border-slate-800 dark:bg-slate-900/90">
+                            <div className="mb-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                              Hình vẽ minh họa lời giải
                             </div>
                             <MathDiagram spec={solDiag} className="border-0 bg-transparent p-1 dark:bg-transparent" />
                           </div>

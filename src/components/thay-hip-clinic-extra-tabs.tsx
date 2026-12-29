@@ -231,19 +231,19 @@ export function BioClinicTab() {
 
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-pink-200 bg-pink-50/40 p-4 lg:col-span-7 dark:border-pink-900/70 dark:bg-pink-950/25">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-extrabold text-pink-900 dark:text-pink-200">
-                ✅ {activeT.label}:
+              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                {activeT.label}:
               </span>
-              <span className="rounded-xl bg-pink-600 px-3.5 py-1.5 text-sm font-extrabold text-white shadow-xs">
+              <span className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-sm font-extrabold text-white shadow-xs">
                 <MathText text={activeT.resultLatex} />
               </span>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-white p-3 text-xs leading-relaxed text-slate-800 dark:border-amber-900/60 dark:bg-slate-900 dark:text-slate-200">
-              <b className="text-amber-700 dark:text-amber-400">🧠 Tại sao rút ra công thức này? </b>
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+              <b className="text-slate-950 dark:text-white">Tại sao rút ra công thức này? </b>
               <MathText text={activeT.whyStep} />
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200">
-              <b className="text-emerald-700 dark:text-emerald-300">📝 Ví dụ bấm ra ngay: </b>
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3 text-xs text-emerald-950 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-200">
+              <b className="text-emerald-700 dark:text-emerald-300">Ví dụ bấm ra ngay: </b>
               <MathText text={activeT.exampleLatex} />
             </div>
           </div>
@@ -372,8 +372,8 @@ export function VanClinicTab() {
         <div className="mt-4 grid gap-3 lg:grid-cols-12">
           <div className="space-y-2.5 rounded-2xl border border-violet-200 bg-violet-50/40 p-4 text-xs lg:col-span-7 dark:border-violet-900/70 dark:bg-violet-950/30">
             <div className="rounded-xl bg-white p-2.5 dark:bg-slate-900">
-              <b className="text-amber-700 dark:text-amber-400">🔍 Dấu hiệu nhận diện 3 giây ({activeRhet.name}): </b>
-              <span className="text-slate-800 dark:text-slate-200">{activeRhet.signal}</span>
+              <b className="text-slate-950 dark:text-white">Dấu hiệu nhận diện 3 giây ({activeRhet.name}): </b>
+              <span className="text-slate-700 dark:text-slate-300">{activeRhet.signal}</span>
             </div>
             <div className="space-y-1.5">
               <div className="rounded-xl border border-emerald-200 bg-white px-3 py-2 dark:border-emerald-900/70 dark:bg-slate-900">
@@ -393,15 +393,15 @@ export function VanClinicTab() {
 
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-xs lg:col-span-5 dark:border-slate-800 dark:bg-slate-950/80">
             <div>
-              <div className="text-[11px] font-extrabold text-violet-700 uppercase dark:text-violet-400">
-                ✨ Câu trả lời mẫu ăn trọn điểm:
+              <div className="text-[11px] font-bold text-slate-500 uppercase dark:text-slate-400">
+                Câu trả lời mẫu ăn trọn điểm:
               </div>
-              <p className="mt-2 rounded-xl border border-violet-200 bg-white p-3 leading-relaxed text-slate-800 dark:border-violet-900/70 dark:bg-slate-900 dark:text-slate-200">
+              <p className="mt-2 rounded-xl border border-slate-200 bg-white p-3 leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
                 {activeRhet.sample}
               </p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-[11px] text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
-              <b>📖 Mẹo Tiếng Việt Tiểu học (Lớp 1–5):</b> Thử thêm <b>&ldquo;những/cái&rdquo;</b> → Danh từ · <b>&ldquo;đang/hãy&rdquo;</b> → Động từ · <b>&ldquo;rất/quá&rdquo;</b> → Tính từ!
+            <div className="rounded-xl border border-slate-200 bg-white p-2.5 text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+              <b>Mẹo Tiếng Việt Tiểu học (Lớp 1–5):</b> Thử thêm <b>&ldquo;những/cái&rdquo;</b> → Danh từ · <b>&ldquo;đang/hãy&rdquo;</b> → Động từ · <b>&ldquo;rất/quá&rdquo;</b> → Tính từ!
             </div>
           </div>
         </div>
@@ -565,25 +565,25 @@ export function EnglishClinicTab() {
 
         <div className="mt-4 grid gap-3 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 sm:grid-cols-12 dark:border-sky-900/70 dark:bg-sky-950/30">
           <div className="space-y-2 sm:col-span-5">
-            <div className="text-[11px] font-extrabold text-sky-700 uppercase dark:text-sky-400">
-              👉 Chốt ngay từ loại cần điền:
+            <div className="text-[11px] font-bold text-slate-500 uppercase dark:text-slate-400">
+              Chốt từ loại cần điền:
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-sm font-extrabold text-white shadow-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-extrabold text-white shadow-xs">
               <Zap className="h-4 w-4" />
               {activeSlot.answerType}
             </div>
             <div className="text-xs text-slate-700 dark:text-slate-300">
               <b>Đuôi nhận biết: </b>
-              <span className="font-mono font-bold text-sky-800 dark:text-sky-300">{activeSlot.suffixes}</span>
+              <span className="font-mono font-bold text-blue-700 dark:text-blue-400">{activeSlot.suffixes}</span>
             </div>
           </div>
           <div className="space-y-2 sm:col-span-7">
             <div className="rounded-xl bg-white p-3 text-xs leading-relaxed text-slate-800 dark:bg-slate-900 dark:text-slate-200">
-              <b className="text-amber-700 dark:text-amber-400">🧠 Tại sao chọn từ loại này? </b>
+              <b className="text-slate-950 dark:text-white">Tại sao chọn từ loại này? </b>
               {activeSlot.why}
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs text-emerald-950 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200">
-              <b>📝 Ví dụ thực chiến: </b>
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-2.5 text-xs text-emerald-950 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-200">
+              <b>Ví dụ thực chiến: </b>
               <MathText text={activeSlot.example} />
             </div>
           </div>
@@ -633,7 +633,7 @@ export function EnglishClinicTab() {
         {/* 6 Rewrite Substitution Pairs */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white">
-            <Sparkles className="h-4 w-4 text-amber-500" />
+            <Languages className="h-4 w-4 text-blue-600" />
             6 Cặp &ldquo;Thế Cấu Trúc&rdquo; Viết Lại Câu Chuẩn CV 14084 TP.HCM
           </div>
           <div className="space-y-2">
@@ -652,7 +652,7 @@ export function EnglishClinicTab() {
                   </span>
                 </div>
                 <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-                  💡 {p.tip}
+                  Lưu ý: {p.tip}
                 </div>
               </div>
             ))}

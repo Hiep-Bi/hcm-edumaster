@@ -12,7 +12,7 @@ import {
   Moon,
   Home,
   Users,
-  Flame,
+  Layers,
   Box,
   LogOut,
 } from 'lucide-react'
@@ -23,11 +23,11 @@ import { cn } from '@/lib/utils'
 const NAV_LINKS = [
   { href: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: Home, mobile: true },
   { href: '/learn', label: 'Học lý thuyết', shortLabel: 'Lý thuyết', icon: BookOpen, mobile: true },
-  { href: '/practice', label: 'Luyện 12K+', shortLabel: 'Luyện 12K', icon: Flame, mobile: true },
-  { href: '/lab', label: 'Siêu Lab', shortLabel: 'Siêu Lab', icon: Box, mobile: true },
+  { href: '/practice', label: 'Luyện tập', shortLabel: 'Luyện tập', icon: Layers, mobile: true },
+  { href: '/lab', label: 'Phòng Lab', shortLabel: 'Phòng Lab', icon: Box, mobile: true },
   { href: '/exam', label: 'Phòng thi', shortLabel: 'Thi thử', icon: ClipboardCheck, mobile: true },
-  { href: '/writing-lab', label: 'Viết AI', shortLabel: 'Viết AI', icon: PenTool, mobile: false },
-  { href: '/admin', label: 'Đề thi', shortLabel: 'Kho đề', icon: Database, mobile: false },
+  { href: '/writing-lab', label: 'Viết bài', shortLabel: 'Viết bài', icon: PenTool, mobile: false },
+  { href: '/admin', label: 'Kho đề', shortLabel: 'Kho đề', icon: Database, mobile: false },
 ]
 
 export function Navbar() {

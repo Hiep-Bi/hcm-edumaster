@@ -152,6 +152,29 @@ export function BentoGrid({
   )
 }
 
+/** Magic UI-inspired subtle animated Border Beam container */
+export function BorderBeamCard({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-[1px] shadow-2xs dark:border-slate-800 dark:bg-slate-900',
+        className,
+      )}
+    >
+      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-r from-blue-500/0 via-blue-500/20 to-blue-500/0 opacity-60" />
+      <div className="relative z-10 h-full w-full rounded-[23px] bg-white dark:bg-slate-900">
+        {children}
+      </div>
+    </div>
+  )
+}
+
 /** Subtle Aceternity Dot Grid Background */
 export function BackgroundDotAura({
   children,
@@ -163,20 +186,19 @@ export function BackgroundDotAura({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-[28px] border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950',
+        'relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950',
         className,
       )}
     >
       <div
-        className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-25"
+        className="pointer-events-none absolute inset-0 opacity-35 dark:opacity-20"
         style={{
           backgroundImage:
-            'radial-gradient(circle, rgba(100,116,139,0.28) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
+            'radial-gradient(circle, rgba(100,116,139,0.24) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
         }}
       />
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl dark:bg-blue-500/20" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-teal-400/15 blur-3xl dark:bg-cyan-500/15" />
+      <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-500/15" />
       <div className="relative z-10">{children}</div>
     </div>
   )

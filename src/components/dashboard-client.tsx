@@ -8,24 +8,24 @@ import {
   BookOpen,
   Box,
   Calendar,
-  ClipboardCheck,
-  Database,
-  Flame,
-  PenTool,
-  Sparkles,
-  Users,
-  Zap,
   ChevronDown,
   ChevronUp,
+  ClipboardCheck,
+  Database,
+  Layers,
+  PenTool,
+  Users,
 } from 'lucide-react'
 import {
   type ExamPreset,
   type Grade,
+  type SubjectCode,
   type TextbookSeries,
   EDUCATION_LEVEL_LABELS,
   KHTN_SUB_LABELS,
   getEducationLevel,
 } from '@/types/domain'
+import type { MasterSubject } from '@/types/master-bank'
 import {
   GRADES_BY_LEVEL,
   getRecommendedPresetForGrade,
@@ -39,6 +39,7 @@ import {
 import {
   BackgroundDotAura,
   BentoGrid,
+  BorderBeamCard,
   MovingBorderButton,
   SpotlightCard,
 } from '@/components/aceternity/ui'
@@ -47,12 +48,16 @@ import { useStudent } from '@/components/student-provider'
 import { calculateStudentXp } from '@/data/student-accounts'
 import { cn } from '@/lib/utils'
 
-const PRESETS: Array<{ id: ExamPreset; label: string; tag: string; examSlug: string }> = [
-  { id: 'HCM_GRADE_10_2027', label: 'Vào 10 TP.HCM', tag: 'Toán · Văn · Anh (CV 14084)', examSlug: 'tieng-anh-ts10-hcm-2027' },
-  { id: 'THPT_2027', label: 'TN THPT 2027', tag: 'Đúng/Sai lũy tiến', examSlug: 'toan-thpt-2027' },
-  { id: 'PERIODIC_7991', label: 'Tiểu học & CV 7991', tag: 'Lớp 1–12 · Đề Lớp 5 & 9', examSlug: 'toan-lop5-vao6-hcm' },
-  { id: 'VACT_HCM', label: 'ĐGNL V-ACT', tag: 'Thang 1200 · IRT', examSlug: 'vact-hcm-mini-20' },
-]
+function toMasterSubject(code: SubjectCode): MasterSubject {
+  if (code === 'TOAN_TH' || code === 'TOAN_THCS' || code === 'TOAN_THPT') return 'toan'
+  if (code === 'TIENG_VIET') return 'tieng_viet'
+  if (code === 'NGU_VAN_THCS' || code === 'NGU_VAN_THPT') return 'ngu_van'
+  if (code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'tieng_anh'
+  if (code === 'KHTN') return 'khtn'
+  if (code === 'VAT_LI_THPT') return 'vat_li'
+  if (code === 'HOA_HOC_THPT') return 'hoa_hoc'
+  return 'sinh_hoc'
+}
 
 export function DashboardClient() {
   const { activeStudent, activeProgress } = useStudent()
@@ -74,63 +79,72 @@ export function DashboardClient() {
   const recommendedPreset = getRecommendedPresetForGrade(grade)
   const recBlueprint = EXAM_PRESET_BLUEPRINTS[recommendedPreset]
 
+  const examPresets: Array<{ id: ExamPreset; label: string; tag: string; href: string }> = [
+    {
+      id: 'HCM_GRADE_10_2027',
+      label: 'Tuyển sinh 10 TP.HCM',
+      tag: 'Toán · Văn · Anh (CV 14084)',
+      href: '/exam?grade=9&period=OFFICIAL',
+    },
+    {
+      id: 'THPT_2027',
+      label: 'Tốt nghiệp THPT 2027',
+      tag: 'Đề chuẩn 3 phần · Đúng/Sai lũy tiến',
+      href: '/exam?grade=12&period=OFFICIAL',
+    },
+    {
+      id: 'PERIODIC_7991',
+      label: `Kiểm tra định kỳ Lớp ${grade}`,
+      tag: 'Chương · Giữa kì · Cuối kì',
+      href: `/exam?grade=${grade}`,
+    },
+    {
+      id: 'VACT_HCM',
+      label: 'ĐGNL ĐHQG-HCM (V-ACT)',
+      tag: 'Thang 1200 điểm · Mô phỏng IRT',
+      href: '/exam?slug=vact-hcm-mini-20',
+    },
+  ]
+
   return (
-    <div className="space-y-7 pb-20 md:pb-6">
-      {/* 1. AIRY ACETERNITY HERO — SIMPLE 3-SECOND START FOR STUDENTS */}
+    <div className="space-y-6 pb-20 md:pb-8">
+      {/* 1. HERO — CLEAN ACETERNITY DOT AURA & DISCIPLINED BLUE/SLATE SYSTEM */}
       <BackgroundDotAura className="p-6 sm:p-8 lg:p-10">
         <div className="mx-auto max-w-4xl text-center">
-          <motion.div
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+            Chương trình GDPT 2018 · Lớp 1 đến Lớp 12 · Chuẩn TP.HCM 2027
+          </div>
+
+          <motion.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/70 dark:text-blue-300"
+            className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl dark:text-white"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            Đủ 12 Khối (Lớp 1–12) · Tiểu học · THCS · THPT · Chuẩn TP.HCM 2027
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-white"
-          >
-            Học nhanh 3 phút.{' '}
-            <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 bg-clip-text text-transparent">
+            Học đúng trọng tâm.{' '}
+            <span className="text-blue-600 dark:text-blue-400">
               Thi chuẩn đề thật.
             </span>
           </motion.h1>
 
-          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
             {activeStudent ? (
               <>
-                Chào <b>{activeStudent.avatar} {activeStudent.displayName} (Lớp {activeStudent.grade})</b> ·{' '}
+                Xin chào <b className="text-slate-900 dark:text-white">{activeStudent.displayName}</b> (Lớp {activeStudent.grade}) ·{' '}
                 <span className="font-semibold text-blue-600 dark:text-blue-400">
                   {calculateStudentXp(activeProgress)} XP
                 </span>{' '}
                 · {activeStudent.goalNote}.
               </>
             ) : (
-              'Chọn tài khoản học trò hoặc chọn lớp bên dưới để học mẹo giải nhanh, luyện 2.900+ bài tập tự chấm và thi thử chuẩn thật.'
+              'Chọn khối lớp bên dưới để học lý thuyết SGK, luyện tập từ cơ bản đến 9–10 điểm và làm đề thi bấm giờ.'
             )}
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <Link
-              href="/accounts"
-              className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-xs transition-colors hover:bg-blue-50 dark:border-blue-900 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-blue-950/60"
-            >
-              <Users className="h-3.5 w-3.5" />
-              {activeStudent
-                ? `Hồ sơ ${activeStudent.displayName} · Đăng xuất`
-                : 'Đăng nhập tài khoản học sinh'}
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-
-          {/* 3-Level Education Switcher + Grade Pills (Lớp 1 -> 12) */}
+          {/* 3-Level Education Switcher + Grade Pills */}
           <div className="mt-6 flex flex-col items-center gap-2.5">
-            <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white/80 p-1 text-xs dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-slate-50/90 p-1 text-xs dark:border-slate-800 dark:bg-slate-900">
               {(
                 [
                   { id: 'TIEU_HOC', label: 'Tiểu học (1–5)', defaultGrade: 5 as Grade },
@@ -147,7 +161,7 @@ export function DashboardClient() {
                     className={cn(
                       'rounded-xl px-3.5 py-1.5 font-bold transition-all',
                       active
-                        ? 'bg-blue-600 text-white shadow-xs'
+                        ? 'bg-slate-950 text-white shadow-2xs dark:bg-blue-600'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
                     )}
                   >
@@ -166,16 +180,21 @@ export function DashboardClient() {
                     type="button"
                     onClick={() => setGrade(g)}
                     className={cn(
-                      'relative rounded-2xl px-4 py-2 text-xs font-bold transition-all sm:text-sm',
+                      'rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm',
                       active
-                        ? 'bg-slate-950 text-white shadow-md dark:bg-blue-600'
+                        ? 'bg-blue-600 text-white shadow-xs'
                         : 'border border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300',
                     )}
                   >
                     Lớp {g}
                     {(g === 5 || g === 9 || g === 12) && (
-                      <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 py-0.2 text-[9px] text-white">
-                        {g === 5 ? 'Vào 6' : g === 9 ? 'Vào 10' : 'ĐH'}
+                      <span
+                        className={cn(
+                          'ml-1.5 rounded-full px-1.5 py-0.5 text-[10px]',
+                          active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+                        )}
+                      >
+                        {g === 5 ? 'Vào 6' : g === 9 ? 'Vào 10' : 'THPT'}
                       </span>
                     )}
                   </button>
@@ -184,8 +203,8 @@ export function DashboardClient() {
             </div>
           </div>
 
-          {/* Compact Textbook Switcher + 2 Clear CTAs */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          {/* Textbook Switcher + Focused Primary CTAs (All synced to active grade!) */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-slate-800 dark:bg-slate-900">
               <button
                 type="button"
@@ -193,7 +212,7 @@ export function DashboardClient() {
                 className={cn(
                   'rounded-lg px-3 py-1 font-semibold transition-all',
                   textbook === 'KNTT'
-                    ? 'bg-white text-blue-700 shadow-xs dark:bg-slate-800 dark:text-blue-300'
+                    ? 'bg-white text-slate-950 shadow-2xs dark:bg-slate-800 dark:text-white'
                     : 'text-slate-500 dark:text-slate-400',
                 )}
               >
@@ -205,7 +224,7 @@ export function DashboardClient() {
                 className={cn(
                   'rounded-lg px-3 py-1 font-semibold transition-all',
                   textbook === 'CTST'
-                    ? 'bg-white text-rose-600 shadow-xs dark:bg-slate-800 dark:text-rose-300'
+                    ? 'bg-white text-slate-950 shadow-2xs dark:bg-slate-800 dark:text-white'
                     : 'text-slate-500 dark:text-slate-400',
                 )}
               >
@@ -213,170 +232,165 @@ export function DashboardClient() {
               </button>
             </div>
 
-            <Link href="/exam">
+            <Link href={`/practice?grade=${grade}`}>
               <MovingBorderButton>
-                <ClipboardCheck className="h-4 w-4 text-cyan-400" />
-                Vào Phòng Thi Ngay
+                <Layers className="h-4 w-4 text-blue-400" />
+                Luyện tập Lớp {grade}
                 <ArrowRight className="h-4 w-4" />
               </MovingBorderButton>
             </Link>
 
             <Link
+              href={`/learn?grade=${grade}&book=${textbook}`}
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            >
+              <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              Học lý thuyết Lớp {grade}
+            </Link>
+
+            <Link
+              href={`/exam?grade=${grade}`}
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+            >
+              <ClipboardCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              Thi thử Lớp {grade}
+            </Link>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <Link
               href={`/learn?grade=${grade}&book=${textbook}&clinic=toan`}
-              className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-amber-50 px-5 py-2.5 text-sm font-bold text-rose-900 transition-colors hover:from-rose-100 hover:to-amber-100 dark:border-rose-900 dark:from-rose-950/60 dark:to-amber-950/50 dark:text-rose-200"
+              className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
             >
-              <Zap className="h-4 w-4 text-amber-500" />
-              Học lý thuyết &amp; Bí Kíp 6 Môn Thầy Hịp
+              Phương pháp giải Thầy Hịp (6 môn) →
             </Link>
-
-            <Link
-              href="/practice"
-              className="inline-flex items-center gap-2 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-2.5 text-sm font-bold text-amber-900 transition-colors hover:from-amber-100 hover:to-orange-100 dark:border-amber-800 dark:from-amber-950/70 dark:to-orange-950/60 dark:text-amber-200"
-            >
-              <Flame className="h-4 w-4 text-orange-500" />
-              Luyện 12.360 Bài Đa Môn
+            <span>·</span>
+            <Link href="/lab" className="font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300">
+              Phòng Lab mô phỏng 3D &amp; Sóng →
             </Link>
-
-            <Link
-              href="/lab"
-              className="inline-flex items-center gap-2 rounded-2xl border border-cyan-300 bg-gradient-to-r from-cyan-50 to-blue-50 px-5 py-2.5 text-sm font-bold text-cyan-900 transition-colors hover:from-cyan-100 hover:to-blue-100 dark:border-cyan-800 dark:from-cyan-950/70 dark:to-blue-950/60 dark:text-cyan-200"
-            >
-              <Box className="h-4 w-4 text-cyan-600" />
-              Siêu Phòng Lab 6 Khu (3D · IR · Sóng)
+            <span>·</span>
+            <Link href="/accounts" className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300">
+              <Users className="h-3.5 w-3.5" />
+              Hồ sơ học tập
             </Link>
           </div>
         </div>
       </BackgroundDotAura>
 
-      {/* FEATURED BANNER — MASTER PRACTICE ARENA 7,890 PROBLEMS FOR ALL 12 GRADES + 3D LAB */}
-      <Link href="/practice" className="block">
-        <SpotlightCard
-          className="border-amber-200/90 bg-gradient-to-r from-amber-50/80 via-white to-blue-50/70 p-4 sm:p-5 dark:border-amber-900/70 dark:from-amber-950/30 dark:via-slate-900 dark:to-blue-950/30"
-          spotlightColor="rgba(245, 158, 11, 0.16)"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-500 to-rose-500 text-white shadow-sm">
-                <Flame className="h-5 w-5" />
+      {/* 2. MAGIC UI BORDER BEAM FEATURED PRACTICE CARD */}
+      <Link href={`/practice?grade=${grade}&tier=VDC`} className="block">
+        <BorderBeamCard className="transition-transform hover:-translate-y-0.5">
+          <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-2xs">
+                <Layers className="h-5 w-5" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-extrabold text-slate-950 sm:text-base dark:text-white">
-                    Đấu Trường 12.360 Bài Đa Môn (Lớp 1 → 12) · Đề Thật 2022–2026 &amp; VDC 9–10đ
+                  <span className="text-sm font-bold text-slate-950 sm:text-base dark:text-white">
+                    Kho 12.378 bài tập đa môn &amp; Bộ Vận dụng cao 9–10 điểm
                   </span>
-                  <Badge tone="amber">Mới · Toán · Lý · Hóa · Sinh · Văn · Anh</Badge>
+                  <Badge tone="blue">Lớp {grade}</Badge>
                 </div>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  <b>7.950 bài Toán</b> (3.024 hình SVG) + <b>4.410 bài Đa Môn</b> + <b>160 câu VDC 9–10đ</b> &amp; <b>79 Đề thi chuẩn (Chương · GK1 · CK1 · GK2 · CK2 · TS10 · THPT)</b>!
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  Toán, Vật lí, Hóa học, Sinh học, Ngữ văn và Tiếng Anh — kèm hình vẽ SVG, bảng biến thiên chuẩn SGK và lời giải chi tiết từng bước.
                 </p>
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white sm:self-center dark:bg-amber-500 dark:text-slate-950">
-              Vào luyện ngay <ArrowRight className="h-3.5 w-3.5" />
+            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white sm:self-center dark:bg-blue-600">
+              Luyện câu 9–10đ <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
-        </SpotlightCard>
+        </BorderBeamCard>
       </Link>
 
-      {/* 2. ACETERNITY BENTO GRID — 4 CORE STUDENT ACTIONS */}
+      {/* 3. ACETERNITY BENTO GRID — 4 CORE MODULES */}
       <BentoGrid>
         <Link href={`/learn?grade=${grade}&book=${textbook}`} className="md:col-span-6">
-          <SpotlightCard
-            className="h-full p-5 sm:p-6"
-            spotlightColor="rgba(245, 158, 11, 0.14)"
-          >
+          <SpotlightCard className="h-full p-5 sm:p-6">
             <div className="flex items-start justify-between">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-300">
-                <Flame className="h-5 w-5" />
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
+                <BookOpen className="h-5 w-5" />
               </div>
-              <Badge tone="amber">Lý thuyết 3p · Mẹo 45s</Badge>
+              <Badge tone="slate">SGK {textbook} · Lớp {grade}</Badge>
             </div>
-            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
-              Học Lý Thuyết, Ví Dụ Mẫu &amp; Mẹo Giải Nhanh
+            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
+              Học Lý Thuyết &amp; Phương Pháp Thầy Hịp
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Tóm tắt lý thuyết SGK dễ hiểu từng bài, ví dụ mẫu có lời giải, công thức KaTeX, nghe đọc IUPAC &amp; mẹo giải nhanh 45 giây.
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+              Tóm tắt kiến thức trọng tâm từng chương, ví dụ mẫu giải chi tiết và phòng rèn 6 phương pháp xử lý điểm yếu từng môn.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
-              Mở bài học lý thuyết Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+              Mở bài học Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </SpotlightCard>
         </Link>
 
-        <Link href="/exam" className="md:col-span-6">
-          <SpotlightCard
-            className="h-full p-5 sm:p-6"
-            spotlightColor="rgba(37, 99, 235, 0.16)"
-          >
+        <Link href={`/exam?grade=${grade}`} className="md:col-span-6">
+          <SpotlightCard className="h-full p-5 sm:p-6">
             <div className="flex items-start justify-between">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-300">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <Badge tone="blue">79 Đề Chuẩn (Chương · HK · TS10 · THPT)</Badge>
+              <Badge tone="blue">79 Đề Chuẩn</Badge>
             </div>
-            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
-              Phòng Thi Trực Tuyến Chuẩn Thật
+            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
+              Phòng Thi Trực Tuyến Bấm Giờ
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Chia đôi màn hình, bấm giờ, tự chấm Đúng/Sai lũy tiến (0.1–1.0đ) &amp; báo cáo lỗ hổng.
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+              Giao diện chia đôi màn hình, tự chấm Đúng/Sai lũy tiến (0,1–1,0đ), phân tích lỗ hổng và gợi ý bài học cần ôn lại.
             </p>
             <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
-              Chọn đề thi ngay <ArrowRight className="h-3.5 w-3.5" />
+              Mở phòng thi Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </SpotlightCard>
         </Link>
 
         <Link href="/writing-lab" className="md:col-span-7">
-          <SpotlightCard
-            className="h-full p-5 sm:p-6"
-            spotlightColor="rgba(225, 29, 72, 0.14)"
-          >
+          <SpotlightCard className="h-full p-5 sm:p-6">
             <div className="flex items-start justify-between">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/70 dark:text-rose-300">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
                 <PenTool className="h-5 w-5" />
               </div>
-              <Badge tone="rose">Gemini AI · Chụp Ảnh Viết Tay</Badge>
+              <Badge tone="slate">Chấm Rubric &amp; Ảnh viết tay</Badge>
             </div>
-            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
-              Xưởng Viết Bài Thật &amp; AI Chấm Tự Luận
+            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
+              Xưởng Viết Bài Tự Luận &amp; Chấm Chi Tiết
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Chấm đoạn 200 chữ / bài 600 chữ chuẩn Rubric TP.HCM + đọc ảnh bài giải Toán bắt lỗi trình bày.
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+              Luyện viết đoạn 200 chữ, bài NLXH 600 chữ chuẩn TP.HCM và tải ảnh bài giải Toán tự luận để bắt lỗi trình bày.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
               Vào viết &amp; nộp bài <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </SpotlightCard>
         </Link>
 
-        <Link href="/admin" className="md:col-span-5">
-          <SpotlightCard
-            className="h-full p-5 sm:p-6"
-            spotlightColor="rgba(16, 185, 129, 0.14)"
-          >
+        <Link href="/lab" className="md:col-span-5">
+          <SpotlightCard className="h-full p-5 sm:p-6">
             <div className="flex items-start justify-between">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-300">
-                <Database className="h-5 w-5" />
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
+                <Box className="h-5 w-5" />
               </div>
-              <Badge tone="emerald">AI Sinh Đề TP.HCM</Badge>
+              <Badge tone="slate">6 Khu Mô Phỏng</Badge>
             </div>
-            <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
-              Kho Đề &amp; Tạo Đề Mới
+            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
+              Phòng Lab Tương Tác Trực Quan
             </h2>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Import đề LaTeX hoặc đổi số/bối cảnh Metro số 1, cầu Ba Son để luyện thêm.
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+              Vẽ đồ thị 2D/3D, mô phỏng sóng, mạch điện, phân tử 3D, phổ IR, ADN và bảng xác suất tự do nhập thông số.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              Mở kho đề <ArrowRight className="h-3.5 w-3.5" />
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+              Mở phòng Lab <ArrowRight className="h-3.5 w-3.5" />
             </div>
           </SpotlightCard>
         </Link>
       </BentoGrid>
 
-      {/* 3. CLEAN SUBJECT CARDS (LOW TEXT, ACETERNITY HOVER HIGHLIGHT) */}
+      {/* 4. SUBJECT CARDS — 100% SYNCED GRADE + SUBJECT NAVIGATION */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-slate-900 sm:text-lg dark:text-white">
+          <h2 className="text-base font-bold text-slate-950 sm:text-lg dark:text-white">
             Môn học Lớp {grade}{' '}
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               ({EDUCATION_LEVEL_LABELS[level]} · {textbook})
@@ -386,110 +400,127 @@ export function DashboardClient() {
             href={`/learn?grade=${grade}&book=${textbook}`}
             className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
           >
-            Xem tất cả →
+            Xem toàn bộ mục lục →
           </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects.map((subj, idx) => (
-            <div
-              key={subj.id}
-              className="relative p-1"
-              onMouseEnter={() => setHoveredIdx(idx)}
-              onMouseLeave={() => setHoveredIdx(null)}
-            >
-              {hoveredIdx === idx && (
-                <motion.span
-                  layoutId="subject-hover-bg"
-                  className="pointer-events-none absolute inset-0 rounded-[26px] bg-blue-500/10 dark:bg-blue-400/10"
-                  transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
-                />
-              )}
-              <div className="relative z-10 flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: subj.accentColor }}
-                      />
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                        {subj.shortName}
-                      </h3>
+          {subjects.map((subj, idx) => {
+            const masterSubj = toMasterSubject(subj.code)
+            return (
+              <div
+                key={subj.id}
+                className="relative p-0.5"
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+              >
+                {hoveredIdx === idx && (
+                  <motion.span
+                    layoutId="subject-hover-bg"
+                    className="pointer-events-none absolute inset-0 rounded-[22px] bg-blue-500/8 dark:bg-blue-400/10"
+                    transition={{ type: 'spring', bounce: 0.2, duration: 0.3 }}
+                  />
+                )}
+                <div className="relative z-10 flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4.5 dark:border-slate-800 dark:bg-slate-900">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: subj.accentColor }}
+                        />
+                        <h3 className="text-sm font-bold text-slate-950 sm:text-base dark:text-white">
+                          {subj.shortName}
+                        </h3>
+                      </div>
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        {textbook}
+                      </span>
                     </div>
-                    <Badge tone="slate">
-                      {textbook === 'KNTT' ? 'KNTT' : 'CTST'}
-                    </Badge>
+
+                    {subj.hasSubDisciplines && subj.subDisciplines ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {subj.subDisciplines.map((sd) => (
+                          <span
+                            key={sd}
+                            className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                          >
+                            {KHTN_SUB_LABELS[sd]}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-1.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                        {textbook === 'KNTT'
+                          ? subj.sampleChapters[0]?.titleKntt
+                          : subj.sampleChapters[0]?.titleCtst}
+                      </p>
+                    )}
                   </div>
 
-                  {subj.hasSubDisciplines && subj.subDisciplines ? (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {subj.subDisciplines.map((sd) => (
-                        <Badge key={sd} tone="emerald">
-                          {KHTN_SUB_LABELS[sd]}
-                        </Badge>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                      {textbook === 'KNTT'
-                        ? subj.sampleChapters[0]?.titleKntt
-                        : subj.sampleChapters[0]?.titleCtst}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-4 flex gap-2">
-                  <Link
-                    href={`/learn?grade=${grade}&book=${textbook}&subject=${subj.code}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    Học 3p
-                  </Link>
-                  <Link
-                    href={level === 'TIEU_HOC' ? '/exam?slug=toan-lop5-vao6-hcm' : '/exam'}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-                  >
-                    <ClipboardCheck className="h-3.5 w-3.5" />
-                    Thi thử
-                  </Link>
+                  <div className="mt-4 grid grid-cols-3 gap-1.5">
+                    <Link
+                      href={`/learn?grade=${grade}&book=${textbook}&subject=${subj.code}`}
+                      className="flex items-center justify-center rounded-xl bg-slate-100 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                    >
+                      Lý thuyết
+                    </Link>
+                    <Link
+                      href={`/practice?grade=${grade}&subject=${masterSubj}`}
+                      className="flex items-center justify-center rounded-xl bg-blue-600 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                    >
+                      Luyện bài
+                    </Link>
+                    <Link
+                      href={`/exam?grade=${grade}`}
+                      className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                    >
+                      Thi thử
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 
-      {/* 4. QUICK 4-EXAM STRIP + OPTIONAL COLLAPSIBLE MATRIX */}
-      <section className="rounded-3xl border border-slate-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      {/* 5. 4 EXAM TRACKS + COLLAPSIBLE OFFICIAL MATRIX */}
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
-              4 Kỳ Thi Chuẩn 2026–2027 (Bấm để vào thi luôn)
-            </h2>
+          <h2 className="text-sm font-bold text-slate-950 sm:text-base dark:text-white">
+            4 Hệ Thống Đề Thi Chuẩn 2026–2027
+          </h2>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+            >
+              <Database className="h-3.5 w-3.5" />
+              Kho đề &amp; Import
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowMatrix((s) => !s)}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              Cấu trúc {recBlueprint.shortTitle}
+              {showMatrix ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowMatrix((s) => !s)}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            Cấu trúc {recBlueprint.shortTitle}
-            {showMatrix ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </button>
         </div>
 
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          {PRESETS.map((p) => {
+          {examPresets.map((p) => {
             const isRec = p.id === recommendedPreset
             return (
               <Link
                 key={p.id}
-                href={`/exam?slug=${p.examSlug}`}
+                href={p.href}
                 className={cn(
                   'group rounded-2xl border p-3.5 transition-all hover:border-blue-500',
                   isRec
-                    ? 'border-blue-500 bg-blue-50/60 dark:border-blue-500/80 dark:bg-blue-950/40'
+                    ? 'border-blue-500 bg-blue-50/50 dark:border-blue-500/80 dark:bg-blue-950/35'
                     : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/60',
                 )}
               >
@@ -497,7 +528,7 @@ export function DashboardClient() {
                   <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 sm:text-sm dark:text-white dark:group-hover:text-blue-400">
                     {p.label}
                   </span>
-                  {isRec && <Badge tone="blue">Gợi ý</Badge>}
+                  {isRec && <Badge tone="blue">Phù hợp</Badge>}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   {p.tag}
@@ -513,7 +544,7 @@ export function DashboardClient() {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
-                    <Calendar className="h-4 w-4 text-rose-500" />
+                    <Calendar className="h-4 w-4 text-blue-600" />
                     Công văn 14084/SGDĐT-QLCL (28/12/2026) · Kỳ thi 01–02/6/2027
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -532,7 +563,7 @@ export function DashboardClient() {
                         className={cn(
                           'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all',
                           cvTab === t.id
-                            ? 'bg-rose-600 text-white'
+                            ? 'bg-slate-900 text-white dark:bg-blue-600'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300',
                         )}
                       >
@@ -578,15 +609,15 @@ export function DashboardClient() {
                       </Link>
                       <Link
                         href="/exam?slug=van-ts10-hcm-2027"
-                        className="rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300"
+                        className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
                       >
                         Thi thử Ngữ văn TS10 →
                       </Link>
                       <Link
                         href="/exam?slug=tieng-anh-ts10-hcm-2027"
-                        className="rounded-xl bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300"
+                        className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
                       >
-                        Thi thử Tiếng Anh TS10 (40 câu · Tự chấm) →
+                        Thi thử Tiếng Anh TS10 (40 câu) →
                       </Link>
                     </div>
                   </div>

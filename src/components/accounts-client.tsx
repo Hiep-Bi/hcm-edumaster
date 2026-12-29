@@ -186,24 +186,19 @@ export function AccountsClient() {
               <Link href={`/learn?grade=${activeStudent.grade}&book=${activeStudent.textbook}`}>
                 <Button size="sm">
                   <BookOpen className="h-4 w-4" />
-                  Vào học Lớp {activeStudent.grade}
+                  Học lý thuyết Lớp {activeStudent.grade}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
-              <Link
-                href={
-                  activeStudent.grade === 9
-                    ? '/exam?slug=tieng-anh-ts10-hcm-2027'
-                    : activeStudent.grade <= 5
-                      ? '/exam?slug=toan-lop5-vao6-hcm'
-                      : activeStudent.grade === 12
-                        ? '/exam?slug=toan-thpt-2027'
-                        : '/exam'
-                }
-              >
+              <Link href={`/practice?grade=${activeStudent.grade}`}>
+                <Button variant="outline" size="sm">
+                  Luyện tập Lớp {activeStudent.grade}
+                </Button>
+              </Link>
+              <Link href={`/exam?grade=${activeStudent.grade}`}>
                 <Button variant="outline" size="sm">
                   <ClipboardCheck className="h-4 w-4" />
-                  Thi thử
+                  Thi thử Lớp {activeStudent.grade}
                 </Button>
               </Link>
               <Button variant="ghost" size="sm" onClick={logout}>

@@ -1198,57 +1198,286 @@ function BarChartGroupedSvg({
 }
 
 function SignTableView({ spec }: { spec: Extract<DiagramSpec, { type: 'sign_table' }> }) {
+  const n = spec.xValues.length
+  const labelW = 58
+  const colW = n <= 5 ? 76 : n <= 7 ? 62 : 52
+  const W = labelW + n * colW
+  const rowX = 34
+  const rowDy = 34
+  const rowY = 98
+  const H = rowX + rowDy + rowY
+  const yStart = rowX + rowDy
+
+  const colCenter = (idx: number) => labelW + idx * colW + colW / 2
+  const yPosToCoord = (pos: 'top' | 'mid' | 'bot' | 'asym') => {
+    if (pos === 'top') return yStart + 22
+    if (pos === 'bot') return yStart + rowY - 14
+    return yStart + rowY / 2 + 4
+  }
+
+  const formatMathToken = (raw: string) =>
+    raw
+      .replace(/-\s*∞/g, '−∞')
+      .replace(/^\s*-\s*(\d)/, '−$1')
+      .replace(/^-$/, '−')
+
+  const isArrowCell = (val: string) => {
+    const t = val.trim()
+    return t === '↗' || t === '↘' || t === '→' || t === '↑' || t === '↓'
+  }
+
   return (
     <div className="w-full overflow-x-auto">
-      <table className="w-full min-w-[300px] border-collapse rounded-lg border border-slate-300 text-center text-xs dark:border-slate-700">
-        <tbody>
-          <tr className="border-b border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70">
-            <td className="w-12 border-r border-slate-300 px-2 py-1.5 font-bold italic dark:border-slate-700">x</td>
-            {spec.xValues.map((val, i) => (
-              <td key={i} className="px-2 py-1.5 font-semibold text-slate-800 dark:text-slate-100">
-                {val}
-              </td>
-            ))}
-          </tr>
-          <tr className="border-b border-slate-300 dark:border-slate-700">
-            <td className="border-r border-slate-300 px-2 py-1.5 font-bold italic dark:border-slate-700">f&apos;(x)</td>
-            {spec.derivSigns.map((s, i) => (
-              <td
-                key={i}
-                className={`px-2 py-1.5 font-bold ${
-                  s === '+'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : s === '-'
-                      ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-slate-500'
-                }`}
-              >
-                {s}
-              </td>
-            ))}
-          </tr>
-          <tr>
-            <td className="border-r border-slate-300 px-2 py-3 font-bold italic dark:border-slate-700">f(x)</td>
-            {spec.yTrend.map((cell, i) => (
-              <td key={i} className="px-2 py-2 font-semibold text-blue-700 dark:text-blue-300">
-                <div
-                  className={
-                    cell.pos === 'top'
-                      ? '-mt-2'
-                      : cell.pos === 'bot'
-                        ? 'mt-3'
-                        : cell.pos === 'asym'
-                          ? 'font-mono text-rose-500'
-                          : ''
-                  }
-                >
-                  {cell.value}
-                </div>
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="mx-auto h-auto w-full max-w-[520px] select-none"
+        role="img"
+        aria-label="Bảng biến thiên hàm số"
+      >
+        <defs>
+          <marker
+            id="bbt-arrowhead"
+            viewBox="0 0 10 10"
+            refX="8.5"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M 0 1.2 L 9.5 5 L 0 8.8 L 2.2 5 Z" className="fill-slate-800 dark:fill-slate-100" />
+          </marker>
+        </defs>
+
+        {/* Outer textbook frame */}
+        <rect
+          x={1}
+          y={1}
+          width={W - 2}
+          height={H - 2}
+          rx={4}
+          className="fill-white stroke-slate-800 dark:fill-slate-950 dark:stroke-slate-300"
+          strokeWidth={1.3}
+        />
+
+        {/* Subtle header column tint */}
+        <rect
+          x={1.6}
+          y={1.6}
+          width={labelW - 1.6}
+          height={H - 3.2}
+          className="fill-slate-50/90 dark:fill-slate-900/80"
+        />
+
+        {/* Horizontal row dividers */}
+        <line
+          x1={1}
+          y1={rowX}
+          x2={W - 1}
+          y2={rowX}
+          className="stroke-slate-800 dark:stroke-slate-300"
+          strokeWidth={1.15}
+        />
+        <line
+          x1={1}
+          y1={yStart}
+          x2={W - 1}
+          y2={yStart}
+          className="stroke-slate-800 dark:stroke-slate-300"
+          strokeWidth={1.15}
+        />
+
+        {/* Vertical header divider */}
+        <line
+          x1={labelW}
+          y1={1}
+          x2={labelW}
+          y2={H - 1}
+          className="stroke-slate-800 dark:stroke-slate-300"
+          strokeWidth={1.15}
+        />
+
+        {/* Row header labels in classic math italic serif */}
+        <text
+          x={labelW / 2}
+          y={rowX / 2 + 5}
+          textAnchor="middle"
+          style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
+          className="fill-slate-900 text-[14px] font-semibold dark:fill-slate-100"
+        >
+          x
+        </text>
+        <text
+          x={labelW / 2}
+          y={rowX + rowDy / 2 + 5}
+          textAnchor="middle"
+          style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
+          className="fill-slate-900 text-[14px] font-semibold dark:fill-slate-100"
+        >
+          f&prime;(x)
+        </text>
+        <text
+          x={labelW / 2}
+          y={yStart + rowY / 2 + 5}
+          textAnchor="middle"
+          style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
+          className="fill-slate-900 text-[14px] font-semibold dark:fill-slate-100"
+        >
+          f(x)
+        </text>
+
+        {/* Row 1: x values */}
+        {spec.xValues.map((val, i) => {
+          const t = val.trim()
+          if (!t) return null
+          return (
+            <text
+              key={`x-${i}`}
+              x={colCenter(i)}
+              y={rowX / 2 + 5}
+              textAnchor="middle"
+              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              className="fill-slate-900 text-[13.5px] font-medium dark:fill-slate-100"
+            >
+              {formatMathToken(t)}
+            </text>
+          )
+        })}
+
+        {/* Row 2: f'(x) signs, zeros, and double-bar asymptotes */}
+        {spec.derivSigns.map((sign, i) => {
+          const cx = colCenter(i)
+          const hasX = spec.xValues[i]?.trim().length > 0
+          const isEndpoint = i === 0 || i === n - 1
+
+          // Double vertical bar || for undefined point (asymptote)
+          if (sign === '||') {
+            return (
+              <g key={`dy-${i}`}>
+                <line
+                  x1={cx - 2.2}
+                  y1={rowX}
+                  x2={cx - 2.2}
+                  y2={H - 1}
+                  className="stroke-slate-800 dark:stroke-slate-300"
+                  strokeWidth={1.1}
+                />
+                <line
+                  x1={cx + 2.2}
+                  y1={rowX}
+                  x2={cx + 2.2}
+                  y2={H - 1}
+                  className="stroke-slate-800 dark:stroke-slate-300"
+                  strokeWidth={1.1}
+                />
+              </g>
+            )
+          }
+
+          // Suppress redundant signs at -∞ / +∞ boundary columns (textbook convention: signs only sit in open intervals!)
+          if (isEndpoint && (sign === '+' || sign === '-')) return null
+          // Only show '0' under interior critical x values, and '+' / '−' in interval columns
+          if (hasX && sign !== '0') return null
+
+          return (
+            <text
+              key={`dy-${i}`}
+              x={cx}
+              y={rowX + rowDy / 2 + 5}
+              textAnchor="middle"
+              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              className={
+                sign === '+'
+                  ? 'fill-blue-700 text-[15px] font-bold dark:fill-blue-400'
+                  : sign === '-'
+                    ? 'fill-rose-600 text-[16px] font-bold dark:fill-rose-400'
+                    : 'fill-slate-900 text-[13.5px] font-medium dark:fill-slate-100'
+              }
+            >
+              {formatMathToken(sign)}
+            </text>
+          )
+        })}
+
+        {/* Row 3: f(x) values + crisp textbook SVG diagonal arrows */}
+        {spec.yTrend.map((cell, i) => {
+          const cx = colCenter(i)
+
+          // Asymptote cell: draw double bar if derivSigns didn't already
+          if (cell.pos === 'asym') {
+            return (
+              <g key={`y-${i}`}>
+                {spec.derivSigns[i] !== '||' && (
+                  <>
+                    <line
+                      x1={cx - 2.2}
+                      y1={yStart}
+                      x2={cx - 2.2}
+                      y2={H - 1}
+                      className="stroke-slate-800 dark:stroke-slate-300"
+                      strokeWidth={1.1}
+                    />
+                    <line
+                      x1={cx + 2.2}
+                      y1={yStart}
+                      x2={cx + 2.2}
+                      y2={H - 1}
+                      className="stroke-slate-800 dark:stroke-slate-300"
+                      strokeWidth={1.1}
+                    />
+                  </>
+                )}
+              </g>
+            )
+          }
+
+          // Arrow interval cell -> draw clean SVG diagonal arrow from previous value to next value!
+          if (isArrowCell(cell.value)) {
+            const prevCell = spec.yTrend[i - 1]
+            const nextCell = spec.yTrend[i + 1]
+            const goingUp = cell.value.trim() === '↗' || cell.value.trim() === '↑'
+            const x1 = colCenter(Math.max(0, i - 1)) + 16
+            const x2 = colCenter(Math.min(n - 1, i + 1)) - 16
+            const y1 = prevCell && prevCell.pos !== 'asym'
+              ? yPosToCoord(prevCell.pos) + (prevCell.pos === 'top' ? 6 : -10)
+              : goingUp
+                ? yStart + rowY - 18
+                : yStart + 24
+            const y2 = nextCell && nextCell.pos !== 'asym'
+              ? yPosToCoord(nextCell.pos) + (nextCell.pos === 'top' ? 6 : -10)
+              : goingUp
+                ? yStart + 24
+                : yStart + rowY - 18
+
+            return (
+              <line
+                key={`y-${i}`}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                className="stroke-slate-800 dark:stroke-slate-100"
+                strokeWidth={1.45}
+                markerEnd="url(#bbt-arrowhead)"
+              />
+            )
+          }
+
+          // Numeric / Infinity value cell
+          const cy = yPosToCoord(cell.pos)
+          return (
+            <text
+              key={`y-${i}`}
+              x={cx}
+              y={cy}
+              textAnchor="middle"
+              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+              className="fill-slate-900 text-[13.5px] font-semibold dark:fill-slate-100"
+            >
+              {formatMathToken(cell.value)}
+            </text>
+          )
+        })}
+      </svg>
     </div>
   )
 }
