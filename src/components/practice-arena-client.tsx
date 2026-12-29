@@ -40,6 +40,7 @@ import {
 } from '@/data/master-bank'
 import { MathText } from '@/components/math-text'
 import { MathDiagram } from '@/components/math-diagram'
+import { resolveSolutionDiagramForProblem } from '@/lib/solution-visual'
 import { BackgroundDotAura } from '@/components/aceternity/ui'
 import { useStudent } from '@/components/student-provider'
 import { calculateStudentXp } from '@/data/student-accounts'
@@ -881,44 +882,56 @@ export function PracticeArenaClient() {
                   </div>
                 )}
 
-                {/* Full Step-by-step Solution + Quick Trick */}
-                {openSolution[problem.id] && (
-                  <div className="mt-3 space-y-3 rounded-xl border border-blue-200/80 bg-blue-50/40 p-3.5 text-xs leading-relaxed dark:border-blue-900/70 dark:bg-blue-950/25">
-                    <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-blue-900 dark:text-blue-200">
-                        ✅ Lời giải chi tiết từng bước
-                      </span>
-                      <span className="rounded-lg bg-blue-600 px-2.5 py-0.5 font-bold text-white">
-                        Đáp số: {problem.answer}
-                        {problem.unit ? ` ${problem.unit}` : ''}
-                      </span>
-                    </div>
-
-                    <ol className="space-y-1.5 pl-4 text-slate-800 list-decimal dark:text-slate-200">
-                      {problem.solutionSteps.map((step, sIdx) => (
-                        <li key={sIdx}>
-                          <MathText text={step} />
-                        </li>
-                      ))}
-                    </ol>
-
-                    <div className="flex items-start gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 p-2.5 text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200">
-                      <Zap className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                      <span>
-                        <b>Mẹo nhanh &amp; Bẫy hay sai:</b> <MathText text={problem.quickTrick} />
-                      </span>
-                    </div>
-
-                    {problem.casioTip && (
-                      <div className="flex items-start gap-2 rounded-xl border border-cyan-200/80 bg-cyan-50/70 p-2.5 text-cyan-950 dark:border-cyan-900/70 dark:bg-cyan-950/40 dark:text-cyan-200">
-                        <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                        <span>
-                          <b>Bấm máy Casio:</b> <MathText text={problem.casioTip} />
+                {/* Full Step-by-step Solution + Visual Diagram + Quick Trick */}
+                {openSolution[problem.id] && (() => {
+                  const solDiagram = resolveSolutionDiagramForProblem(problem)
+                  return (
+                    <div className="mt-3 space-y-3 rounded-xl border border-blue-200/80 bg-blue-50/40 p-3.5 text-xs leading-relaxed dark:border-blue-900/70 dark:bg-blue-950/25">
+                      <div className="flex items-center justify-between">
+                        <span className="font-extrabold text-blue-900 dark:text-blue-200">
+                          ✅ Lời giải chi tiết từng bước
+                        </span>
+                        <span className="rounded-lg bg-blue-600 px-2.5 py-0.5 font-bold text-white">
+                          Đáp số: {problem.answer}
+                          {problem.unit ? ` ${problem.unit}` : ''}
                         </span>
                       </div>
-                    )}
-                  </div>
-                )}
+
+                      {solDiagram && (
+                        <div className="rounded-xl border border-indigo-200/80 bg-white/90 p-2.5 dark:border-indigo-900/70 dark:bg-slate-900/85">
+                          <div className="mb-1.5 text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">
+                            🎨 Hình vẽ minh họa lời giải (Giúp dễ hình dung từng bước):
+                          </div>
+                          <MathDiagram spec={solDiagram} className="border-0 bg-transparent p-1 dark:bg-transparent" />
+                        </div>
+                      )}
+
+                      <ol className="space-y-1.5 pl-4 text-slate-800 list-decimal dark:text-slate-200">
+                        {problem.solutionSteps.map((step, sIdx) => (
+                          <li key={sIdx}>
+                            <MathText text={step} />
+                          </li>
+                        ))}
+                      </ol>
+
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 p-2.5 text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200">
+                        <Zap className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                        <span>
+                          <b>Mẹo nhanh &amp; Bẫy hay sai:</b> <MathText text={problem.quickTrick} />
+                        </span>
+                      </div>
+
+                      {problem.casioTip && (
+                        <div className="flex items-start gap-2 rounded-xl border border-cyan-200/80 bg-cyan-50/70 p-2.5 text-cyan-950 dark:border-cyan-900/70 dark:bg-cyan-950/40 dark:text-cyan-200">
+                          <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                          <span>
+                            <b>Bấm máy Casio:</b> <MathText text={problem.casioTip} />
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })()}
               </article>
             )
           })}

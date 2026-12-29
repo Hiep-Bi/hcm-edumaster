@@ -2,6 +2,7 @@
 
 import React from 'react'
 import type { DiagramSpec } from '@/types/master-bank'
+import { ExtendedSolutionDiagram } from '@/components/solution-diagrams'
 
 interface MathDiagramProps {
   spec: DiagramSpec
@@ -1536,6 +1537,7 @@ export function MathDiagram({ spec, className }: MathDiagramProps) {
       {spec.type === 'solid_3d_net' && <Solid3dNetSvg spec={spec} />}
       {spec.type === 'trig_unit_circle' && <TrigUnitCircleSvg spec={spec} />}
       {spec.type === 'vector_2d' && <Vector2dSvg spec={spec} />}
+      <ExtendedSolutionDiagram spec={spec} />
 
       {spec.caption && (
         <figcaption className="mt-2 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">

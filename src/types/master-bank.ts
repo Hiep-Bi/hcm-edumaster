@@ -214,6 +214,64 @@ export type DiagramSpec =
       vLabel?: string
       caption?: string
     }
+  | {
+      type: 'lp_feasible_region'
+      vertices: Array<{ label: string; x: number; y: number; value?: string; best?: boolean }>
+      line1Label: string
+      line2Label: string
+      caption?: string
+    }
+  | {
+      type: 'piston_thermo'
+      qLabel: string
+      aLabel: string
+      duLabel: string
+      caption?: string
+    }
+  | {
+      type: 'carnot_engine'
+      tHot: string
+      tCold: string
+      efficiency: string
+      caption?: string
+    }
+  | {
+      type: 'radioactive_decay'
+      halfLifeLabel: string
+      highlightPeriods: number // e.g. 2 or 3
+      resultLabel: string
+      caption?: string
+    }
+  | {
+      type: 'galvanic_electrolysis'
+      mode: 'galvanic' | 'electrolysis' | 'titration'
+      leftLabel: string
+      rightLabel: string
+      flowLabel: string
+      equationLabel: string
+      caption?: string
+    }
+  | {
+      type: 'pedigree_tree'
+      noteTop: string
+      noteBottom: string
+      probLabel: string
+      caption?: string
+    }
+  | {
+      type: 'gene_crossover'
+      parentLabel: string
+      fPercent: number
+      linkedLabel: string
+      recombLabel: string
+      caption?: string
+    }
+  | {
+      type: 'visual_step_flow'
+      theme?: 'blue' | 'emerald' | 'amber' | 'rose' | 'violet'
+      steps: Array<{ badge: string; title: string; detail: string }>
+      caption?: string
+    }
 
 export interface MasterProblem {
   id: string
@@ -229,6 +287,7 @@ export interface MasterProblem {
   title: string
   prompt: string // KaTeX supported
   diagram?: DiagramSpec
+  solutionDiagram?: DiagramSpec // Dedicated visual diagram shown inside Step-by-step Solution!
   options?: MasterOption[] // For MCQ
   answer: string // Primary canonical answer
   acceptedAnswers?: string[] // Alternative valid inputs for SHORT_ANSWER
