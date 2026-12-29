@@ -49,6 +49,7 @@ import {
   resolveGradeForLessonId,
 } from '@/data/curriculum'
 import { MathText } from '@/components/math-text'
+import { ThayHipClinic } from '@/components/thay-hip-clinic'
 import { AnimatedTabs, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
 import { useStudent } from '@/components/student-provider'
@@ -117,6 +118,8 @@ export function LearnHubClient() {
 
   const lessonParam = searchParams.get('lesson') || ''
   const gradeParam = searchParams.get('grade')
+  const clinicParam = searchParams.get('clinic') as 'toan' | 'vat_li' | 'hoa_hoc' | null
+  const [showClinic, setShowClinic] = useState(true)
 
   const initialGrade = useMemo<Grade>(() => {
     if (lessonParam) {
@@ -292,11 +295,24 @@ export function LearnHubClient() {
             </Badge>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            Chương Trình SGK Đầy Đủ (HK1 + HK2)
+            Học Lý Thuyết SGK &amp; Bí Kíp Phương Pháp Thầy Hịp
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowClinic((v) => !v)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all',
+              showClinic
+                ? 'border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+                : 'border-amber-500 bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-xs',
+            )}
+          >
+            <Flame className="h-3.5 w-3.5" />
+            {showClinic ? 'Thu gọn Bí Kíp Thầy Hịp' : 'Mở Bí Kíp Trị Điểm Đau Thầy Hịp'}
+          </button>
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs dark:border-slate-800 dark:bg-slate-900">
             <button
               type="button"
@@ -325,6 +341,11 @@ export function LearnHubClient() {
           </div>
         </div>
       </div>
+
+      {/* Signature Thầy Hịp Pain-Point Clinic */}
+      {showClinic && (
+        <ThayHipClinic initialTab={clinicParam || 'toan'} />
+      )}
 
       {/* Filter Bar: 3 Levels (Lớp 1-12) + Subjects + Semester (HK1/HK2) + Instant Search */}
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">

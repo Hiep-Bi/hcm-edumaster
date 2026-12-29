@@ -40,7 +40,9 @@ import {
 } from '@/data/master-bank'
 import { MathText } from '@/components/math-text'
 import { MathDiagram } from '@/components/math-diagram'
+import { ThayHipSolutionBox } from '@/components/thay-hip-solution-box'
 import { resolveSolutionDiagramForProblem } from '@/lib/solution-visual'
+import { buildThayHipCoachForProblem } from '@/lib/thay-hip-coach'
 import { BackgroundDotAura } from '@/components/aceternity/ui'
 import { useStudent } from '@/components/student-provider'
 import { calculateStudentXp } from '@/data/student-accounts'
@@ -250,7 +252,14 @@ export function PracticeArenaClient() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
               >
                 <Box className="h-3.5 w-3.5" />
-                Mở Siêu Phòng Lab Đa Môn (Toán · Lý · Hóa · Sinh · Văn &amp; Anh)
+                Mở Siêu Phòng Lab Đa Môn
+              </Link>
+              <Link
+                href="/learn?clinic=toan"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 shadow-2xs hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+              >
+                <Flame className="h-3.5 w-3.5 text-amber-600" />
+                Bí Kíp Thầy Hịp (Hình · Nhân chéo · Hóa IUPAC)
               </Link>
             </div>
           </div>
@@ -946,14 +955,15 @@ export function PracticeArenaClient() {
                   </div>
                 )}
 
-                {/* Full Step-by-step Solution + Visual Diagram + Quick Trick */}
+                {/* Full Step-by-step Solution + Thầy Hịp Coach + Visual Diagram + Quick Trick */}
                 {openSolution[problem.id] && (() => {
                   const solDiagram = resolveSolutionDiagramForProblem(problem)
+                  const coachGuide = buildThayHipCoachForProblem(problem)
                   return (
                     <div className="mt-3 space-y-3 rounded-xl border border-blue-200/80 bg-blue-50/40 p-3.5 text-xs leading-relaxed dark:border-blue-900/70 dark:bg-blue-950/25">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-extrabold text-blue-900 dark:text-blue-200">
-                          ✅ Lời giải chi tiết từng bước
+                          ✅ Lời giải chi tiết theo Phương pháp Thầy Hịp
                         </span>
                         <span className="rounded-lg bg-blue-600 px-2.5 py-0.5 font-bold text-white">
                           Đáp số: {problem.answer}
@@ -970,13 +980,7 @@ export function PracticeArenaClient() {
                         </div>
                       )}
 
-                      <ol className="space-y-1.5 pl-4 text-slate-800 list-decimal dark:text-slate-200">
-                        {problem.solutionSteps.map((step, sIdx) => (
-                          <li key={sIdx}>
-                            <MathText text={step} />
-                          </li>
-                        ))}
-                      </ol>
+                      <ThayHipSolutionBox guide={coachGuide} />
 
                       <div className="flex items-start gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 p-2.5 text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200">
                         <Zap className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />

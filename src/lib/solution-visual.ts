@@ -194,16 +194,34 @@ function inferDiagramFromText(
         caption: 'Biểu diễn vectơ trên mặt phẳng tọa độ Oxy.',
       }
     }
-    if (s.includes('dao động') || s.includes('lượng giác') || s.includes('vòng tròn')) {
+    if (
+      s.includes('dao động') ||
+      s.includes('lượng giác') ||
+      s.includes('vòng tròn') ||
+      s.includes('điện áp cực đại') ||
+      s.includes('dòng điện xoay chiều')
+    ) {
       return {
         type: 'trig_unit_circle',
         angleDeg: 60,
-        sinLabel: 'sin α',
-        cosLabel: 'cos α',
-        caption: 'Vòng tròn lượng giác giúp hình dung góc pha, li độ x = A·cos(φ) và tốc độ v_max = ωA.',
+        sinLabel: s.includes('điện áp') || s.includes('xoay chiều') ? 'u = U₀·cos(φ)' : 'sin α',
+        cosLabel: s.includes('điện áp') || s.includes('xoay chiều') ? 'U = U₀/√2' : 'cos α',
+        caption:
+          s.includes('điện áp') || s.includes('xoay chiều')
+            ? 'Vòng tròn pha xoay chiều: Giá trị cực đại U₀ là bán kính, giá trị hiệu dụng U = U₀/√2.'
+            : 'Vòng tròn lượng giác giúp hình dung góc pha, li độ x = A·cos(φ) và tốc độ v_max = ωA.',
       }
     }
-    if (s.includes('cực đại') || s.includes('cực tiểu') || s.includes('bậc 3') || s.includes('giá trị lớn nhất')) {
+    const isPhysicsText =
+      opts.subjectHint === 'vat_li' ||
+      s.includes('điện áp') ||
+      s.includes('cường độ dòng điện') ||
+      s.includes('tần số') ||
+      s.includes('điện trở')
+    if (
+      !isPhysicsText &&
+      (s.includes('cực đại') || s.includes('cực tiểu') || s.includes('bậc 3') || s.includes('giá trị lớn nhất'))
+    ) {
       return {
         type: 'cubic_function',
         a: 1,

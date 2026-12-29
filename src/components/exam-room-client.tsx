@@ -40,7 +40,9 @@ import { SEED_EXAMS } from '@/data/seed-exams'
 import { gradeExamSubmission, type AutoGradeReport } from '@/lib/auto-grader'
 import { MathText } from '@/components/math-text'
 import { MathDiagram } from '@/components/math-diagram'
+import { ThayHipSolutionBox } from '@/components/thay-hip-solution-box'
 import { resolveSolutionDiagramForExamQuestion } from '@/lib/solution-visual'
+import { buildThayHipCoachForExamQuestion } from '@/lib/thay-hip-coach'
 import { MovingBorderButton, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
 import { useStudent } from '@/components/student-provider'
@@ -499,21 +501,22 @@ export function ExamRoomClient() {
                   <MathText text={q.promptMd} />
                 </div>
 
-                <div className="mt-3 rounded-xl bg-emerald-50/70 p-3 text-xs text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200 space-y-2.5">
-                  <div className="font-bold text-emerald-700 dark:text-emerald-400">
-                    Lời giải chuẩn:
-                  </div>
-                  <MathText text={q.solutionMd} />
+                <div className="mt-3 space-y-3 rounded-xl bg-emerald-50/60 p-3 text-xs text-emerald-950 dark:bg-emerald-950/35 dark:text-emerald-200">
                   {(() => {
                     const solDiag = resolveSolutionDiagramForExamQuestion(q)
-                    if (!solDiag) return null
+                    const coachGuide = buildThayHipCoachForExamQuestion(q)
                     return (
-                      <div className="rounded-xl border border-emerald-200/80 bg-white/90 p-2 dark:border-emerald-900/70 dark:bg-slate-900/85">
-                        <div className="mb-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                          🎨 Hình vẽ minh họa lời giải (Dễ hình dung):
-                        </div>
-                        <MathDiagram spec={solDiag} className="border-0 bg-transparent p-1 dark:bg-transparent" />
-                      </div>
+                      <>
+                        {solDiag && (
+                          <div className="rounded-xl border border-emerald-200/80 bg-white/90 p-2 dark:border-emerald-900/70 dark:bg-slate-900/85">
+                            <div className="mb-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                              🎨 Hình vẽ minh họa lời giải (Dễ hình dung):
+                            </div>
+                            <MathDiagram spec={solDiag} className="border-0 bg-transparent p-1 dark:bg-transparent" />
+                          </div>
+                        )}
+                        <ThayHipSolutionBox guide={coachGuide} compact />
+                      </>
                     )
                   })()}
                 </div>
