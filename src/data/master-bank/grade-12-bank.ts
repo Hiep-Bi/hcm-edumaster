@@ -898,7 +898,7 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(ans)],
         hint: `Chia đa thức (hoặc Casio \`CALC 1000\`): $y = ${p}x ${signExpr(q)} + \\frac{${r}}{x - ${x0}}$.`,
         solutionSteps: [
-          `**Bước 1 (Tách tử số theo mẫu $x - ${x0}$ bằng phép chia đa thức):** Ta phân tích tử số:\n$${p === 1 ? '' : p}x^2 ${signExpr(B, 'x')} ${signExpr(C)} = (${p === 1 ? '' : p}x ${signExpr(q)})(x - ${x0}) + ${r}$$`,
+          `**Bước 1 (Tách tử số theo mẫu $x - ${x0}$ bằng phép chia đa thức):** Ta phân tích tử số:\n$$ ${p === 1 ? '' : p}x^2 ${signExpr(B, 'x')} ${signExpr(C)} = (${p === 1 ? '' : p}x ${signExpr(q)})(x - ${x0}) + ${r} $$`,
           `**Bước 2 (Chia cả tử cho mẫu $x - ${x0}$):** Rút gọn hàm số về dạng chuẩn:\n$$y = ${p === 1 ? '' : p}x ${signExpr(q)} + \\dfrac{${r}}{x - ${x0}}$$`,
           `**Bước 3 (Xác định đường tiệm cận xiên):** Khi $x \\to \\pm\\infty$, phần dư $\\dfrac{${r}}{x - ${x0}} \\to 0$ nên đồ thị áp sát đường thẳng **$y = ${p === 1 ? '' : p}x ${signExpr(q)}$**. Suy ra $a = ${p}$ và $b = ${q}$.`,
           `**Bước 4 (Tính tổng theo yêu cầu đề):** $a + b = ${p} + (${q}) = \\mathbf{${ans}}$.`,
