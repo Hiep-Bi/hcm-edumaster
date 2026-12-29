@@ -33,6 +33,7 @@ import {
   type SubjectCode,
   type TextbookSeries,
   KHTN_SUB_LABELS,
+  getCurriculumUnitTerm,
   getEducationLevel,
 } from '@/types/domain'
 import {
@@ -291,6 +292,21 @@ export function LearnHubClient() {
 
   const isDone = activeEntry ? completedIds.includes(activeEntry.lesson.id) : false
   const currentLevel: EducationLevel = getEducationLevel(grade)
+  const gradeUnitTerm = getCurriculumUnitTerm(grade, subject)
+  const unitPluralLabel =
+    grade <= 5
+      ? subject === 'TIENG_VIET'
+        ? 'chủ điểm'
+        : subject === 'TIENG_ANH_TH'
+          ? 'cụm Unit'
+          : subject === 'TOAN_TH'
+            ? 'chủ đề'
+            : 'chủ đề / chủ điểm'
+      : subject === 'NGU_VAN_THCS' || subject === 'NGU_VAN_THPT'
+        ? 'bài học lớn'
+        : subject === 'TIENG_ANH_THCS' || subject === 'TIENG_ANH_THPT'
+          ? 'cụm Unit'
+          : 'chương'
   const effectiveExpandedId =
     expandedChapterId && chapters.some((c) => c.id === expandedChapterId)
       ? expandedChapterId
@@ -305,7 +321,7 @@ export function LearnHubClient() {
             Học Lý Thuyết · Lớp {grade}
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {stats.chapters} chương · {stats.lessons} bài học SGK {book} · {stats.practiceItems.toLocaleString('vi-VN')} bài thực hành
+            {stats.chapters} chuyên đề &amp; chủ đề · {stats.lessons} bài học SGK {book} · {stats.practiceItems.toLocaleString('vi-VN')} bài thực hành
           </p>
         </div>
 
@@ -363,7 +379,7 @@ export function LearnHubClient() {
                   ? 'sinh_hoc'
                   : subject === 'NGU_VAN_THCS' || subject === 'NGU_VAN_THPT' || subject === 'TIENG_VIET'
                     ? 'van'
-                    : subject === 'TIENG_ANH_THCS' || subject === 'TIENG_ANH_THPT'
+                    : subject === 'TIENG_ANH_TH' || subject === 'TIENG_ANH_THCS' || subject === 'TIENG_ANH_THPT'
                       ? 'anh'
                       : 'toan')
           }
@@ -457,7 +473,7 @@ export function LearnHubClient() {
                   : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
               )}
             >
-              Tất cả ({gradeChapters.length} chương)
+              Tất cả ({gradeChapters.length} {unitPluralLabel})
             </button>
             {gradeSubjects.map((s) => (
               <button
@@ -512,7 +528,11 @@ export function LearnHubClient() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm chương, bài, dạng bài..."
+              placeholder={
+                grade <= 5
+                  ? 'Tìm chủ đề, chủ điểm, Unit, bài học...'
+                  : 'Tìm chương, bài, dạng bài...'
+              }
               className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pr-8 pl-8 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
             />
             {searchQuery && (
@@ -529,12 +549,20 @@ export function LearnHubClient() {
         </div>
       </div>
 
-      {/* Compact 1-Line Chuyên Đề Quick-Jump Strip (Zero vertical bloat above the Lesson!) */}
+      {/* Compact 1-Line Chuyên Đề / Chủ Đề Quick-Jump Strip */}
       {!loadingGrade && chapters.length > 0 && (
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          <span className="shrink-0 text-[11px] font-bold text-slate-400">Chuyên đề:</span>
+          <span className="shrink-0 text-[11px] font-bold text-slate-400">
+            {grade <= 5 ? `${gradeUnitTerm.singular}:` : 'Chuyên đề:'}
+          </span>
           {chapters.map((ch) => {
             const active = activeEntry?.chapter.id === ch.id
+            const chUnit = getCurriculumUnitTerm(ch.grade, ch.subjectCode)
+            const rawTitle = (book === 'KNTT' ? ch.titleKntt : ch.titleCtst) || ''
+            const hasInlineUnit = /^Units?\s*[\d–-]+/i.test(rawTitle)
+            const cleanStripTitle = rawTitle
+              .replace(/^(?:Chương|Chủ đề|Chủ điểm|Bài(?:\s+học)?)\s*\d+[:.\s-]*/i, '')
+              .slice(0, 36)
             return (
               <button
                 key={`feat-${ch.id}`}
@@ -552,8 +580,8 @@ export function LearnHubClient() {
                     : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
                 )}
               >
-                {book === 'KNTT' ? `CĐ ${ch.chapterNumber}: ` : ''}
-                {((book === 'KNTT' ? ch.titleKntt : ch.titleCtst) || '').replace(/^Chương \d+[:.\s-]*/i, '').slice(0, 34)}
+                {book === 'KNTT' && !hasInlineUnit ? `${chUnit.shortPrefix} ${ch.chapterNumber}: ` : ''}
+                {cleanStripTitle}
               </button>
             )
           })}
@@ -571,7 +599,7 @@ export function LearnHubClient() {
           >
             <span className="inline-flex items-center gap-2">
               <Layers className="h-4 w-4 text-blue-600" />
-              Mục lục Lớp {grade} ({chapters.length} chương phù hợp)
+              Mục lục Lớp {grade} ({chapters.length} {unitPluralLabel} phù hợp)
             </span>
             {mobileTreeOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
@@ -591,12 +619,13 @@ export function LearnHubClient() {
             </div>
           ) : chapters.length === 0 ? (
             <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-              Không tìm thấy chương phù hợp từ khóa <b>&ldquo;{searchQuery}&rdquo;</b>.
+              Không tìm thấy {unitPluralLabel} phù hợp từ khóa <b>&ldquo;{searchQuery}&rdquo;</b>.
             </div>
           ) : (
             chapters.map((ch) => {
               const isExpanded = searchQuery.trim().length > 0 || effectiveExpandedId === ch.id
               const hasActiveLesson = activeEntry?.chapter.id === ch.id
+              const chUnit = getCurriculumUnitTerm(ch.grade, ch.subjectCode)
               return (
                 <div
                   key={ch.id}
@@ -617,7 +646,7 @@ export function LearnHubClient() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                         <span className="text-blue-600 dark:text-blue-400">
-                          {book === 'KNTT' ? `Chương ${ch.chapterNumber}` : ch.ctstRef}
+                          {book === 'KNTT' ? `${chUnit.shortPrefix} ${ch.chapterNumber}` : ch.ctstRef}
                         </span>
                         {ch.semester && (
                           <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -682,6 +711,13 @@ export function LearnHubClient() {
                           </button>
                         )
                       })}
+                      <Link
+                        href={`/exam?slug=test-${ch.id}`}
+                        className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/80 px-3 py-2 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-600 hover:text-white dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white"
+                      >
+                        <ClipboardCheck className="h-3.5 w-3.5" />
+                        {chUnit.testPrefix} {ch.chapterNumber} →
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -709,7 +745,7 @@ export function LearnHubClient() {
                     )}
                     <Badge tone="slate">
                       {book === 'KNTT'
-                        ? `KNTT · Chương ${activeEntry.chapter.chapterNumber}`
+                        ? `KNTT · ${getCurriculumUnitTerm(activeEntry.chapter.grade, activeEntry.chapter.subjectCode).shortPrefix} ${activeEntry.chapter.chapterNumber}`
                         : activeEntry.chapter.ctstRef}
                     </Badge>
                     {activeEntry.chapter.subDiscipline && (
@@ -733,19 +769,28 @@ export function LearnHubClient() {
                   </h2>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleCompleted(activeEntry.lesson.id)}
-                  className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors',
-                    isDone
-                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300',
-                  )}
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                  {isDone ? 'Đã học xong ✓' : 'Đánh dấu đã học'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/exam?slug=test-${activeEntry.chapter.id}`}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-blue-700"
+                  >
+                    <ClipboardCheck className="h-4 w-4" />
+                    Kiểm tra {getCurriculumUnitTerm(activeEntry.chapter.grade, activeEntry.chapter.subjectCode).singular} {activeEntry.chapter.chapterNumber}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => toggleCompleted(activeEntry.lesson.id)}
+                    className={cn(
+                      'inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors',
+                      isDone
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300',
+                    )}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    {isDone ? 'Đã học xong ✓' : 'Đánh dấu đã học'}
+                  </button>
+                </div>
               </div>
 
               {/* 4 Aceternity Tabs */}

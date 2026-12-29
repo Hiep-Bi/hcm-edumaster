@@ -52,6 +52,27 @@ export const SUBJECT_CATALOG: SubjectDefinition[] = [
       },
     ],
   },
+  {
+    id: 'sub-tieng-anh-th',
+    code: 'TIENG_ANH_TH',
+    name: 'Tiếng Anh Tiểu học',
+    shortName: 'Tiếng Anh',
+    level: 'TIEU_HOC',
+    grades: [1, 2, 3, 4, 5],
+    hasSubDisciplines: false,
+    accentColor: '#0284c7',
+    tagline: 'Global Success & Family and Friends · Phonics, Vocabulary, Grammar & Unit Reviews',
+    sampleChapters: [
+      {
+        chapterNumber: 1,
+        titleKntt: 'Global Success Units 1–20 · Phonics, Từ vựng chủ đề & Mẫu câu giao tiếp',
+        titleCtst: 'Family and Friends National Edition TP.HCM · Starter – Units 1–12',
+        ctstRef: 'Units 1–12 · Family and Friends National Edition',
+        examWeightNote: 'Bám sát chuẩn Cambridge Starters / Movers / Flyers & Khảo sát vào Lớp 6 TP.HCM',
+        featuredTrick: 'Tam giác giới từ IN–ON–AT & mẹo nhìn từ để hỏi Wh- chốt đáp án trong 3 giây',
+      },
+    ],
+  },
 
   // ==================== THCS (Lớp 6 - 9) ====================
   {

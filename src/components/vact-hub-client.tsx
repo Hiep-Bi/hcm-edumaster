@@ -20,6 +20,7 @@ import {
   VACT_DRILL_CLUSTERS,
   VACT_LOGIC_TOPICS,
 } from '@/data/vact-logic-bank'
+import { VACT_FULL_120_META } from '@/data/vact-full-120/meta'
 import { MathText } from '@/components/math-text'
 import { AnimatedTabs, BorderBeamCard, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge } from '@/components/ui/primitives'
@@ -93,7 +94,7 @@ export function VactHubClient() {
             Chuyên Sâu ĐGNL &amp; Toán Tư Duy Logic
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-            Hệ thống đủ 7 chuyên đề Toán Logic – Phân tích số liệu cùng 18 câu hỏi chùm sát đề minh họa ĐHQG-HCM.
+            Trọn bộ 5 Đề Thi Thử V-ACT Full 120 Câu (600 câu độc lập) cùng 7 chuyên đề Toán Logic – Phân tích số liệu chuyên sâu.
           </p>
         </div>
 
@@ -102,18 +103,12 @@ export function VactHubClient() {
             Tiến độ Logic: <span className="text-blue-600 dark:text-blue-400">{correctCount}/{allQuestions.length}</span> câu đúng
           </div>
           <Link
-            href="/exam?slug=vact-hcm-2025-dot1"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700"
+            href="/exam?slug=vact-full-120-de-1"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-blue-700"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
-            Đề V-ACT Đợt 1 (30 câu)
+            Vào Thi Đề Full 01 (120 câu · 150p)
             <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-          <Link
-            href="/exam?slug=vact-hcm-2025-dot2"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
-          >
-            Đề Đợt 2 (20 câu)
           </Link>
           <Link
             href="/exam?slug=hsa-dhqg-hn-2025-tong-hop"
@@ -127,6 +122,64 @@ export function VactHubClient() {
           >
             Tư duy TSA Bách Khoa
           </Link>
+        </div>
+      </div>
+
+      {/* 1B. FEATURED PACK: 5 ĐỀ THI THỬ V-ACT FULL 120 CÂU · 150 PHÚT · THANG 1.200Đ (IRT) */}
+      <div className="rounded-3xl border border-blue-200/80 bg-gradient-to-br from-blue-50/70 via-white to-slate-50 p-4 sm:p-5 dark:border-blue-900/60 dark:from-blue-950/30 dark:via-slate-900 dark:to-slate-950">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="amber">Mới cập nhật · 5 Đề Full 120 Câu</Badge>
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                60 Ngôn ngữ (Việt–Anh) · 30 Toán THPT · 30 Tư duy Khoa học (Logic · Số liệu · Lý–Hóa–Sinh–Sử–Địa–KTPL)
+              </span>
+            </div>
+            <h2 className="mt-1 text-base font-extrabold text-slate-950 sm:text-lg dark:text-white">
+              Bộ 5 Đề Thi Thử ĐGNL ĐHQG-HCM (V-ACT) Full 120 Câu Chuẩn Cấu Trúc 2025–2027
+            </h2>
+          </div>
+          <Link
+            href="/exam?period=DGNL"
+            className="text-xs font-bold text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Xem toàn bộ phòng thi ĐGNL →
+          </Link>
+        </div>
+
+        <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {VACT_FULL_120_META.map((m, idx) => (
+            <SpotlightCard
+              key={m.id}
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="rounded-lg bg-blue-600 px-2 py-0.5 font-mono text-[11px] font-extrabold text-white">
+                    ĐỀ 0{idx + 1}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                    <Clock className="h-3 w-3" />
+                    150p · 120 câu
+                  </span>
+                </div>
+                <div className="mt-2 text-xs font-extrabold leading-snug text-slate-900 dark:text-white">
+                  {m.shortBadge}
+                </div>
+                <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                  {m.subtitle}
+                </p>
+              </div>
+
+              <Link
+                href={`/exam?slug=${m.slug}`}
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                Thi Full 120 câu
+              </Link>
+            </SpotlightCard>
+          ))}
         </div>
       </div>
 

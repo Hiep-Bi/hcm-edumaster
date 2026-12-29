@@ -1,5 +1,6 @@
 import type { Grade, KhtnSubDiscipline, SubjectCode } from '@/types/domain'
 import type { CurriculumChapter, CurriculumLesson } from '@/types/curriculum'
+import { getPrimaryEnglishChapters } from './primary-english'
 
 export interface CurriculumStats {
   grades: number
@@ -12,10 +13,10 @@ export interface CurriculumStats {
 // Verified exact totals across all 12 official MOET GDPT 2018 SGK grades (Lớp 1 -> Lớp 12)
 export const CURRICULUM_STATS: CurriculumStats = {
   grades: 12,
-  chapters: 330,
-  lessons: 662,
-  problemTypes: 1452,
-  practiceItems: 2904,
+  chapters: 360,
+  lessons: 722,
+  problemTypes: 1512,
+  practiceItems: 3024,
 }
 
 const LEGACY_LESSON_TO_GRADE: Record<string, Grade> = {
@@ -61,27 +62,27 @@ export async function loadGradeCurriculum(grade: Grade): Promise<CurriculumChapt
   switch (grade) {
     case 1: {
       const mod = await import('./g1')
-      chapters = mod.GRADE_1_CURRICULUM
+      chapters = [...mod.GRADE_1_CURRICULUM, ...getPrimaryEnglishChapters(1)]
       break
     }
     case 2: {
       const mod = await import('./g2')
-      chapters = mod.GRADE_2_CURRICULUM
+      chapters = [...mod.GRADE_2_CURRICULUM, ...getPrimaryEnglishChapters(2)]
       break
     }
     case 3: {
       const mod = await import('./g3')
-      chapters = mod.GRADE_3_CURRICULUM
+      chapters = [...mod.GRADE_3_CURRICULUM, ...getPrimaryEnglishChapters(3)]
       break
     }
     case 4: {
       const mod = await import('./g4')
-      chapters = mod.GRADE_4_CURRICULUM
+      chapters = [...mod.GRADE_4_CURRICULUM, ...getPrimaryEnglishChapters(4)]
       break
     }
     case 5: {
       const mod = await import('./g5')
-      chapters = mod.GRADE_5_CURRICULUM
+      chapters = [...mod.GRADE_5_CURRICULUM, ...getPrimaryEnglishChapters(5)]
       break
     }
     case 6: {

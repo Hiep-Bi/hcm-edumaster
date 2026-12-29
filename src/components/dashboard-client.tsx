@@ -53,7 +53,7 @@ function toMasterSubject(code: SubjectCode): MasterSubject {
   if (code === 'TOAN_TH' || code === 'TOAN_THCS' || code === 'TOAN_THPT') return 'toan'
   if (code === 'TIENG_VIET') return 'tieng_viet'
   if (code === 'NGU_VAN_THCS' || code === 'NGU_VAN_THPT') return 'ngu_van'
-  if (code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'tieng_anh'
+  if (code === 'TIENG_ANH_TH' || code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'tieng_anh'
   if (code === 'KHTN') return 'khtn'
   if (code === 'VAT_LI_THPT') return 'vat_li'
   if (code === 'HOA_HOC_THPT') return 'hoa_hoc'
@@ -66,7 +66,7 @@ function toExamSubjectParam(code: SubjectCode): string {
   if (code === 'SINH_HOC_THPT') return 'SINH_HOC'
   if (code === 'KHTN') return 'KHTN'
   if (code === 'NGU_VAN_THCS' || code === 'NGU_VAN_THPT' || code === 'TIENG_VIET') return 'VAN'
-  if (code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'ANH'
+  if (code === 'TIENG_ANH_TH' || code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'ANH'
   return 'TOAN'
 }
 
@@ -116,13 +116,13 @@ export function DashboardClient() {
     {
       id: 'PERIODIC_7991',
       label: `Kiểm tra định kỳ Lớp ${grade}`,
-      tag: 'Chương · Giữa kì · Cuối kì',
+      tag: grade <= 5 ? 'Chủ đề · Chủ điểm · Unit · Học kì' : 'Chương · Giữa kì · Cuối kì',
       href: `/exam?grade=${grade}`,
     },
     {
       id: 'VACT_HCM',
       label: 'ĐGNL ĐHQG-HCM (V-ACT)',
-      tag: 'Toán Logic · Số liệu · 120 câu IRT',
+      tag: '5 Đề Full 120 câu · 150p · IRT',
       href: '/vact',
     },
   ]

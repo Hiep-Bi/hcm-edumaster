@@ -17,6 +17,7 @@ export type KhtnSubDiscipline = 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC'
 export type SubjectCode =
   | 'TOAN_TH'
   | 'TIENG_VIET'
+  | 'TIENG_ANH_TH'
   | 'TOAN_THCS'
   | 'NGU_VAN_THCS'
   | 'TIENG_ANH_THCS'
@@ -95,4 +96,34 @@ export const KHTN_SUB_LABELS: Record<KhtnSubDiscipline, string> = {
   VAT_LI: 'Vật lí',
   HOA_HOC: 'Hóa học',
   SINH_HOC: 'Sinh học',
+}
+
+/**
+ * Tên đơn vị phân chia chuẩn giáo án Bộ GD-ĐT (GDPT 2018) & VietJack:
+ * - Tiểu học (Lớp 1–5): KHÔNG chia theo "Chương" -> Toán theo "Chủ đề", Tiếng Việt theo "Chủ điểm", Tiếng Anh theo "Unit".
+ * - THCS & THPT (Lớp 6–12): Ngữ văn theo "Bài học" (chủ điểm văn bản), Tiếng Anh theo "Unit", Toán & KHTN/Lý/Hóa/Sinh theo "Chương".
+ */
+export function getCurriculumUnitTerm(
+  grade: Grade,
+  subjectCode?: SubjectCode | 'ALL',
+): { singular: string; shortPrefix: string; testPrefix: string } {
+  if (grade <= 5) {
+    if (subjectCode === 'TIENG_VIET') {
+      return { singular: 'Chủ điểm', shortPrefix: 'Chủ điểm', testPrefix: 'Phiếu kiểm tra Chủ điểm' }
+    }
+    if (subjectCode === 'TIENG_ANH_TH') {
+      return { singular: 'Unit', shortPrefix: 'Cụm Unit', testPrefix: 'Bài kiểm tra Unit' }
+    }
+    if (subjectCode === 'TOAN_TH') {
+      return { singular: 'Chủ đề', shortPrefix: 'Chủ đề', testPrefix: 'Phiếu kiểm tra Chủ đề' }
+    }
+    return { singular: 'Chủ đề / Chủ điểm', shortPrefix: 'Chủ đề', testPrefix: 'Phiếu kiểm tra Chủ đề' }
+  }
+  if (subjectCode === 'NGU_VAN_THCS' || subjectCode === 'NGU_VAN_THPT') {
+    return { singular: 'Bài học', shortPrefix: 'Bài', testPrefix: 'Đề kiểm tra Bài học' }
+  }
+  if (subjectCode === 'TIENG_ANH_THCS' || subjectCode === 'TIENG_ANH_THPT') {
+    return { singular: 'Unit', shortPrefix: 'Cụm Unit', testPrefix: 'Đề kiểm tra Unit' }
+  }
+  return { singular: 'Chương', shortPrefix: 'Chương', testPrefix: 'Đề kiểm tra Chương' }
 }

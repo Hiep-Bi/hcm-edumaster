@@ -12,6 +12,7 @@ import {
   Clock,
   Flag,
   LayoutGrid,
+  Loader2,
   Lock,
   PenTool,
   RotateCcw,
@@ -37,6 +38,11 @@ import type {
 } from '@/types/exam'
 import { KHTN_SUB_LABELS } from '@/types/domain'
 import { SEED_EXAMS } from '@/data/seed-exams'
+import {
+  loadAllCurriculumExams,
+  loadCurriculumExamsForGrade,
+  resolveGradeFromCurriculumExamSlug,
+} from '@/data/exams-curriculum-generator'
 import { gradeExamSubmission, type AutoGradeReport } from '@/lib/auto-grader'
 import { MathText } from '@/components/math-text'
 import { MathDiagram } from '@/components/math-diagram'
@@ -118,12 +124,27 @@ export function ExamRoomClient() {
     return SEED_EXAMS.find((e) => e.slug === initialSlug)?.id ?? null
   })
 
-  // Keep filters and active exam in sync when navigating via links like /exam?grade=9 or /exam?slug=...
+  // Resolve ?slug=... whenever URL slug or async exam packs update
   useEffect(() => {
-    if (initialSlug) {
-      const found = exams.find((e) => e.slug === initialSlug)
-      if (found) setActiveExamId(found.id)
-    } else {
+    if (!initialSlug) return
+    const found = exams.find((e) => e.slug === initialSlug)
+    if (found) {
+      setActiveExamId((prev) => {
+        if (prev !== found.id) {
+          setCurrentIdx(0)
+          setAnswers({})
+          setReport(null)
+          setTabSwitches(0)
+          setSecondsLeft(found.durationMinutes * 60)
+        }
+        return found.id
+      })
+    }
+  }, [initialSlug, exams])
+
+  // Sync lobby filters when URL query params change (without kicking out an active lobby-started exam when async packs load)
+  useEffect(() => {
+    if (!initialSlug) {
       setActiveExamId(null)
     }
     const n = Number(urlGradeParam)
@@ -151,7 +172,7 @@ export function ExamRoomClient() {
       setPeriodFilter('ALL')
     }
     setExamPage(1)
-  }, [initialSlug, urlGradeParam, urlSubjectParam, urlPeriodParam, exams, activeStudent])
+  }, [initialSlug, urlGradeParam, urlSubjectParam, urlPeriodParam, activeStudent])
   const [currentIdx, setCurrentIdx] = useState(0)
   const [answers, setAnswers] = useState<Record<string, StudentAnswer>>({})
   const [secondsLeft, setSecondsLeft] = useState(0)
@@ -159,21 +180,78 @@ export function ExamRoomClient() {
   const [tabSwitches, setTabSwitches] = useState(0)
   const [mobileMapOpen, setMobileMapOpen] = useState(false)
   const [report, setReport] = useState<AutoGradeReport | null>(null)
+  const [loadingSlugExam, setLoadingSlugExam] = useState<boolean>(() =>
+    Boolean(initialSlug && !SEED_EXAMS.some((e) => e.slug === initialSlug)),
+  )
 
-  // Load any custom exams imported via /admin
+  // Merge custom exams (/admin), 5 Full 120-Q V-ACT exams, SEED_EXAMS, and all 552 Chapter/Chủ đề/Unit & Semester exams
   useEffect(() => {
+    let cancelled = false
+
+    const mergeUniqueBySlug = (lists: ExamDefinition[][]): ExamDefinition[] => {
+      const seen = new Set<string>()
+      const merged: ExamDefinition[] = []
+      for (const list of lists) {
+        for (const item of list) {
+          if (!seen.has(item.slug)) {
+            seen.add(item.slug)
+            merged.push(item)
+          }
+        }
+      }
+      return merged
+    }
+
+    let customExams: ExamDefinition[] = []
     try {
       const raw = window.localStorage.getItem('hcm-edumaster-custom-exams')
       if (raw) {
         const parsed = JSON.parse(raw) as ExamDefinition[]
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setExams([...parsed, ...SEED_EXAMS])
-        }
+        if (Array.isArray(parsed)) customExams = parsed
       }
     } catch {
       // ignore storage errors
     }
-  }, [])
+
+    if (customExams.length > 0) {
+      setExams((prev) => mergeUniqueBySlug([customExams, prev]))
+    }
+
+    // Fast-path 1: If deep-linking into a specific Chapter/Chủ đề/Học kì slug, load that single grade chunk immediately!
+    const targetSlugGrade = resolveGradeFromCurriculumExamSlug(initialSlug)
+    const fastLoadPromise = targetSlugGrade
+      ? loadCurriculumExamsForGrade(targetSlugGrade).then((gradePack) => {
+          if (cancelled) return
+          setExams((prev) => mergeUniqueBySlug([customExams, prev, gradePack]))
+        })
+      : Promise.resolve()
+
+    // Fast-path 2: Load 5 Full 120-Question V-ACT exams + all 12 grades' Chapter/Chủ đề/Unit & Semester exams
+    Promise.all([
+      import('@/data/vact-full-120').then((m) => m.buildAllVactFull120Exams()),
+      loadAllCurriculumExams(),
+      fastLoadPromise,
+    ])
+      .then(([vactFull120, allCurriculumExams]) => {
+        if (cancelled) return
+        setExams(
+          mergeUniqueBySlug([
+            customExams,
+            vactFull120,
+            SEED_EXAMS,
+            allCurriculumExams,
+          ]),
+        )
+        setLoadingSlugExam(false)
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingSlugExam(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [initialSlug])
 
   const activeExam = useMemo(
     () => exams.find((e) => e.id === activeExamId) ?? null,
@@ -233,7 +311,7 @@ export function ExamRoomClient() {
     if (ex.subjectCode === 'SINH_HOC_THPT') return 'SINH_HOC'
     if (ex.subjectCode === 'KHTN') return 'KHTN'
     if (ex.subjectCode === 'NGU_VAN_THCS' || ex.subjectCode === 'NGU_VAN_THPT' || ex.subjectCode === 'TIENG_VIET') return 'VAN'
-    if (ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'ANH'
+    if (ex.subjectCode === 'TIENG_ANH_TH' || ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'ANH'
     return 'TOAN'
   }
 
@@ -249,7 +327,7 @@ export function ExamRoomClient() {
     if (ex.subjectCode === 'KHTN') return 'KHTN (Lý·Hóa·Sinh)'
     if (ex.subjectCode === 'NGU_VAN_THCS' || ex.subjectCode === 'NGU_VAN_THPT') return 'Ngữ văn'
     if (ex.subjectCode === 'TIENG_VIET') return 'Tiếng Việt'
-    if (ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'Tiếng Anh'
+    if (ex.subjectCode === 'TIENG_ANH_TH' || ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'Tiếng Anh'
     if (t.includes('chuyên toán')) return 'Chuyên Toán'
     return 'Toán'
   }
@@ -259,9 +337,15 @@ export function ExamRoomClient() {
     if (t.includes('trần đại nghĩa')) return { label: 'Khảo sát Lớp 6', tone: 'amber' }
     if (t.includes('hsa')) return { label: 'ĐGNL ĐHQG-HN', tone: 'amber' }
     if (t.includes('tsa')) return { label: 'TSA Bách Khoa', tone: 'amber' }
-    if (ex.preset === 'VACT_HCM') return { label: 'V-ACT ĐHQG-HCM', tone: 'amber' }
+    if (ex.preset === 'VACT_HCM') {
+      return {
+        label: ex.questions.length >= 120 ? 'V-ACT Full 120 Câu' : 'V-ACT ĐHQG-HCM',
+        tone: 'amber',
+      }
+    }
     if (ex.preset === 'HCM_GRADE_10_2027') return { label: t.includes('chuyên') ? 'TS10 Chuyên TP.HCM' : 'TS10 TP.HCM', tone: 'rose' }
     if (ex.preset === 'THPT_2027') return { label: 'TN THPT 2025–2027', tone: 'emerald' }
+    if (ex.grade && ex.grade <= 5) return { label: 'Tiểu học · TT 27', tone: 'blue' }
     return { label: 'Định kỳ CV 7991', tone: 'blue' }
   }
 
@@ -326,6 +410,15 @@ export function ExamRoomClient() {
     gradeFilter !== 'ALL' || subjectFilter !== 'ALL' || periodFilter !== 'ALL' || examQuery.trim() !== ''
 
   // ==================== LOBBY VIEW ====================
+  if (!activeExam && initialSlug && loadingSlugExam) {
+    return (
+      <div className="flex min-h-[320px] items-center justify-center gap-2.5 rounded-3xl border border-slate-200 bg-white p-10 text-sm font-bold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+        Đang mở đề thi chuẩn cấu trúc...
+      </div>
+    )
+  }
+
   if (!activeExam) {
     return (
       <div className="space-y-5 pb-24 md:pb-10">
@@ -438,7 +531,11 @@ export function ExamRoomClient() {
               <option value="THPT">TN THPT 2025–2026</option>
               <option value="TS10">Tuyển sinh 10 (Thường &amp; Chuyên)</option>
               <option value="TDN6">Trần Đại Nghĩa &amp; Lớp 5→6</option>
-              <option value="CHUONG">Kiểm tra Chương</option>
+              <option value="CHUONG">
+                {typeof gradeFilter === 'number' && gradeFilter <= 5
+                  ? 'Phiếu kiểm tra Chủ đề / Chủ điểm / Unit'
+                  : 'Kiểm tra Chương / Chủ đề / Unit'}
+              </option>
               <option value="GK1">Giữa kì 1</option>
               <option value="CK1">Cuối HK1</option>
               <option value="GK2">Giữa kì 2</option>
@@ -1081,19 +1178,21 @@ export function ExamRoomClient() {
 
             {/* 3. SHORT ANSWER */}
             {question.questionType === 'SHORT_ANSWER' && (() => {
-              const isEnglish =
+              const isTextSubject =
+                activeExam.subjectCode === 'TIENG_ANH_TH' ||
                 activeExam.subjectCode === 'TIENG_ANH_THCS' ||
-                activeExam.subjectCode === 'TIENG_ANH_THPT'
+                activeExam.subjectCode === 'TIENG_ANH_THPT' ||
+                activeExam.subjectCode === 'TIENG_VIET'
               return (
                 <div className="space-y-2.5">
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
-                    {isEnglish
-                      ? 'Nhập từ / cụm từ / câu tiếng Anh (không phân biệt hoa thường & dấu chấm cuối câu):'
+                    {isTextSubject
+                      ? 'Nhập từ / cụm từ / đáp án của con (không phân biệt chữ hoa – thường):'
                       : 'Nhập đáp số (hỗ trợ dấu trừ `-` và dấu phẩy `,` hoặc chấm `.`):'}
                   </label>
                   <input
                     type="text"
-                    inputMode={isEnglish ? 'text' : 'decimal'}
+                    inputMode={isTextSubject ? 'text' : 'decimal'}
                     value={currentAns?.questionType === 'SHORT_ANSWER' ? currentAns.rawText : ''}
                     onChange={(e) =>
                       setAnswers((prev) => ({
@@ -1106,13 +1205,15 @@ export function ExamRoomClient() {
                       }))
                     }
                     placeholder={
-                      isEnglish
-                        ? 'Ví dụ: environmental hoặc make a decision...'
-                        : 'Ví dụ: -2,5 hoặc 1.67'
+                      activeExam.subjectCode === 'TIENG_VIET'
+                        ? 'Ví dụ: chăm chỉ hoặc hoàn toàn...'
+                        : isTextSubject
+                          ? 'Ví dụ: environmental hoặc make a decision...'
+                          : 'Ví dụ: -2,5 hoặc 1.67'
                     }
                     className={cn(
                       'w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white',
-                      !isEnglish && 'font-mono text-base font-bold',
+                      !isTextSubject && 'font-mono text-base font-bold',
                     )}
                   />
                   {question.correctAnswer.unit && (
@@ -1173,42 +1274,75 @@ export function ExamRoomClient() {
           {/* Desktop Question Map */}
           <div className="hidden rounded-3xl border border-slate-200 bg-white p-5 lg:block dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-3 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-              <span>Bản đồ câu hỏi</span>
+              <span>Bản đồ câu hỏi ({activeExam.questions.length} câu)</span>
               <span className="text-[11px] font-normal text-slate-500">
                 Xanh: Đã làm · Vàng: Gắn cờ
               </span>
             </div>
-            <div className="grid grid-cols-6 gap-2">
-              {activeExam.questions.map((q, idx) => {
-                const a = answers[q.id]
-                const done =
-                  a &&
-                  ((a.questionType === 'MCQ' && a.selectedKey !== null) ||
-                    (a.questionType === 'TRUE_FALSE' && Object.keys(a.tfMap).length > 0) ||
-                    (a.questionType === 'SHORT_ANSWER' && a.rawText.trim().length > 0) ||
-                    (a.questionType === 'ESSAY' && a.essayText.trim().length > 0))
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => setCurrentIdx(idx)}
-                    className={cn(
-                      'relative grid h-9 place-items-center rounded-xl border text-xs font-bold transition-all',
-                      idx === currentIdx
-                        ? 'border-blue-600 ring-2 ring-blue-500/30'
-                        : 'border-slate-200 dark:border-slate-700',
-                      done
-                        ? 'bg-emerald-500 text-white border-emerald-500'
-                        : 'bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
-                    )}
-                  >
-                    {q.questionOrder}
-                    {a?.flagged && (
-                      <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900" />
-                    )}
-                  </button>
-                )
-              })}
+
+            {/* Quick Section Jump Pills for Full 120-Question V-ACT Exams */}
+            {activeExam.questions.length >= 100 && (
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {[
+                  { label: 'Tiếng Việt 1–30', start: 0, end: 29 },
+                  { label: 'Tiếng Anh 31–60', start: 30, end: 59 },
+                  { label: 'Toán 61–90', start: 60, end: 89 },
+                  { label: 'Logic & Số liệu 91–102', start: 90, end: 101 },
+                  { label: 'Suy luận KH 103–120', start: 102, end: 119 },
+                ].map((sec) => {
+                  const inSec = currentIdx >= sec.start && currentIdx <= sec.end
+                  return (
+                    <button
+                      key={sec.label}
+                      type="button"
+                      onClick={() => setCurrentIdx(sec.start)}
+                      className={cn(
+                        'rounded-lg border px-2 py-1 text-[11px] font-bold transition-colors',
+                        inSec
+                          ? 'border-blue-600 bg-blue-600 text-white'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                      )}
+                    >
+                      {sec.label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            <div className="max-h-72 overflow-y-auto pr-1">
+              <div className="grid grid-cols-6 gap-2">
+                {activeExam.questions.map((q, idx) => {
+                  const a = answers[q.id]
+                  const done =
+                    a &&
+                    ((a.questionType === 'MCQ' && a.selectedKey !== null) ||
+                      (a.questionType === 'TRUE_FALSE' && Object.keys(a.tfMap).length > 0) ||
+                      (a.questionType === 'SHORT_ANSWER' && a.rawText.trim().length > 0) ||
+                      (a.questionType === 'ESSAY' && a.essayText.trim().length > 0))
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setCurrentIdx(idx)}
+                      className={cn(
+                        'relative grid h-9 place-items-center rounded-xl border text-xs font-bold transition-all',
+                        idx === currentIdx
+                          ? 'border-blue-600 ring-2 ring-blue-500/30'
+                          : 'border-slate-200 dark:border-slate-700',
+                        done
+                          ? 'bg-emerald-500 text-white border-emerald-500'
+                          : 'bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                      )}
+                    >
+                      {q.questionOrder}
+                      {a?.flagged && (
+                        <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
         </div>
@@ -1230,25 +1364,27 @@ export function ExamRoomClient() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="grid grid-cols-5 gap-2">
-              {activeExam.questions.map((q, idx) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => {
-                    setCurrentIdx(idx)
-                    setMobileMapOpen(false)
-                  }}
-                  className={cn(
-                    'h-10 rounded-xl border text-xs font-bold',
-                    idx === currentIdx
-                      ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
-                  )}
-                >
-                  {q.questionOrder}
-                </button>
-              ))}
+            <div className="max-h-[60vh] overflow-y-auto pr-1">
+              <div className="grid grid-cols-5 gap-2">
+                {activeExam.questions.map((q, idx) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => {
+                      setCurrentIdx(idx)
+                      setMobileMapOpen(false)
+                    }}
+                    className={cn(
+                      'h-10 rounded-xl border text-xs font-bold',
+                      idx === currentIdx
+                        ? 'border-blue-600 bg-blue-600 text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                    )}
+                  >
+                    {q.questionOrder}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
