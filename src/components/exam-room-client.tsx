@@ -61,6 +61,16 @@ export function ExamRoomClient() {
   const searchParams = useSearchParams()
   const initialSlug = searchParams.get('slug')
   const urlGradeParam = searchParams.get('grade')
+  const urlSubjectParam = searchParams.get('subject') as
+    | 'ALL'
+    | 'TOAN'
+    | 'VAT_LI'
+    | 'HOA_HOC'
+    | 'SINH_HOC'
+    | 'KHTN'
+    | 'VAN'
+    | 'ANH'
+    | null
   const urlPeriodParam = searchParams.get('period') as
     | 'ALL'
     | 'DGNL'
@@ -73,6 +83,7 @@ export function ExamRoomClient() {
     | 'GK2'
     | 'CK2'
     | 'OFFICIAL'
+    | 'PERIODIC'
     | null
   const { recordExamAttempt } = useStudent()
 
@@ -83,16 +94,23 @@ export function ExamRoomClient() {
   })
   const [subjectFilter, setSubjectFilter] = useState<
     'ALL' | 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH'
-  >('ALL')
+  >(() =>
+    urlSubjectParam &&
+    ['ALL', 'TOAN', 'VAT_LI', 'HOA_HOC', 'SINH_HOC', 'KHTN', 'VAN', 'ANH'].includes(urlSubjectParam)
+      ? urlSubjectParam
+      : 'ALL',
+  )
   const [periodFilter, setPeriodFilter] = useState<
-    'ALL' | 'DGNL' | 'TS10' | 'THPT' | 'TDN6' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL'
+    'ALL' | 'DGNL' | 'TS10' | 'THPT' | 'TDN6' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL' | 'PERIODIC'
   >(() =>
     urlPeriodParam &&
-    ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)
+    ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL', 'PERIODIC'].includes(urlPeriodParam)
       ? urlPeriodParam
       : 'ALL',
   )
   const [examQuery, setExamQuery] = useState('')
+  const [examPage, setExamPage] = useState(1)
+  const EXAMS_PER_PAGE = 12
   const [activeExamId, setActiveExamId] = useState<string | null>(() => {
     if (!initialSlug) return null
     return SEED_EXAMS.find((e) => e.slug === initialSlug)?.id ?? null
@@ -113,14 +131,23 @@ export function ExamRoomClient() {
       setGradeFilter('ALL')
     }
     if (
+      urlSubjectParam &&
+      ['ALL', 'TOAN', 'VAT_LI', 'HOA_HOC', 'SINH_HOC', 'KHTN', 'VAN', 'ANH'].includes(urlSubjectParam)
+    ) {
+      setSubjectFilter(urlSubjectParam)
+    } else if (!urlSubjectParam) {
+      setSubjectFilter('ALL')
+    }
+    if (
       urlPeriodParam &&
-      ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)
+      ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL', 'PERIODIC'].includes(urlPeriodParam)
     ) {
       setPeriodFilter(urlPeriodParam)
     } else if (!urlPeriodParam) {
       setPeriodFilter('ALL')
     }
-  }, [initialSlug, urlGradeParam, urlPeriodParam, exams])
+    setExamPage(1)
+  }, [initialSlug, urlGradeParam, urlSubjectParam, urlPeriodParam, exams])
   const [currentIdx, setCurrentIdx] = useState(0)
   const [answers, setAnswers] = useState<Record<string, StudentAnswer>>({})
   const [secondsLeft, setSecondsLeft] = useState(0)
@@ -262,6 +289,7 @@ export function ExamRoomClient() {
         if (periodFilter === 'TS10' && ex.preset !== 'HCM_GRADE_10_2027') return false
         if (periodFilter === 'THPT' && ex.preset !== 'THPT_2027') return false
         if (periodFilter === 'TDN6' && !tagsStr.includes('trần đại nghĩa') && !tagsStr.includes('vào lớp 6') && !tagsStr.includes('vào 6')) return false
+        if (periodFilter === 'PERIODIC' && ex.preset !== 'PERIODIC_7991') return false
         if (periodFilter === 'CHUONG' && !tagsStr.includes('kiểm tra chương')) return false
         if (periodFilter === 'GK1' && !tagsStr.includes('giữa kì 1') && !tagsStr.includes('giữa học kì 1')) return false
         if (periodFilter === 'CK1' && !tagsStr.includes('cuối hk1') && !tagsStr.includes('cuối học kì 1')) return false
@@ -271,7 +299,6 @@ export function ExamRoomClient() {
           periodFilter === 'OFFICIAL' &&
           ex.preset !== 'HCM_GRADE_10_2027' &&
           ex.preset !== 'THPT_2027' &&
-          ex.preset !== 'VACT_HCM' &&
           !tagsStr.includes('trần đại nghĩa')
         ) {
           return false
@@ -285,142 +312,147 @@ export function ExamRoomClient() {
     })
   }, [exams, gradeFilter, subjectFilter, periodFilter, examQuery])
 
+  const totalExamPages = Math.max(1, Math.ceil(filteredExams.length / EXAMS_PER_PAGE))
+  const safeExamPage = Math.min(examPage, totalExamPages)
+  const visibleExams = useMemo(
+    () => filteredExams.slice((safeExamPage - 1) * EXAMS_PER_PAGE, safeExamPage * EXAMS_PER_PAGE),
+    [filteredExams, safeExamPage],
+  )
+  const hasExamFilters =
+    gradeFilter !== 'ALL' || subjectFilter !== 'ALL' || periodFilter !== 'ALL' || examQuery.trim() !== ''
+
   // ==================== LOBBY VIEW ====================
   if (!activeExam) {
     return (
-      <div className="space-y-5 pb-24 md:pb-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="space-y-5 pb-24 md:pb-10">
+        {/* Clean Compact Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Badge tone="blue">Phòng Thi Chuẩn 2025–2027 · {exams.length} Đề Đa Môn Bấm Giờ</Badge>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-              Kho Đề Thi Bấm Giờ ({filteredExams.length} / {exams.length} đề)
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+              Phòng Thi Bấm Giờ{' '}
+              <span className="font-semibold text-slate-400">
+                ({filteredExams.length}/{exams.length} đề)
+              </span>
             </h1>
-            <p className="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-              Đủ <b>Toán · Vật lí · Hóa học · Sinh học · KHTN · Ngữ văn · Tiếng Anh</b> — gồm <b>Trần Đại Nghĩa Lớp 6, TS10 Thường &amp; Chuyên TP.HCM, TN THPT Sở TP.HCM 2026, V-ACT · HSA · TSA</b> và đủ 5 kì kiểm tra định kỳ!
+            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+              Chọn khối, môn và kỳ thi để vào làm bài chấm điểm tự động ngay.
             </p>
           </div>
           <Link href="/admin">
             <Button variant="outline" size="sm">
-              + Import / Sinh đề mới
+              + Import / Sinh đề
             </Button>
           </Link>
         </div>
 
-        {/* GRADE + SUBJECT + CATEGORY + SEARCH FILTER BAR */}
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          {/* Row 1: Exam Category Tabs (Zero Emojis!) */}
-          <div className="flex flex-wrap gap-1.5">
+        {/* ULTRA-CLEAN 1-BLOCK FILTER TOOLBAR (4 Quick Tabs + 3 Dropdowns + Search) */}
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+          {/* 4 Primary Segment Tabs */}
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: 'ALL', label: `Tất cả (${exams.length})` },
+                { id: 'OFFICIAL', label: 'Thi chuyển cấp & TN THPT' },
                 { id: 'DGNL', label: 'ĐGNL (V-ACT · HSA · TSA)' },
-                { id: 'THPT', label: 'TN THPT 2025–2026' },
-                { id: 'TS10', label: 'TS10 Thường & Chuyên' },
-                { id: 'TDN6', label: 'Trần Đại Nghĩa & Lớp 5→6' },
-                { id: 'OFFICIAL', label: 'Tất cả Đề Tuyển sinh & Đề Thầy Hịp' },
-                { id: 'CHUONG', label: 'Kiểm tra Chương' },
-                { id: 'GK1', label: 'Giữa kì 1' },
-                { id: 'CK1', label: 'Cuối HK1' },
-                { id: 'GK2', label: 'Giữa kì 2' },
-                { id: 'CK2', label: 'Cuối HK2' },
+                { id: 'PERIODIC', label: 'Kiểm tra định kỳ' },
               ] as const
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriodFilter(p.id)}
-                className={cn(
-                  'rounded-xl border px-3 py-1.5 text-xs font-bold transition-all',
-                  periodFilter === p.id
-                    ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200',
-                )}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Row 2: Subject Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-            <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-              Môn thi:
-            </span>
-            {(
-              [
-                { id: 'ALL', label: 'Tất cả môn' },
-                { id: 'TOAN', label: 'Toán' },
-                { id: 'VAT_LI', label: 'Vật lí' },
-                { id: 'HOA_HOC', label: 'Hóa học' },
-                { id: 'SINH_HOC', label: 'Sinh học' },
-                { id: 'KHTN', label: 'KHTN' },
-                { id: 'VAN', label: 'Ngữ văn / Tiếng Việt' },
-                { id: 'ANH', label: 'Tiếng Anh' },
-              ] as const
-            ).map((sub) => (
-              <button
-                key={sub.id}
-                type="button"
-                onClick={() => setSubjectFilter(sub.id)}
-                className={cn(
-                  'rounded-lg border px-2.5 py-1 text-xs font-bold transition',
-                  subjectFilter === sub.id
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600 dark:text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
-                )}
-              >
-                {sub.label}{' '}
-                <span className={cn('ml-0.5 text-[10.5px]', subjectFilter === sub.id ? 'text-slate-300 dark:text-blue-100' : 'text-slate-400')}>
-                  ({subjectCounts[sub.id]})
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {/* Row 3: 12-Grade Filter Pills + Quick Search */}
-          <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-2.5 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                Khối:
-              </span>
-              <button
-                type="button"
-                onClick={() => setGradeFilter('ALL')}
-                className={cn(
-                  'rounded-lg border px-2.5 py-1 text-xs font-bold',
-                  gradeFilter === 'ALL'
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
-                    : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
-                )}
-              >
-                Tất cả lớp
-              </button>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
+            ).map((tab) => {
+              const active =
+                periodFilter === tab.id ||
+                (tab.id === 'OFFICIAL' && (periodFilter === 'TS10' || periodFilter === 'THPT' || periodFilter === 'TDN6')) ||
+                (tab.id === 'PERIODIC' && ['CHUONG', 'GK1', 'CK1', 'GK2', 'CK2'].includes(periodFilter))
+              return (
                 <button
-                  key={g}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setGradeFilter(g)}
+                  onClick={() => {
+                    setPeriodFilter(tab.id)
+                    setExamPage(1)
+                  }}
                   className={cn(
-                    'rounded-lg border px-2.5 py-1 text-xs font-bold transition',
-                    gradeFilter === g
-                      ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+                    'rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
+                    active
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200',
                   )}
                 >
-                  L{g}
+                  {tab.label}
                 </button>
-              ))}
-            </div>
+              )
+            })}
+          </div>
 
-            <div className="flex items-center gap-2">
+          {/* Single Clean Dropdown + Search Row */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
+            <select
+              aria-label="Lọc theo khối lớp"
+              value={gradeFilter}
+              onChange={(e) => {
+                setGradeFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
+                setExamPage(1)
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:bg-white lg:col-span-2 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <option value="ALL">Tất cả khối</option>
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
+                <option key={g} value={g}>
+                  Lớp {g}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Lọc theo môn thi"
+              value={subjectFilter}
+              onChange={(e) => {
+                setSubjectFilter(e.target.value as typeof subjectFilter)
+                setExamPage(1)
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:bg-white lg:col-span-3 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <option value="ALL">Tất cả môn ({subjectCounts.ALL})</option>
+              <option value="TOAN">Toán ({subjectCounts.TOAN})</option>
+              <option value="VAT_LI">Vật lí ({subjectCounts.VAT_LI})</option>
+              <option value="HOA_HOC">Hóa học ({subjectCounts.HOA_HOC})</option>
+              <option value="SINH_HOC">Sinh học ({subjectCounts.SINH_HOC})</option>
+              <option value="KHTN">KHTN · Lý–Hóa–Sinh ({subjectCounts.KHTN})</option>
+              <option value="VAN">Ngữ văn / Tiếng Việt ({subjectCounts.VAN})</option>
+              <option value="ANH">Tiếng Anh ({subjectCounts.ANH})</option>
+            </select>
+
+            <select
+              aria-label="Lọc theo kỳ thi"
+              value={periodFilter}
+              onChange={(e) => {
+                setPeriodFilter(e.target.value as typeof periodFilter)
+                setExamPage(1)
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:bg-white lg:col-span-3 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <option value="ALL">Mọi kỳ thi</option>
+              <option value="DGNL">ĐGNL (V-ACT · HSA · TSA)</option>
+              <option value="THPT">TN THPT 2025–2026</option>
+              <option value="TS10">Tuyển sinh 10 (Thường &amp; Chuyên)</option>
+              <option value="TDN6">Trần Đại Nghĩa &amp; Lớp 5→6</option>
+              <option value="CHUONG">Kiểm tra Chương</option>
+              <option value="GK1">Giữa kì 1</option>
+              <option value="CK1">Cuối HK1</option>
+              <option value="GK2">Giữa kì 2</option>
+              <option value="CK2">Cuối HK2</option>
+            </select>
+
+            <div className="flex items-center gap-1.5 lg:col-span-4">
               <input
                 type="text"
                 value={examQuery}
-                onChange={(e) => setExamQuery(e.target.value)}
-                placeholder="Tìm đề (VD: Trần Đại Nghĩa, Chuyên, V-ACT, HSA, Lý 12)..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 lg:w-72 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                onChange={(e) => {
+                  setExamQuery(e.target.value)
+                  setExamPage(1)
+                }}
+                placeholder="Tìm tên đề (VD: Trần Đại Nghĩa, Chuyên, V-ACT)..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
-              {(gradeFilter !== 'ALL' || subjectFilter !== 'ALL' || periodFilter !== 'ALL' || examQuery.trim() !== '') && (
+              {hasExamFilters && (
                 <button
                   type="button"
                   onClick={() => {
@@ -428,8 +460,9 @@ export function ExamRoomClient() {
                     setSubjectFilter('ALL')
                     setPeriodFilter('ALL')
                     setExamQuery('')
+                    setExamPage(1)
                   }}
-                  className="shrink-0 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                  className="shrink-0 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
                 >
                   Đặt lại
                 </button>
@@ -438,59 +471,95 @@ export function ExamRoomClient() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredExams.map((exam) => {
-            const presetBadge = getExamPresetBadge(exam)
-            const subjectBadge = getExamSubjectLabel(exam)
-            return (
-            <SpotlightCard key={exam.id} className="flex flex-col justify-between p-5">
-              <div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge tone={presetBadge.tone}>{presetBadge.label}</Badge>
-                  <Badge tone="blue">{subjectBadge}</Badge>
-                  {exam.grade && <Badge tone="slate">Lớp {exam.grade}</Badge>}
-                </div>
+        {/* Clean Exam Grid (Max 12 per page, Calm 2-Badge Cards) */}
+        {visibleExams.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+            Không có đề phù hợp với bộ lọc hiện tại. Bấm <b>Đặt lại</b> để xem tất cả {exams.length} đề.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {visibleExams.map((exam) => {
+              const presetBadge = getExamPresetBadge(exam)
+              const subjectBadge = getExamSubjectLabel(exam)
+              return (
+                <SpotlightCard key={exam.id} className="flex flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge tone={presetBadge.tone}>{presetBadge.label}</Badge>
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        {subjectBadge}{exam.grade ? ` · Lớp ${exam.grade}` : ''}
+                      </span>
+                    </div>
 
-                <h2 className="mt-3 text-base font-bold leading-snug text-slate-900 dark:text-white">
-                  {exam.title}
-                </h2>
+                    <h2 className="mt-3 line-clamp-2 text-[15px] font-bold leading-snug text-slate-900 dark:text-white">
+                      {exam.title}
+                    </h2>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    {exam.durationMinutes} phút
-                  </span>
-                  <span>{exam.questions.length} câu</span>
-                  <span className="font-mono font-bold text-blue-600 dark:text-blue-400">
-                    Thang {exam.totalScore}đ
-                  </span>
-                </div>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" />
+                        {exam.durationMinutes} phút
+                      </span>
+                      <span>{exam.questions.length} câu</span>
+                      <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                        Thang {exam.totalScore}đ
+                      </span>
+                    </div>
 
-                <div className="mt-3 flex flex-wrap gap-1">
-                  {exam.hcmContextTags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10.5px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                    {exam.hcmContextTags.length > 0 && (
+                      <p className="mt-2 line-clamp-1 text-[11.5px] text-slate-400 dark:text-slate-500">
+                        {exam.hcmContextTags.slice(0, 2).join(' · ')}
+                      </p>
+                    )}
+                  </div>
 
+                  <button
+                    type="button"
+                    onClick={() => startExam(exam)}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  >
+                    <ClipboardCheck className="h-4 w-4" />
+                    Bắt đầu làm bài
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </SpotlightCard>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Clean Pagination Controls */}
+        {totalExamPages > 1 && (
+          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900">
+            <span className="font-medium text-slate-500 dark:text-slate-400">
+              Trang <b className="text-slate-900 dark:text-white">{safeExamPage}</b> / {totalExamPages} ({filteredExams.length} đề)
+            </span>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => startExam(exam)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                disabled={safeExamPage <= 1}
+                onClick={() => {
+                  setExamPage((p) => Math.max(1, p - 1))
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
               >
-                <ClipboardCheck className="h-4 w-4" />
-                Bắt đầu làm bài
-                <ArrowRight className="h-3.5 w-3.5" />
+                ← Trước
               </button>
-            </SpotlightCard>
-            )
-          })}
-        </div>
+              <button
+                type="button"
+                disabled={safeExamPage >= totalExamPages}
+                onClick={() => {
+                  setExamPage((p) => Math.min(totalExamPages, p + 1))
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+              >
+                Sau →
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     )
   }

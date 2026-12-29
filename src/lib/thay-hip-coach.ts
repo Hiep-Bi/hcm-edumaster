@@ -766,7 +766,7 @@ function annotateStep(
 }
 
 export function buildThayHipCoachForProblem(problem: MasterProblem): ThayHipCoachGuide {
-  const haystack = `${problem.title} ${problem.topicTitle} ${problem.prompt} ${problem.solutionSteps.join(' ')} ${problem.quickTrick}`
+  const haystack = `${problem.title} ${problem.prompt} ${problem.solutionSteps.join(' ')} ${problem.quickTrick}`
   return buildThayHipCoachCore({
     subject: problem.subject,
     topicLabel: problem.topicTitle,
@@ -782,7 +782,7 @@ export function buildThayHipCoachForExamQuestion(question: ExamQuestion): ThayHi
     .map((s) => s.trim())
     .filter((s) => s.length > 0)
   const steps = rawSteps.length > 0 ? rawSteps : [question.solutionMd]
-  const haystack = `${question.topicTag} ${question.sectionLabel} ${question.promptMd} ${question.solutionMd}`
+  const haystack = `${question.topicTag} ${question.promptMd} ${question.solutionMd}`
   return buildThayHipCoachCore({
     subject: undefined,
     topicLabel: question.topicTag,

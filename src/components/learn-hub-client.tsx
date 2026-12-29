@@ -529,82 +529,35 @@ export function LearnHubClient() {
         </div>
       </div>
 
-      {/* Highlighted Chuyên Đề Showcase Grid for Active Grade / Subject */}
+      {/* Compact 1-Line Chuyên Đề Quick-Jump Strip (Zero vertical bloat above the Lesson!) */}
       {!loadingGrade && chapters.length > 0 && (
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-600" />
-              <h2 className="text-xs font-extrabold tracking-wide text-slate-900 uppercase dark:text-white">
-                Chuyên đề trọng tâm Lớp {grade} ({chapters.length} chuyên đề)
-              </h2>
-            </div>
-            {chapters.length > 4 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <span className="shrink-0 text-[11px] font-bold text-slate-400">Chuyên đề:</span>
+          {chapters.map((ch) => {
+            const active = activeEntry?.chapter.id === ch.id
+            return (
               <button
+                key={`feat-${ch.id}`}
                 type="button"
-                onClick={() => setShowAllFeaturedChapters((v) => !v)}
-                className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                onClick={() => {
+                  setExpandedChapterId(ch.id)
+                  if (ch.lessons[0]) setSelectedLessonId(ch.lessons[0].id)
+                  setLevelFilter('ALL')
+                  setAnswers({})
+                }}
+                className={cn(
+                  'shrink-0 rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-all',
+                  active
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+                )}
               >
-                {showAllFeaturedChapters ? 'Thu gọn' : `Xem tất cả ${chapters.length} chuyên đề`}
+                {book === 'KNTT' ? `CĐ ${ch.chapterNumber}: ` : ''}
+                {((book === 'KNTT' ? ch.titleKntt : ch.titleCtst) || '').replace(/^Chương \d+[:.\s-]*/i, '').slice(0, 34)}
               </button>
-            )}
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {(showAllFeaturedChapters ? chapters : chapters.slice(0, 4)).map((ch) => {
-              const active = activeEntry?.chapter.id === ch.id
-              const typeCount = ch.lessons.reduce((acc, l) => acc + l.problemTypes.length, 0)
-              return (
-                <button
-                  key={`feat-${ch.id}`}
-                  type="button"
-                  onClick={() => {
-                    setExpandedChapterId(ch.id)
-                    if (ch.lessons[0]) setSelectedLessonId(ch.lessons[0].id)
-                    setLevelFilter('ALL')
-                    setAnswers({})
-                  }}
-                  className={cn(
-                    'flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all',
-                    active
-                      ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white',
-                  )}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-1.5 text-[10.5px] font-bold">
-                      <span className={active ? 'text-blue-100' : 'text-blue-600 dark:text-blue-400'}>
-                        {book === 'KNTT' ? `Chuyên đề ${ch.chapterNumber}` : ch.ctstRef}
-                      </span>
-                      {ch.semester && (
-                        <span
-                          className={cn(
-                            'rounded px-1.5 py-0.5 text-[10px]',
-                            active
-                              ? 'bg-white/15 text-white'
-                              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
-                          )}
-                        >
-                          HK{ch.semester}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug">
-                      <MathText text={book === 'KNTT' ? ch.titleKntt : ch.titleCtst} />
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      'mt-2.5 text-[10.5px] font-medium',
-                      active ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400',
-                    )}
-                  >
-                    {ch.lessons.length} bài · {typeCount} dạng bài
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </section>
+            )
+          })}
+        </div>
       )}
 
       {/* Main 2-Column Layout: Collapsible Chapter Accordion Tree + Active Lesson Stage */}

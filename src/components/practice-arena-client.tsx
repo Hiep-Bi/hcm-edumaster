@@ -663,68 +663,36 @@ export function PracticeArenaClient() {
         )}
       </div>
 
-      {/* 2.5 HIGHLIGHTED CHUYÊN ĐỀ CARDS FOR ACTIVE SUBJECT / GRADE */}
+      {/* 2.5 COMPACT 1-LINE CHUYÊN ĐỀ STRIP (Zero vertical bloat above Problem #1!) */}
       {!loading && topics.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center justify-between gap-2 px-0.5">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-600" />
-              <span className="text-xs font-extrabold tracking-wide text-slate-800 uppercase dark:text-slate-200">
-                Chuyên đề nổi bật {subject === 'ALL' ? `Lớp ${grade}` : `· ${MASTER_SUBJECT_META[subject].shortLabel} Lớp ${grade}`} ({topics.length})
-              </span>
-            </div>
-            {topics.length > 4 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <span className="shrink-0 text-[11px] font-bold text-slate-400">Chuyên đề:</span>
+          {topics.map((t) => {
+            const active = topicId === t.id
+            return (
               <button
+                key={`card-${t.id}`}
                 type="button"
-                onClick={() => setShowAllTopicCards((v) => !v)}
-                className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                onClick={() => {
+                  setTopicId(active ? 'ALL' : t.id)
+                  setPage(1)
+                  setDrillIdx(0)
+                }}
+                className={cn(
+                  'shrink-0 rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-all',
+                  active
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+                )}
               >
-                {showAllTopicCards ? 'Thu gọn' : `Xem tất cả ${topics.length} chuyên đề`}
+                {cleanTopicLabel(t.shortLabel)}{' '}
+                <span className={active ? 'text-blue-100' : 'text-slate-400'}>
+                  ({topicCounts[t.id] ?? 0})
+                </span>
               </button>
-            )}
-          </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {(showAllTopicCards ? topics : topics.slice(0, 4)).map((t) => {
-              const active = topicId === t.id
-              return (
-                <button
-                  key={`card-${t.id}`}
-                  type="button"
-                  onClick={() => {
-                    setTopicId(active ? 'ALL' : t.id)
-                    setPage(1)
-                    setDrillIdx(0)
-                  }}
-                  className={cn(
-                    'flex flex-col justify-between rounded-xl border p-3 text-left transition-all',
-                    active
-                      ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white',
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-1.5 text-[10.5px] font-bold">
-                    <span className={active ? 'text-blue-100' : 'text-blue-600 dark:text-blue-400'}>
-                      {t.badge}
-                    </span>
-                    <span
-                      className={cn(
-                        'rounded px-1.5 py-0.5 font-mono text-[10px]',
-                        active
-                          ? 'bg-white/15 text-white'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
-                      )}
-                    >
-                      {topicCounts[t.id] ?? 0} bài
-                    </span>
-                  </div>
-                  <div className="mt-1 line-clamp-2 text-xs font-bold leading-snug">
-                    {cleanTopicLabel(t.shortLabel)}
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </section>
+            )
+          })}
+        </div>
       )}
 
       {/* 3. QUIET STATUS + DRILL NAVIGATION */}

@@ -59,6 +59,16 @@ function toMasterSubject(code: SubjectCode): MasterSubject {
   return 'sinh_hoc'
 }
 
+function toExamSubjectParam(code: SubjectCode): string {
+  if (code === 'VAT_LI_THPT') return 'VAT_LI'
+  if (code === 'HOA_HOC_THPT') return 'HOA_HOC'
+  if (code === 'SINH_HOC_THPT') return 'SINH_HOC'
+  if (code === 'KHTN') return 'KHTN'
+  if (code === 'NGU_VAN_THCS' || code === 'NGU_VAN_THPT' || code === 'TIENG_VIET') return 'VAN'
+  if (code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'ANH'
+  return 'TOAN'
+}
+
 export function DashboardClient() {
   const { activeStudent, activeProgress } = useStudent()
   const [grade, setGrade] = useState<Grade>(9)
@@ -256,60 +266,53 @@ export function DashboardClient() {
               Thi thử Lớp {grade}
             </Link>
           </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-            <Link
-              href={`/learn?grade=${grade}&book=${textbook}&clinic=toan`}
-              className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
-            >
-              Phương pháp giải Thầy Hịp (6 môn) →
-            </Link>
-            <span>·</span>
-            <Link href="/vact" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
-              Luyện ĐGNL V-ACT &amp; Toán Logic →
-            </Link>
-            <span>·</span>
-            <Link href="/lab" className="font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300">
-              Phòng Lab mô phỏng 3D &amp; Sóng →
-            </Link>
-            <span>·</span>
-            <Link href="/accounts" className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300">
-              <Users className="h-3.5 w-3.5" />
-              Hồ sơ học tập
-            </Link>
-          </div>
         </div>
       </BackgroundDotAura>
 
-      {/* 2. MAGIC UI BORDER BEAM FEATURED PRACTICE CARD */}
-      <Link href={`/practice?grade=${grade}&tier=VDC`} className="block">
-        <BorderBeamCard className="transition-transform hover:-translate-y-0.5">
-          <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-2xs">
-                <Layers className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-slate-950 sm:text-base dark:text-white">
-                    Kho 12.378 bài tập đa môn &amp; Bộ Vận dụng cao 9–10 điểm
-                  </span>
-                  <Badge tone="blue">Lớp {grade}</Badge>
+      {/* 2. CLEAN 2x2 CORE MODULES BENTO GRID (Zero Duplicate Banners!) */}
+      <BentoGrid>
+        <Link href={`/practice?grade=${grade}`} className="md:col-span-6">
+          <BorderBeamCard className="h-full transition-transform hover:-translate-y-0.5">
+            <div className="p-5 sm:p-6">
+              <div className="flex items-start justify-between">
+                <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">
+                  <Layers className="h-5 w-5" />
                 </div>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Toán, Vật lí, Hóa học, Sinh học, Ngữ văn và Tiếng Anh — kèm hình vẽ SVG, bảng biến thiên chuẩn SGK và lời giải chi tiết từng bước.
-                </p>
+                <Badge tone="blue">12.378 bài · Lớp {grade}</Badge>
+              </div>
+              <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
+                Luyện Tập Đa Môn &amp; Câu 9–10 Điểm
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+                Từ cơ bản đến Vận dụng cao đủ các môn, kèm hình vẽ SVG, bảng biến thiên chuẩn SGK và lời giải từng bước.
+              </p>
+              <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+                Vào luyện tập Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white sm:self-center dark:bg-blue-600">
-              Luyện câu 9–10đ <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </div>
-        </BorderBeamCard>
-      </Link>
+          </BorderBeamCard>
+        </Link>
 
-      {/* 3. ACETERNITY BENTO GRID — 4 CORE MODULES */}
-      <BentoGrid>
+        <Link href={`/exam?grade=${grade}`} className="md:col-span-6">
+          <SpotlightCard className="h-full p-5 sm:p-6">
+            <div className="flex items-start justify-between">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
+                <ClipboardCheck className="h-5 w-5" />
+              </div>
+              <Badge tone="slate">103 Đề Bấm Giờ</Badge>
+            </div>
+            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
+              Phòng Thi Trực Tuyến &amp; ĐGNL
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+              Trần Đại Nghĩa lớp 6, TS10 Thường &amp; Chuyên TP.HCM, TN THPT Sở TP.HCM, V-ACT · HSA · TSA và kiểm tra định kỳ.
+            </p>
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+              Mở phòng thi Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+          </SpotlightCard>
+        </Link>
+
         <Link href={`/learn?grade=${grade}&book=${textbook}`} className="md:col-span-6">
           <SpotlightCard className="h-full p-5 sm:p-6">
             <div className="flex items-start justify-between">
@@ -322,7 +325,7 @@ export function DashboardClient() {
               Học Lý Thuyết &amp; Phương Pháp Thầy Hịp
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Tóm tắt kiến thức trọng tâm từng chương, ví dụ mẫu giải chi tiết và phòng rèn 6 phương pháp xử lý điểm yếu từng môn.
+              Tóm tắt trọng tâm từng bài học SGK, ví dụ mẫu giải chi tiết và phương pháp khắc phục điểm yếu từng môn.
             </p>
             <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
               Mở bài học Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
@@ -330,65 +333,42 @@ export function DashboardClient() {
           </SpotlightCard>
         </Link>
 
-        <Link href={`/exam?grade=${grade}`} className="md:col-span-6">
-          <SpotlightCard className="h-full p-5 sm:p-6">
-            <div className="flex items-start justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
-                <ClipboardCheck className="h-5 w-5" />
-              </div>
-              <Badge tone="blue">103 Đề Đa Môn</Badge>
-            </div>
-            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
-              Phòng Thi Trực Tuyến Bấm Giờ
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Giao diện chia đôi màn hình, tự chấm Đúng/Sai lũy tiến (0,1–1,0đ), phân tích lỗ hổng và gợi ý bài học cần ôn lại.
-            </p>
-            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
-              Mở phòng thi Lớp {grade} <ArrowRight className="h-3.5 w-3.5" />
-            </div>
-          </SpotlightCard>
-        </Link>
-
-        <Link href="/writing-lab" className="md:col-span-7">
-          <SpotlightCard className="h-full p-5 sm:p-6">
-            <div className="flex items-start justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
-                <PenTool className="h-5 w-5" />
-              </div>
-              <Badge tone="slate">Chấm Rubric &amp; Ảnh viết tay</Badge>
-            </div>
-            <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
-              Xưởng Viết Bài Tự Luận &amp; Chấm Chi Tiết
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Luyện viết đoạn 200 chữ, bài NLXH 600 chữ chuẩn TP.HCM và tải ảnh bài giải Toán tự luận để bắt lỗi trình bày.
-            </p>
-            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
-              Vào viết &amp; nộp bài <ArrowRight className="h-3.5 w-3.5" />
-            </div>
-          </SpotlightCard>
-        </Link>
-
-        <Link href="/lab" className="md:col-span-5">
-          <SpotlightCard className="h-full p-5 sm:p-6">
+        <SpotlightCard className="flex flex-col justify-between p-5 sm:p-6 md:col-span-6">
+          <div>
             <div className="flex items-start justify-between">
               <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
                 <Box className="h-5 w-5" />
               </div>
-              <Badge tone="slate">6 Khu Mô Phỏng</Badge>
+              <Badge tone="slate">Tiện ích mở rộng</Badge>
             </div>
             <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
-              Phòng Lab Tương Tác Trực Quan
+              Lab 3D · Viết Bài AI · ĐGNL Logic
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Vẽ đồ thị 2D/3D, mô phỏng sóng, mạch điện, phân tử 3D, phổ IR, ADN và bảng xác suất tự do nhập thông số.
+              Truy cập nhanh phòng mô phỏng trực quan, xưởng chấm bài tự luận AI và chuyên sâu Toán Logic V-ACT.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
-              Mở phòng Lab <ArrowRight className="h-3.5 w-3.5" />
-            </div>
-          </SpotlightCard>
-        </Link>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/vact"
+              className="rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300"
+            >
+              ĐGNL V-ACT →
+            </Link>
+            <Link
+              href="/writing-lab"
+              className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+            >
+              Viết bài AI →
+            </Link>
+            <Link
+              href="/lab"
+              className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+            >
+              Phòng Lab 3D →
+            </Link>
+          </div>
+        </SpotlightCard>
       </BentoGrid>
 
       {/* 4. SUBJECT CARDS — 100% SYNCED GRADE + SUBJECT NAVIGATION */}
@@ -476,7 +456,7 @@ export function DashboardClient() {
                       Luyện bài
                     </Link>
                     <Link
-                      href={`/exam?grade=${grade}`}
+                      href={`/exam?grade=${grade}&subject=${toExamSubjectParam(subj.code)}`}
                       className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                     >
                       Thi thử

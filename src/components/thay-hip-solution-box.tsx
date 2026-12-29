@@ -36,7 +36,7 @@ export function ThayHipSolutionBox({
   casioTip,
 }: ThayHipSolutionBoxProps) {
   const [speaking, setSpeaking] = useState<string | null>(null)
-  const [showReasons, setShowReasons] = useState(true)
+  const [showReasons, setShowReasons] = useState(false)
 
   const speakTerm = (term: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -74,47 +74,53 @@ export function ThayHipSolutionBox({
             <button
               type="button"
               onClick={() => setShowReasons((v) => !v)}
-              className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             >
-              {showReasons ? 'Gọn lời giải' : 'Hiện "Tại sao?"'}
+              {showReasons ? 'Ẩn phân tích' : 'Giải thích "Tại sao?"'}
             </button>
           </div>
         </div>
 
-        {/* Concise 2-line Summary & Core Strategy */}
-        <div className={cn('mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300', compact && 'text-[11.5px]')}>
-          <div className="flex flex-wrap items-baseline gap-x-1.5">
-            <span className="font-bold text-slate-900 dark:text-white">Tóm tắt:</span>
-            <span>
-              <MathText text={guide.summaryItems.join(' · ')} />
-            </span>
-          </div>
-          <div>
-            <span className="font-bold text-slate-900 dark:text-white">Hướng giải: </span>
-            <MathText text={guide.coreRule} />
-          </div>
+        {/* Optional Deeper Breakdown (Collapsed by default for clean, notebook-grade readability!) */}
+        {(showReasons || guide.unitTrap) && (
+          <div className={cn('mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300', compact && 'text-[11.5px]')}>
+            {showReasons && (
+              <>
+                <div className="flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="font-bold text-slate-900 dark:text-white">Tóm tắt:</span>
+                  <span>
+                    <MathText text={guide.summaryItems.join(' · ')} />
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-slate-900 dark:text-white">Hướng giải: </span>
+                  <MathText text={guide.coreRule} />
+                </div>
+              </>
+            )}
 
-          {guide.unitTrap && (
-            <div className="flex items-start gap-1.5 rounded-lg border border-amber-200/90 bg-amber-50/70 px-2.5 py-1.5 text-[11.5px] font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-200">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-              <span>
-                <MathText text={guide.unitTrap} />
-              </span>
-            </div>
-          )}
+            {guide.unitTrap && (
+              <div className="flex items-start gap-1.5 rounded-lg border border-amber-200/90 bg-amber-50/70 px-2.5 py-1.5 text-[11.5px] font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <span>
+                  <MathText text={guide.unitTrap} />
+                </span>
+              </div>
+            )}
 
-          {guide.crossOrSubExample && showReasons && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-[11.5px] text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
-              <span className="inline-flex items-center gap-1 font-bold text-blue-700 dark:text-blue-400">
-                <Repeat className="h-3 w-3" />
-                Công thức dùng ngay:
-              </span>
-              <span className="font-semibold">
-                <MathText text={guide.crossOrSubExample.formulaFlow} />
-              </span>
-            </div>
-          )}
-        </div>
+            {guide.crossOrSubExample && showReasons && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-[11.5px] text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                <span className="inline-flex items-center gap-1 font-bold text-blue-700 dark:text-blue-400">
+                  <Repeat className="h-3 w-3" />
+                  Công thức dùng ngay:
+                </span>
+                <span className="font-semibold">
+                  <MathText text={guide.crossOrSubExample.formulaFlow} />
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Compact Chemistry IUPAC / CTCT Strip (Only when Chemistry compounds appear) */}
         {guide.chemCards.length > 0 && (
