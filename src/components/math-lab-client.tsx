@@ -8,8 +8,10 @@ import {
   Box,
   Calculator,
   Compass,
+  Dices,
   Dna,
   Eye,
+  Layers,
   LineChart,
   Pause,
   Play,
@@ -24,11 +26,13 @@ import { ChemistryLab } from '@/components/lab/chemistry-lab'
 import { BiologyLab } from '@/components/lab/biology-lab'
 import { LanguageLab } from '@/components/lab/language-lab'
 import { CustomMathPlotter } from '@/components/lab/custom-math-plotter'
+import { Surface3DLab } from '@/components/lab/surface-3d-lab'
+import { ProbabilityLab } from '@/components/lab/probability-lab'
 import { NumericParamControl } from '@/components/lab/numeric-param-control'
 import { cn } from '@/lib/utils'
 
-type SubjectZone = 'math' | 'physics' | 'chemistry' | 'biology' | 'language'
-type LabTab = 'custom_math' | 'graph2d' | 'solid3d' | 'draw2d'
+type SubjectZone = 'math' | 'physics' | 'chemistry' | 'biology' | 'probability' | 'language'
+type LabTab = 'surface3d' | 'custom_math' | 'graph2d' | 'solid3d' | 'draw2d'
 type GraphPreset = 'parabola' | 'cubic' | 'rational' | 'integral' | 'trig'
 type SolidPreset =
   | 'pyramid'
@@ -774,13 +778,14 @@ export function MathLabClient() {
             </div>
           </div>
 
-          {/* Master 5-Subject Lab Zone Switcher */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {/* Master 6-Subject Super Lab Zone Switcher */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { id: 'math' as const, label: 'Toán 2D/3D', sub: 'Tự gõ hàm · Oxyz · Bài 7', icon: Box, active: 'border-blue-600 bg-blue-600 text-white shadow-md' },
-              { id: 'physics' as const, label: 'Vật lí Lab', sub: 'Con lắc · RLC · Thấu kính', icon: Zap, active: 'border-amber-500 bg-amber-500 text-white shadow-md' },
-              { id: 'chemistry' as const, label: 'Hóa học 3D', sub: '10 Phân tử · Pha chế · pH', icon: Atom, active: 'border-emerald-600 bg-emerald-600 text-white shadow-md' },
-              { id: 'biology' as const, label: 'Sinh học Lab', sub: 'ADN 3D · Mendel · Tế bào', icon: Dna, active: 'border-rose-600 bg-rose-600 text-white shadow-md' },
+              { id: 'math' as const, label: 'Toán 2D/3D', sub: 'Mặt z=f(x,y) · Oxyz', icon: Box, active: 'border-blue-600 bg-blue-600 text-white shadow-md' },
+              { id: 'physics' as const, label: 'Vật lí (7 Lab)', sub: 'Sóng 2D · RLC · Kepler', icon: Zap, active: 'border-amber-500 bg-amber-500 text-white shadow-md' },
+              { id: 'chemistry' as const, label: 'Hóa học (5 Lab)', sub: 'Phổ IR · Chuẩn độ · 3D', icon: Atom, active: 'border-emerald-600 bg-emerald-600 text-white shadow-md' },
+              { id: 'biology' as const, label: 'Sinh học Lab', sub: 'ADN 3D · Mendel · TB', icon: Dna, active: 'border-rose-600 bg-rose-600 text-white shadow-md' },
+              { id: 'probability' as const, label: 'XSTK Monte Carlo', sub: 'Galton 10.000 bi · Q₁Q₃', icon: Dices, active: 'border-indigo-600 bg-indigo-600 text-white shadow-md' },
               { id: 'language' as const, label: 'Văn & Tiếng Anh', sub: 'Tu từ · P-A-S-R · 8 Thì', icon: BookOpen, active: 'border-violet-600 bg-violet-600 text-white shadow-md' },
             ].map((z) => {
               const Icon = z.icon
@@ -814,6 +819,17 @@ export function MathLabClient() {
           {/* Sub-tabs for Math Zone */}
           {subjectZone === 'math' && (
             <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white/90 p-1.5 dark:border-slate-800 dark:bg-slate-900">
+              <button
+                type="button"
+                onClick={() => setTab('surface3d')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all',
+                  tab === 'surface3d' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300',
+                )}
+              >
+                <Layers className="h-4 w-4" />
+                🌌 Tự gõ Mặt 3D z = f(x, y)
+              </button>
               <button
                 type="button"
                 onClick={() => setTab('solid3d')}
@@ -867,9 +883,11 @@ export function MathLabClient() {
       {subjectZone === 'physics' && <PhysicsLab />}
       {subjectZone === 'chemistry' && <ChemistryLab />}
       {subjectZone === 'biology' && <BiologyLab />}
+      {subjectZone === 'probability' && <ProbabilityLab />}
       {subjectZone === 'language' && <LanguageLab />}
 
-      {/* ============ MATH ZONE: FREE-FORM CUSTOM PLOTTER ============ */}
+      {/* ============ MATH ZONE: 3D SURFACE GRAPHER z=f(x,y) & CUSTOM 2D PLOTTER ============ */}
+      {subjectZone === 'math' && tab === 'surface3d' && <Surface3DLab />}
       {subjectZone === 'math' && tab === 'custom_math' && <CustomMathPlotter />}
 
       {/* ============ TAB 2: 3D SOLID & OXYZ LAB ============ */}

@@ -3,15 +3,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw, Sparkles, Zap } from 'lucide-react'
 import { NumericParamControl } from '@/components/lab/numeric-param-control'
+import { PhysicsAdvancedPanel, type AdvPhysicsMode } from '@/components/lab/physics-advanced'
 import { cn } from '@/lib/utils'
 
-type PhysicsMode = 'harmonic' | 'rlc' | 'optics' | 'projectile'
+type PhysicsMode = 'harmonic' | 'rlc' | 'optics' | 'projectile' | AdvPhysicsMode
 
 const PHYSICS_PRESETS: Array<{ id: PhysicsMode; label: string; grade: string; badge: string }> = [
   { id: 'harmonic', label: 'Dao động điều hòa & Vòng tròn', grade: 'L11–12', badge: 'Con lắc lò xo 60fps' },
   { id: 'rlc', label: 'Mạch RLC & Cộng hưởng điện', grade: 'L9–12', badge: 'Giản đồ Fresnel' },
   { id: 'optics', label: 'Thấu kính Hội tụ / Phân kỳ', grade: 'L9–11', badge: '3 tia sáng chuẩn' },
   { id: 'projectile', label: 'Ném xiên & Trọng lực hành tinh', grade: 'L10', badge: 'Quỹ đạo Parabol' },
+  { id: 'waves', label: '🌊 Giao thoa Sóng 2 nguồn 2D', grade: 'L11–12', badge: 'Trường sóng 60fps' },
+  { id: 'efield', label: '⚡ Điện trường Vectơ 2 điện tích', grade: 'L11', badge: 'Đường sức & Coulomb' },
+  { id: 'orbit', label: '🛰️ Quỹ đạo Hấp dẫn Kepler', grade: 'L10', badge: 'Vũ trụ cấp I & II' },
 ]
 
 export function PhysicsLab() {
@@ -49,6 +53,7 @@ export function PhysicsLab() {
   }, [mode, projResetSeed])
 
   useEffect(() => {
+    if (mode === 'waves' || mode === 'efield' || mode === 'orbit') return
     let raf = 0
     let last = performance.now()
 
@@ -683,6 +688,9 @@ export function PhysicsLab() {
         ))}
       </div>
 
+      {mode === 'waves' || mode === 'efield' || mode === 'orbit' ? (
+        <PhysicsAdvancedPanel mode={mode} />
+      ) : (
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Live Physics Canvas */}
         <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
@@ -828,6 +836,7 @@ export function PhysicsLab() {
           )}
         </div>
       </div>
+      )}
     </div>
   )
 }

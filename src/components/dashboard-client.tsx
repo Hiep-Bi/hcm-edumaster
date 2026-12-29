@@ -242,7 +242,7 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-cyan-300 bg-gradient-to-r from-cyan-50 to-blue-50 px-5 py-2.5 text-sm font-bold text-cyan-900 transition-colors hover:from-cyan-100 hover:to-blue-100 dark:border-cyan-800 dark:from-cyan-950/70 dark:to-blue-950/60 dark:text-cyan-200"
             >
               <Box className="h-4 w-4 text-cyan-600" />
-              Siêu Phòng Lab 5 Môn (2D/3D)
+              Siêu Phòng Lab 6 Khu (3D · IR · Sóng)
             </Link>
           </div>
         </div>
@@ -267,7 +267,7 @@ export function DashboardClient() {
                   <Badge tone="amber">Mới · Toán · Lý · Hóa · Sinh · Văn · Anh</Badge>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  <b>7.950 bài Toán</b> (3.000+ hình SVG) + <b>4.410 bài Đa Môn</b> (Văn/Tiếng Việt, Tiếng Anh, KHTN, Lý, Hóa, Sinh) + <b>160 câu Tinh Hoa VDC 9–10đ</b> &amp; <b>19 Đề thi chuẩn thật</b>!
+                  <b>7.950 bài Toán</b> (3.024 hình SVG) + <b>4.410 bài Đa Môn</b> + <b>160 câu VDC 9–10đ</b> &amp; <b>79 Đề thi chuẩn (Chương · GK1 · CK1 · GK2 · CK2 · TS10 · THPT)</b>!
                 </p>
               </div>
             </div>

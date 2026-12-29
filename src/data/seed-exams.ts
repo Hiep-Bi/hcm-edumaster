@@ -5,6 +5,7 @@ import { EXAM_TOAN_LOP_5 } from './exam-toan-lop5'
 import { GRADE_12_EXAMS_PACK } from './exams-grade12-pack'
 import { GRADE_9_EXAMS_PACK } from './exams-grade9-pack'
 import { MULTI_SUBJECT_EXAMS_PACK } from './exams-multisubject-pack'
+import { PERIODIC_EXAMS_PACK } from './exams-periodic-pack'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -981,4 +982,9 @@ export const SEED_EXAMS: ExamDefinition[] = [
   // 8. BỘ 4 ĐỀ ĐA MÔN TN THPT 2027 (VẬT LÍ 12 · HÓA HỌC 12 · SINH HỌC 12 · TIẾNG ANH 12)
   // =========================================================================
   ...MULTI_SUBJECT_EXAMS_PACK,
+
+  // =========================================================================
+  // 9. BỘ 60 ĐỀ KIỂM TRA CHƯƠNG · GIỮA KÌ 1 · CUỐI HK1 · GIỮA KÌ 2 · CUỐI HK2 (LỚP 1–12)
+  // =========================================================================
+  ...PERIODIC_EXAMS_PACK,
 ]

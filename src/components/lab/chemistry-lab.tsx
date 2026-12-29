@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Atom, Beaker, FlaskConical, Play, RotateCcw, Volume2 } from 'lucide-react'
+import { Activity, Atom, Beaker, Droplets, FlaskConical, Play, RotateCcw, Volume2 } from 'lucide-react'
 import { NumericParamControl } from '@/components/lab/numeric-param-control'
+import { IrSpectrumLab, TitrationCurveLab } from '@/components/lab/chem-ir-titration'
 import { cn } from '@/lib/utils'
 
-type ChemTab = 'molecules3d' | 'reactions' | 'periodic'
+type ChemTab = 'molecules3d' | 'reactions' | 'ir_spectrum' | 'titration' | 'periodic'
 
 interface Atom3D {
   el: string
@@ -644,6 +645,8 @@ export function ChemistryLab() {
         {[
           { id: 'molecules3d' as const, label: 'Phân tử 3D (10 chất · Xoay 360°)', icon: Atom },
           { id: 'reactions' as const, label: 'Pha chế & 7 Phản ứng + Thang pH', icon: FlaskConical },
+          { id: 'ir_spectrum' as const, label: '📈 Trạm Phổ IR + Quiz (L12)', icon: Activity },
+          { id: 'titration' as const, label: '💧 Đường Cong Chuẩn Độ pH', icon: Droplets },
           { id: 'periodic' as const, label: 'Bảng Tuần Hoàn + Loa IUPAC', icon: Beaker },
         ].map((item) => {
           const Icon = item.icon
@@ -898,6 +901,9 @@ export function ChemistryLab() {
           </div>
         </div>
       )}
+
+      {tab === 'ir_spectrum' && <IrSpectrumLab />}
+      {tab === 'titration' && <TitrationCurveLab />}
 
       {tab === 'periodic' && (
         <div className="grid gap-4 lg:grid-cols-12">
