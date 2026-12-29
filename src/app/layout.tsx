@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
 import { StudentProvider } from '@/components/student-provider'
+import { AuthGate } from '@/components/auth-gate'
 import { Navbar } from '@/components/navbar'
 
 export const metadata: Metadata = {
@@ -28,10 +29,12 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ThemeProvider>
           <StudentProvider>
-            <Navbar />
-            <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-              {children}
-            </main>
+            <AuthGate>
+              <Navbar />
+              <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+                {children}
+              </main>
+            </AuthGate>
           </StudentProvider>
         </ThemeProvider>
       </body>

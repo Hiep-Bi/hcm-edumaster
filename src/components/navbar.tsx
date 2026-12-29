@@ -14,6 +14,7 @@ import {
   Users,
   Flame,
   Box,
+  LogOut,
 } from 'lucide-react'
 import { useTheme } from './theme-provider'
 import { useStudent } from './student-provider'
@@ -32,7 +33,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname()
   const { theme, toggleTheme } = useTheme()
-  const { activeStudent } = useStudent()
+  const { activeStudent, logout } = useStudent()
 
   return (
     <>
@@ -102,6 +103,19 @@ export function Navbar() {
                 </>
               )}
             </Link>
+
+            {activeStudent && (
+              <button
+                type="button"
+                onClick={logout}
+                title="Đăng xuất"
+                aria-label="Đăng xuất"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50/80 px-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden lg:inline">Thoát</span>
+              </button>
+            )}
 
             <button
               type="button"

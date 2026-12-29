@@ -93,18 +93,9 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         setProgressById(JSON.parse(rawProg) as Record<string, StudentProgress>)
       }
 
-      // Check URL ?student=<id> one-tap Zalo login link first
-      const params = new URLSearchParams(window.location.search)
-      const urlStudent = params.get('student')?.trim().toLowerCase()
-      if (urlStudent && hydratedAccounts.some((a) => a.id.toLowerCase() === urlStudent)) {
-        const matched = hydratedAccounts.find((a) => a.id.toLowerCase() === urlStudent)!
-        setActiveId(matched.id)
-        window.localStorage.setItem(ACTIVE_ID_KEY, matched.id)
-      } else {
-        const savedActive = window.localStorage.getItem(ACTIVE_ID_KEY)
-        if (savedActive && hydratedAccounts.some((a) => a.id === savedActive)) {
-          setActiveId(savedActive)
-        }
+      const savedActive = window.localStorage.getItem(ACTIVE_ID_KEY)
+      if (savedActive && hydratedAccounts.some((a) => a.id === savedActive)) {
+        setActiveId(savedActive)
       }
     } catch {
       // ignore storage errors
@@ -149,10 +140,13 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithPin = useCallback(
     (studentId: string, pin: string) => {
-      const found = accounts.find((a) => a.id === studentId)
-      if (!found) return { ok: false, error: 'Không tìm thấy tài khoản này.' }
-      if (found.pin && pin.trim() !== found.pin) {
-        return { ok: false, error: 'Mã PIN chưa đúng! Thử lại hoặc hỏi Thầy/Cô nhé.' }
+      const cleanId = studentId.trim().toLowerCase()
+      const found = accounts.find((a) => a.id.toLowerCase() === cleanId)
+      if (!found) {
+        return { ok: false, error: 'Tài khoản hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.' }
+      }
+      if (!pin.trim() || pin.trim() !== found.pin) {
+        return { ok: false, error: 'Tài khoản hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.' }
       }
       setActiveId(found.id)
       try {

@@ -48,6 +48,17 @@ export const TEACHER_ADMIN_PIN = '2027'
  */
 export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
   {
+    id: 'thayhip',
+    displayName: 'Thầy Hịp (Admin)',
+    subtitle: 'Giáo viên · Toàn bộ Lớp 1–12',
+    grade: 12,
+    textbook: 'KNTT',
+    pin: '2027',
+    avatar: '👨‍🏫',
+    accent: 'blue',
+    goalNote: 'Quản trị toàn bộ hệ thống HCM-EduMaster · 12.360 bài · 79 đề · Siêu Lab 6 Khu',
+  },
+  {
     id: 'xaxi8',
     displayName: 'Xá Xị',
     subtitle: 'Học trò · Lớp 8 (THCS)',
