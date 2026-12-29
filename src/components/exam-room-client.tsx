@@ -85,12 +85,14 @@ export function ExamRoomClient() {
     | 'OFFICIAL'
     | 'PERIODIC'
     | null
-  const { recordExamAttempt } = useStudent()
+  const { activeStudent, recordExamAttempt } = useStudent()
 
   const [exams, setExams] = useState<ExamDefinition[]>(SEED_EXAMS)
   const [gradeFilter, setGradeFilter] = useState<number | 'ALL'>(() => {
     const n = Number(urlGradeParam)
-    return n >= 1 && n <= 12 ? n : 'ALL'
+    if (n >= 1 && n <= 12) return n
+    if (activeStudent && activeStudent.id !== 'thayhip') return activeStudent.grade
+    return 'ALL'
   })
   const [subjectFilter, setSubjectFilter] = useState<
     'ALL' | 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH'
@@ -128,7 +130,9 @@ export function ExamRoomClient() {
     if (n >= 1 && n <= 12) {
       setGradeFilter(n)
     } else if (!urlGradeParam) {
-      setGradeFilter('ALL')
+      setGradeFilter(
+        activeStudent && activeStudent.id !== 'thayhip' ? activeStudent.grade : 'ALL',
+      )
     }
     if (
       urlSubjectParam &&
@@ -147,7 +151,7 @@ export function ExamRoomClient() {
       setPeriodFilter('ALL')
     }
     setExamPage(1)
-  }, [initialSlug, urlGradeParam, urlSubjectParam, urlPeriodParam, exams])
+  }, [initialSlug, urlGradeParam, urlSubjectParam, urlPeriodParam, exams, activeStudent])
   const [currentIdx, setCurrentIdx] = useState(0)
   const [answers, setAnswers] = useState<Record<string, StudentAnswer>>({})
   const [secondsLeft, setSecondsLeft] = useState(0)

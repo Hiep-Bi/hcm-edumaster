@@ -6,12 +6,13 @@ import { useStudent } from '@/components/student-provider'
 import { useTheme } from '@/components/theme-provider'
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const { activeStudent, ready, loginWithPin } = useStudent()
+  const { activeStudent, ready, loginWithPinAsync } = useStudent()
   const { theme, toggleTheme } = useTheme()
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPwd, setShowPwd] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // Block rendering any protected UI until session hydration completes
@@ -30,14 +31,16 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   // Strict Private Login Wall — blocks 100% of routes until authenticated
   if (!activeStudent) {
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault()
       setError(null)
       if (!username.trim() || !password.trim()) {
         setError('Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu.')
         return
       }
-      const res = loginWithPin(username, password)
+      setSubmitting(true)
+      const res = await loginWithPinAsync(username, password)
+      setSubmitting(false)
       if (!res.ok) {
         setError(res.error ?? 'Tài khoản hoặc mật khẩu không đúng.')
       }
@@ -145,10 +148,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 py-3 text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 py-3 text-sm font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60"
             >
               <Lock className="h-4 w-4" />
-              Đăng nhập vào lớp học
+              {submitting ? 'Đang đồng bộ tài khoản Cloud...' : 'Đăng nhập vào lớp học'}
             </button>
           </form>
 

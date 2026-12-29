@@ -71,7 +71,7 @@ function toExamSubjectParam(code: SubjectCode): string {
 }
 
 export function DashboardClient() {
-  const { activeStudent, activeProgress } = useStudent()
+  const { activeStudent, activeProgress, assignments, cloudStatus } = useStudent()
   const [grade, setGrade] = useState<Grade>(9)
   const [textbook, setTextbook] = useState<TextbookSeries>('KNTT')
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
@@ -89,6 +89,16 @@ export function DashboardClient() {
   const subjects = useMemo(() => getSubjectsForGrade(grade), [grade])
   const recommendedPreset = getRecommendedPresetForGrade(grade)
   const recBlueprint = EXAM_PRESET_BLUEPRINTS[recommendedPreset]
+  const wrongCount = (activeProgress.wrongPracticeIds ?? []).length
+  const visibleAssignments = useMemo(
+    () =>
+      assignments.filter(
+        (a) =>
+          (activeStudent && a.targetStudentId === activeStudent.id) ||
+          (!a.targetStudentId && a.targetGrade === grade),
+      ),
+    [assignments, activeStudent, grade],
+  )
 
   const examPresets: Array<{ id: ExamPreset; label: string; tag: string; href: string }> = [
     {
@@ -269,6 +279,61 @@ export function DashboardClient() {
           </div>
         </div>
       </BackgroundDotAura>
+
+      {/* 1.5 CLOUD HOMEWORK MISSIONS & MISTAKE NOTEBOOK STRIP */}
+      {(visibleAssignments.length > 0 || wrongCount > 0) && (
+        <div className="rounded-3xl border border-blue-200/80 bg-white p-4 shadow-2xs sm:p-5 dark:border-blue-900/60 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                Nhiệm vụ Thầy Hịp giao · Lớp {grade}
+              </span>
+              {cloudStatus === 'synced' && (
+                <Badge tone="emerald">Đồng bộ Cloud</Badge>
+              )}
+            </div>
+            {wrongCount > 0 && (
+              <Link
+                href={`/practice?grade=${grade}&status=WRONG`}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-300"
+              >
+                Sổ tay câu sai ({wrongCount} câu cần ôn lại) <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+
+          {visibleAssignments.length > 0 && (
+            <div className="mt-3 grid gap-2.5 md:grid-cols-2">
+              {visibleAssignments.slice(0, 4).map((hw) => (
+                <Link
+                  key={hw.id}
+                  href={hw.targetLink || `/practice?grade=${grade}`}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 transition hover:border-blue-400 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-blue-700"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-md bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {hw.dueLabel}
+                      </span>
+                      <span className="truncate text-xs font-bold text-slate-900 sm:text-sm dark:text-white">
+                        {hw.title}
+                      </span>
+                    </div>
+                    {hw.note && (
+                      <p className="mt-0.5 truncate text-[11.5px] text-slate-500 dark:text-slate-400">
+                        {hw.note}
+                      </p>
+                    )}
+                  </div>
+                  <span className="shrink-0 text-xs font-bold text-blue-600 group-hover:translate-x-0.5 dark:text-blue-400">
+                    Làm ngay →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 2. CLEAN 2x2 CORE MODULES BENTO GRID (Zero Duplicate Banners!) */}
       <BentoGrid>

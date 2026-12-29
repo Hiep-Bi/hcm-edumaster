@@ -140,8 +140,8 @@ export function LearnHubClient() {
     }
     const raw = Number(searchParams.get('grade'))
     if (raw >= 1 && raw <= 12) return raw as Grade
-    return 9
-  }, [lessonParam, searchParams])
+    return activeStudent?.grade ?? 9
+  }, [activeStudent?.grade, lessonParam, searchParams])
 
   const [grade, setGrade] = useState<Grade>(initialGrade)
   const [gradeChapters, setGradeChapters] = useState<CurriculumChapter[]>([])

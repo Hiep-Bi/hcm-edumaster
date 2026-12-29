@@ -1,30 +1,51 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   DEFAULT_STUDENT_ACCOUNTS,
   EMPTY_PROGRESS,
+  TEACHER_ADMIN_PIN,
   type ExamAttemptSummary,
+  type HomeworkAssignment,
   type StudentAccount,
   type StudentProgress,
 } from '@/data/student-accounts'
+import {
+  cloudLogin,
+  cloudSaveProgress,
+  cloudTeacherCreateAssignment,
+  cloudTeacherDeleteAssignment,
+  cloudTeacherDeleteStudent,
+  cloudTeacherOverview,
+  cloudTeacherUpsertStudent,
+  mergeStudentProgress,
+  normalizeProgress,
+} from '@/lib/supabase/cloud-sync'
 import type { Grade, TextbookSeries } from '@/types/domain'
 
 const ACCOUNTS_KEY = 'hcm-edumaster-accounts-v1'
 const ACTIVE_ID_KEY = 'hcm-edumaster-active-student-v1'
 const PROGRESS_MAP_KEY = 'hcm-edumaster-progress-map-v1'
+const ASSIGNMENTS_KEY = 'hcm-edumaster-assignments-v1'
+
+export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'offline'
 
 interface StudentContextValue {
   accounts: StudentAccount[]
   activeStudent: StudentAccount | null
   activeProgress: StudentProgress
   progressById: Record<string, StudentProgress>
+  assignments: HomeworkAssignment[]
+  cloudStatus: CloudSyncStatus
+  lastCloudSyncAt: string | null
   ready: boolean
   loginWithPin: (studentId: string, pin: string) => { ok: boolean; error?: string }
+  loginWithPinAsync: (studentId: string, pin: string) => Promise<{ ok: boolean; error?: string; student?: StudentAccount }>
   loginDirect: (studentId: string) => boolean
   logout: () => void
   toggleLessonCompleted: (lessonId: string) => void
   markPracticeSolved: (practiceId: string) => void
+  markPracticeWrong: (practiceId: string) => void
   recordExamAttempt: (attempt: Omit<ExamAttemptSummary, 'id' | 'submittedAt'>) => void
   addStudentAccount: (input: {
     displayName: string
@@ -37,6 +58,18 @@ interface StudentContextValue {
   }) => StudentAccount
   updateStudentAccount: (id: string, patch: Partial<Omit<StudentAccount, 'id'>>) => void
   deleteStudentAccount: (id: string) => void
+  refreshTeacherCloud: (adminPin?: string) => Promise<boolean>
+  createHomework: (input: {
+    targetStudentId: string | null
+    targetGrade: Grade | null
+    title: string
+    note: string
+    targetLink: string
+    targetCount: number
+    dueLabel: string
+    adminPin?: string
+  }) => Promise<boolean>
+  deleteHomework: (assignmentId: string, adminPin?: string) => Promise<boolean>
   exportBackupJson: () => string
   importBackupJson: (raw: string) => { ok: boolean; error?: string }
 }
@@ -49,7 +82,6 @@ function mergeDefaultAccounts(saved: StudentAccount[]): StudentAccount[] {
     map.set(def.id, def)
   }
   for (const item of saved) {
-    // Auto-migrate bin4 & tho4 from old Lớp 4 default to Lớp 5 while keeping custom edits intact
     if ((item.id === 'bin4' || item.id === 'tho4') && item.grade === 4) {
       const def = map.get(item.id)
       if (def) {
@@ -77,35 +109,17 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
   const [accounts, setAccounts] = useState<StudentAccount[]>(DEFAULT_STUDENT_ACCOUNTS)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [progressById, setProgressById] = useState<Record<string, StudentProgress>>({})
+  const [assignments, setAssignments] = useState<HomeworkAssignment[]>([])
+  const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('idle')
+  const [lastCloudSyncAt, setLastCloudSyncAt] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
 
-  // Hydrate accounts, progress, active student & check ?student=<id> magic Zalo link
-  useEffect(() => {
-    try {
-      const rawAcc = window.localStorage.getItem(ACCOUNTS_KEY)
-      const hydratedAccounts = rawAcc
-        ? mergeDefaultAccounts(JSON.parse(rawAcc) as StudentAccount[])
-        : DEFAULT_STUDENT_ACCOUNTS
-      setAccounts(hydratedAccounts)
-
-      const rawProg = window.localStorage.getItem(PROGRESS_MAP_KEY)
-      if (rawProg) {
-        setProgressById(JSON.parse(rawProg) as Record<string, StudentProgress>)
-      }
-
-      const savedActive = window.localStorage.getItem(ACTIVE_ID_KEY)
-      if (savedActive && hydratedAccounts.some((a) => a.id === savedActive)) {
-        setActiveId(savedActive)
-      }
-    } catch {
-      // ignore storage errors
-    } finally {
-      setReady(true)
-    }
-  }, [])
+  const accountsRef = useRef<StudentAccount[]>(DEFAULT_STUDENT_ACCOUNTS)
+  accountsRef.current = accounts
 
   const persistAccounts = useCallback((next: StudentAccount[]) => {
     setAccounts(next)
+    accountsRef.current = next
     try {
       window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(next))
     } catch {
@@ -113,8 +127,35 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  const persistAssignments = useCallback((next: HomeworkAssignment[]) => {
+    setAssignments(next)
+    try {
+      window.localStorage.setItem(ASSIGNMENTS_KEY, JSON.stringify(next))
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  // Push a single student's progress to Singapore Supabase in the background
+  const pushStudentProgressToCloud = useCallback((studentId: string, nextProg: StudentProgress) => {
+    const acc = accountsRef.current.find((a) => a.id === studentId)
+    if (!acc || !acc.pin) return
+    setCloudStatus('syncing')
+    void cloudSaveProgress(acc.id, acc.pin, nextProg).then((ok) => {
+      if (ok) {
+        setCloudStatus('synced')
+        setLastCloudSyncAt(new Date().toISOString())
+      } else {
+        setCloudStatus('offline')
+      }
+    })
+  }, [])
+
   const persistProgress = useCallback(
-    (updater: (prev: Record<string, StudentProgress>) => Record<string, StudentProgress>) => {
+    (
+      updater: (prev: Record<string, StudentProgress>) => Record<string, StudentProgress>,
+      syncTargetId?: string | null,
+    ) => {
       setProgressById((prev) => {
         const next = updater(prev)
         try {
@@ -122,11 +163,113 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         } catch {
           // ignore
         }
+        if (syncTargetId && syncTargetId !== '_guest' && next[syncTargetId]) {
+          pushStudentProgressToCloud(syncTargetId, next[syncTargetId])
+        }
         return next
       })
     },
-    [],
+    [pushStudentProgressToCloud],
   )
+
+  // Pull & merge active student's progress + homework from Singapore Cloud
+  const syncActiveStudentWithCloud = useCallback(
+    async (studentId: string, pin: string) => {
+      setCloudStatus('syncing')
+      const cloudRes = await cloudLogin(studentId, pin)
+      if (!cloudRes) {
+        setCloudStatus('offline')
+        return
+      }
+      if (!cloudRes.ok || !cloudRes.student) {
+        setCloudStatus('idle')
+        return
+      }
+
+      // Update local account profile if changed on cloud (e.g. teacher changed grade/goal)
+      const cloudStu = cloudRes.student
+      setAccounts((prev) => {
+        const exists = prev.some((a) => a.id === cloudStu.id)
+        const updated = exists
+          ? prev.map((a) => (a.id === cloudStu.id ? { ...a, ...cloudStu } : a))
+          : [...prev, cloudStu]
+        accountsRef.current = updated
+        try {
+          window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(updated))
+        } catch {
+          // ignore
+        }
+        return updated
+      })
+
+      if (cloudRes.assignments) {
+        persistAssignments(cloudRes.assignments)
+      }
+
+      // Merge cloud progress with local progress so neither device ever loses work
+      setProgressById((prev) => {
+        const localCur = prev[cloudStu.id]
+        const { merged, localHadNewerItems } = mergeStudentProgress(localCur, cloudRes.progress)
+        const next = { ...prev, [cloudStu.id]: merged }
+        try {
+          window.localStorage.setItem(PROGRESS_MAP_KEY, JSON.stringify(next))
+        } catch {
+          // ignore
+        }
+        if (localHadNewerItems) {
+          void cloudSaveProgress(cloudStu.id, pin, merged)
+        }
+        return next
+      })
+
+      setCloudStatus('synced')
+      setLastCloudSyncAt(new Date().toISOString())
+    },
+    [persistAssignments],
+  )
+
+  // Hydrate local cache immediately (0ms), then sync active session from Supabase Cloud
+  useEffect(() => {
+    let initialActiveStu: StudentAccount | null = null
+    try {
+      const rawAcc = window.localStorage.getItem(ACCOUNTS_KEY)
+      const hydratedAccounts = rawAcc
+        ? mergeDefaultAccounts(JSON.parse(rawAcc) as StudentAccount[])
+        : DEFAULT_STUDENT_ACCOUNTS
+      setAccounts(hydratedAccounts)
+      accountsRef.current = hydratedAccounts
+
+      const rawProg = window.localStorage.getItem(PROGRESS_MAP_KEY)
+      if (rawProg) {
+        const parsed = JSON.parse(rawProg) as Record<string, StudentProgress>
+        const normalized: Record<string, StudentProgress> = {}
+        for (const [k, v] of Object.entries(parsed)) {
+          normalized[k] = normalizeProgress(v)
+        }
+        setProgressById(normalized)
+      }
+
+      const rawAssign = window.localStorage.getItem(ASSIGNMENTS_KEY)
+      if (rawAssign) {
+        setAssignments(JSON.parse(rawAssign) as HomeworkAssignment[])
+      }
+
+      const savedActive = window.localStorage.getItem(ACTIVE_ID_KEY)
+      const found = savedActive ? hydratedAccounts.find((a) => a.id === savedActive) ?? null : null
+      if (found) {
+        setActiveId(found.id)
+        initialActiveStu = found
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setReady(true)
+    }
+
+    if (initialActiveStu) {
+      void syncActiveStudentWithCloud(initialActiveStu.id, initialActiveStu.pin)
+    }
+  }, [syncActiveStudentWithCloud])
 
   const activeStudent = useMemo(
     () => accounts.find((a) => a.id === activeId) ?? null,
@@ -134,18 +277,17 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
   )
 
   const activeProgress = useMemo<StudentProgress>(
-    () => (activeId && progressById[activeId] ? progressById[activeId] : EMPTY_PROGRESS),
+    () =>
+      activeId && progressById[activeId] ? normalizeProgress(progressById[activeId]) : EMPTY_PROGRESS,
     [activeId, progressById],
   )
 
   const loginWithPin = useCallback(
     (studentId: string, pin: string) => {
       const cleanId = studentId.trim().toLowerCase()
+      const cleanPin = pin.trim()
       const found = accounts.find((a) => a.id.toLowerCase() === cleanId)
-      if (!found) {
-        return { ok: false, error: 'Tài khoản hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.' }
-      }
-      if (!pin.trim() || pin.trim() !== found.pin) {
+      if (!found || !cleanPin || cleanPin !== found.pin) {
         return { ok: false, error: 'Tài khoản hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.' }
       }
       setActiveId(found.id)
@@ -154,9 +296,71 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore
       }
+      void syncActiveStudentWithCloud(found.id, cleanPin)
       return { ok: true }
     },
-    [accounts],
+    [accounts, syncActiveStudentWithCloud],
+  )
+
+  // Cloud-first login: supports brand-new accounts created by Teacher on another device!
+  const loginWithPinAsync = useCallback(
+    async (studentId: string, pin: string) => {
+      const cleanId = studentId.trim().toLowerCase()
+      const cleanPin = pin.trim()
+      if (!cleanId || !cleanPin) {
+        return { ok: false, error: 'Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu.' }
+      }
+
+      // 1. Check Cloud first so newly created accounts or updated PINs work across all devices
+      setCloudStatus('syncing')
+      const cloudRes = await cloudLogin(cleanId, cleanPin)
+      if (cloudRes) {
+        if (!cloudRes.ok || !cloudRes.student) {
+          setCloudStatus('idle')
+          return {
+            ok: false,
+            error: cloudRes.error ?? 'Tài khoản hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.',
+          }
+        }
+        const stu = cloudRes.student
+        const nextAccounts = accountsRef.current.some((a) => a.id === stu.id)
+          ? accountsRef.current.map((a) => (a.id === stu.id ? { ...a, ...stu } : a))
+          : [...accountsRef.current, stu]
+        persistAccounts(nextAccounts)
+        if (cloudRes.assignments) persistAssignments(cloudRes.assignments)
+
+        setProgressById((prev) => {
+          const { merged, localHadNewerItems } = mergeStudentProgress(prev[stu.id], cloudRes.progress)
+          const next = { ...prev, [stu.id]: merged }
+          try {
+            window.localStorage.setItem(PROGRESS_MAP_KEY, JSON.stringify(next))
+          } catch {
+            // ignore
+          }
+          if (localHadNewerItems) {
+            void cloudSaveProgress(stu.id, cleanPin, merged)
+          }
+          return next
+        })
+
+        setActiveId(stu.id)
+        try {
+          window.localStorage.setItem(ACTIVE_ID_KEY, stu.id)
+        } catch {
+          // ignore
+        }
+        setCloudStatus('synced')
+        setLastCloudSyncAt(new Date().toISOString())
+        return { ok: true, student: stu }
+      }
+
+      // 2. Offline fallback to local roster if device has no internet
+      setCloudStatus('offline')
+      const localRes = loginWithPin(cleanId, cleanPin)
+      const matched = accountsRef.current.find((a) => a.id.toLowerCase() === cleanId)
+      return { ...localRes, student: matched }
+    },
+    [loginWithPin, persistAccounts, persistAssignments],
   )
 
   const loginDirect = useCallback(
@@ -169,13 +373,15 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore
       }
+      void syncActiveStudentWithCloud(found.id, found.pin)
       return true
     },
-    [accounts],
+    [accounts, syncActiveStudentWithCloud],
   )
 
   const logout = useCallback(() => {
     setActiveId(null)
+    setCloudStatus('idle')
     try {
       window.localStorage.removeItem(ACTIVE_ID_KEY)
     } catch {
@@ -187,7 +393,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     (lessonId: string) => {
       const key = activeId || '_guest'
       persistProgress((prev) => {
-        const cur = prev[key] || EMPTY_PROGRESS
+        const cur = normalizeProgress(prev[key])
         const exists = cur.completedLessonIds.includes(lessonId)
         const nextIds = exists
           ? cur.completedLessonIds.filter((id) => id !== lessonId)
@@ -200,7 +406,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
             lastActiveAt: new Date().toISOString(),
           },
         }
-      })
+      }, key)
     },
     [activeId, persistProgress],
   )
@@ -209,17 +415,43 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     (practiceId: string) => {
       const key = activeId || '_guest'
       persistProgress((prev) => {
-        const cur = prev[key] || EMPTY_PROGRESS
-        if (cur.solvedPracticeIds.includes(practiceId)) return prev
+        const cur = normalizeProgress(prev[key])
+        const alreadySolved = cur.solvedPracticeIds.includes(practiceId)
+        const hadWrong = (cur.wrongPracticeIds ?? []).includes(practiceId)
+        if (alreadySolved && !hadWrong) return prev
         return {
           ...prev,
           [key]: {
             ...cur,
-            solvedPracticeIds: [...cur.solvedPracticeIds, practiceId],
+            solvedPracticeIds: alreadySolved
+              ? cur.solvedPracticeIds
+              : [...cur.solvedPracticeIds, practiceId],
+            wrongPracticeIds: (cur.wrongPracticeIds ?? []).filter((id) => id !== practiceId),
             lastActiveAt: new Date().toISOString(),
           },
         }
-      })
+      }, key)
+    },
+    [activeId, persistProgress],
+  )
+
+  const markPracticeWrong = useCallback(
+    (practiceId: string) => {
+      const key = activeId || '_guest'
+      persistProgress((prev) => {
+        const cur = normalizeProgress(prev[key])
+        if (cur.solvedPracticeIds.includes(practiceId)) return prev
+        const curWrong = cur.wrongPracticeIds ?? []
+        if (curWrong.includes(practiceId)) return prev
+        return {
+          ...prev,
+          [key]: {
+            ...cur,
+            wrongPracticeIds: [practiceId, ...curWrong],
+            lastActiveAt: new Date().toISOString(),
+          },
+        }
+      }, key)
     },
     [activeId, persistProgress],
   )
@@ -233,7 +465,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         submittedAt: new Date().toISOString(),
       }
       persistProgress((prev) => {
-        const cur = prev[key] || EMPTY_PROGRESS
+        const cur = normalizeProgress(prev[key])
         return {
           ...prev,
           [key]: {
@@ -242,9 +474,55 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
             lastActiveAt: entry.submittedAt,
           },
         }
-      })
+      }, key)
     },
     [activeId, persistProgress],
+  )
+
+  const resolveAdminPin = useCallback(
+    (explicitPin?: string) => {
+      if (explicitPin?.trim()) return explicitPin.trim()
+      if (activeStudent?.id === 'thayhip' && activeStudent.pin) return activeStudent.pin
+      const adminAcc = accountsRef.current.find((a) => a.id === 'thayhip')
+      return adminAcc?.pin || TEACHER_ADMIN_PIN
+    },
+    [activeStudent],
+  )
+
+  const refreshTeacherCloud = useCallback(
+    async (adminPin?: string) => {
+      setCloudStatus('syncing')
+      const pin = resolveAdminPin(adminPin)
+      const res = await cloudTeacherOverview('thayhip', pin)
+      if (!res || !res.ok) {
+        setCloudStatus(res ? 'idle' : 'offline')
+        return false
+      }
+      if (res.accounts && res.accounts.length > 0) {
+        persistAccounts(mergeDefaultAccounts(res.accounts))
+      }
+      if (res.progressById) {
+        setProgressById((prev) => {
+          const next = { ...prev }
+          for (const [stuId, cloudProg] of Object.entries(res.progressById!)) {
+            next[stuId] = mergeStudentProgress(prev[stuId], cloudProg).merged
+          }
+          try {
+            window.localStorage.setItem(PROGRESS_MAP_KEY, JSON.stringify(next))
+          } catch {
+            // ignore
+          }
+          return next
+        })
+      }
+      if (res.assignments) {
+        persistAssignments(res.assignments)
+      }
+      setCloudStatus('synced')
+      setLastCloudSyncAt(new Date().toISOString())
+      return true
+    },
+    [persistAccounts, persistAssignments, resolveAdminPin],
   )
 
   const addStudentAccount = useCallback(
@@ -280,24 +558,43 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         avatar: input.avatar || '🎓',
         accent: accents[accounts.length % accents.length],
         goalNote: input.goalNote.trim() || `Ôn tập toàn diện Lớp ${input.grade}`,
+        role: 'student',
         createdAt: new Date().toISOString(),
       }
       persistAccounts([...accounts, created])
+      void cloudTeacherUpsertStudent('thayhip', resolveAdminPin(), created).then((ok) => {
+        if (ok) {
+          setCloudStatus('synced')
+          setLastCloudSyncAt(new Date().toISOString())
+        }
+      })
       return created
     },
-    [accounts, persistAccounts],
+    [accounts, persistAccounts, resolveAdminPin],
   )
 
   const updateStudentAccount = useCallback(
     (id: string, patch: Partial<Omit<StudentAccount, 'id'>>) => {
-      persistAccounts(accounts.map((a) => (a.id === id ? { ...a, ...patch } : a)))
+      const nextList = accounts.map((a) => (a.id === id ? { ...a, ...patch } : a))
+      persistAccounts(nextList)
+      const updated = nextList.find((a) => a.id === id)
+      if (updated) {
+        void cloudTeacherUpsertStudent('thayhip', resolveAdminPin(), updated).then((ok) => {
+          if (ok) {
+            setCloudStatus('synced')
+            setLastCloudSyncAt(new Date().toISOString())
+          }
+        })
+      }
     },
-    [accounts, persistAccounts],
+    [accounts, persistAccounts, resolveAdminPin],
   )
 
   const deleteStudentAccount = useCallback(
     (id: string) => {
+      if (id === 'thayhip') return
       persistAccounts(accounts.filter((a) => a.id !== id))
+      void cloudTeacherDeleteStudent('thayhip', resolveAdminPin(), id)
       if (activeId === id) {
         setActiveId(null)
         try {
@@ -307,12 +604,59 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         }
       }
     },
-    [accounts, activeId, persistAccounts],
+    [accounts, activeId, persistAccounts, resolveAdminPin],
+  )
+
+  const createHomework = useCallback(
+    async (input: {
+      targetStudentId: string | null
+      targetGrade: Grade | null
+      title: string
+      note: string
+      targetLink: string
+      targetCount: number
+      dueLabel: string
+      adminPin?: string
+    }) => {
+      const pin = resolveAdminPin(input.adminPin)
+      const newId = await cloudTeacherCreateAssignment('thayhip', pin, input)
+      const entry: HomeworkAssignment = {
+        id: newId || `local-hw-${Date.now()}`,
+        targetStudentId: input.targetStudentId,
+        targetGrade: input.targetGrade,
+        title: input.title.trim(),
+        note: input.note.trim(),
+        targetLink: input.targetLink.trim() || '/practice',
+        targetCount: input.targetCount,
+        dueLabel: input.dueLabel.trim() || 'Tuần này',
+        createdAt: new Date().toISOString(),
+      }
+      persistAssignments([entry, ...assignments])
+      if (newId) {
+        setCloudStatus('synced')
+        setLastCloudSyncAt(new Date().toISOString())
+      }
+      return Boolean(newId)
+    },
+    [assignments, persistAssignments, resolveAdminPin],
+  )
+
+  const deleteHomework = useCallback(
+    async (assignmentId: string, adminPin?: string) => {
+      persistAssignments(assignments.filter((a) => a.id !== assignmentId))
+      const ok = await cloudTeacherDeleteAssignment('thayhip', resolveAdminPin(adminPin), assignmentId)
+      return ok
+    },
+    [assignments, persistAssignments, resolveAdminPin],
   )
 
   const exportBackupJson = useCallback(() => {
-    return JSON.stringify({ accounts, progressById, exportedAt: new Date().toISOString() }, null, 2)
-  }, [accounts, progressById])
+    return JSON.stringify(
+      { accounts, progressById, assignments, exportedAt: new Date().toISOString() },
+      null,
+      2,
+    )
+  }, [accounts, assignments, progressById])
 
   const importBackupJson = useCallback(
     (raw: string) => {
@@ -320,6 +664,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(raw) as {
           accounts?: StudentAccount[]
           progressById?: Record<string, StudentProgress>
+          assignments?: HomeworkAssignment[]
         }
         if (Array.isArray(parsed.accounts)) {
           persistAccounts(mergeDefaultAccounts(parsed.accounts))
@@ -327,12 +672,15 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         if (parsed.progressById && typeof parsed.progressById === 'object') {
           persistProgress((prev) => ({ ...prev, ...parsed.progressById }))
         }
+        if (Array.isArray(parsed.assignments)) {
+          persistAssignments(parsed.assignments)
+        }
         return { ok: true }
       } catch {
         return { ok: false, error: 'JSON không hợp lệ — vui lòng kiểm tra lại.' }
       }
     },
-    [persistAccounts, persistProgress],
+    [persistAccounts, persistAssignments, persistProgress],
   )
 
   return (
@@ -342,16 +690,24 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         activeStudent,
         activeProgress,
         progressById,
+        assignments,
+        cloudStatus,
+        lastCloudSyncAt,
         ready,
         loginWithPin,
+        loginWithPinAsync,
         loginDirect,
         logout,
         toggleLessonCompleted,
         markPracticeSolved,
+        markPracticeWrong,
         recordExamAttempt,
         addStudentAccount,
         updateStudentAccount,
         deleteStudentAccount,
+        refreshTeacherCloud,
+        createHomework,
+        deleteHomework,
         exportBackupJson,
         importBackupJson,
       }}

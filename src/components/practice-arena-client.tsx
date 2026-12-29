@@ -81,11 +81,12 @@ function checkMasterAnswer(problem: MasterProblem, userInput: string): boolean {
 
 export function PracticeArenaClient() {
   const searchParams = useSearchParams()
-  const { activeStudent, activeProgress, markPracticeSolved } = useStudent()
+  const { activeStudent, activeProgress, markPracticeSolved, markPracticeWrong } = useStudent()
 
   const urlGradeParam = searchParams.get('grade')
   const urlSubjectParam = searchParams.get('subject') as MasterSubject | null
   const urlTierParam = searchParams.get('tier') as GoalTier | null
+  const urlStatusParam = searchParams.get('status') as 'ALL' | 'UNSOLVED' | 'SOLVED' | 'WRONG' | null
 
   const initialGrade: MasterGrade = (() => {
     const n = Number(urlGradeParam)
@@ -103,7 +104,11 @@ export function PracticeArenaClient() {
     urlTierParam && ['ALL', 'BASIC', 'GOOD', 'VDC'].includes(urlTierParam) ? urlTierParam : 'ALL',
   )
   const [onlyRealExam, setOnlyRealExam] = useState(false)
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNSOLVED' | 'SOLVED'>('ALL')
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNSOLVED' | 'SOLVED' | 'WRONG'>(
+    urlStatusParam && ['ALL', 'UNSOLVED', 'SOLVED', 'WRONG'].includes(urlStatusParam)
+      ? urlStatusParam
+      : 'ALL',
+  )
   const [searchQuery, setSearchQuery] = useState('')
   const [showMoreFilters, setShowMoreFilters] = useState(false)
   const [showExamsDrawer, setShowExamsDrawer] = useState(false)
@@ -120,6 +125,7 @@ export function PracticeArenaClient() {
   const [checkedStatus, setCheckedStatus] = useState<Record<string, 'correct' | 'wrong'>>({})
   const [openHint, setOpenHint] = useState<Record<string, boolean>>({})
   const [openSolution, setOpenSolution] = useState<Record<string, boolean>>({})
+  const [guidedSolution, setGuidedSolution] = useState<Record<string, boolean>>({})
 
   // Sync URL query changes cleanly (e.g. clicking Subject card on Home -> /practice?grade=9&subject=toan)
   useEffect(() => {
@@ -136,7 +142,10 @@ export function PracticeArenaClient() {
     if (urlTierParam && ['ALL', 'BASIC', 'GOOD', 'VDC'].includes(urlTierParam)) {
       setGoalTier(urlTierParam)
     }
-  }, [urlGradeParam, urlSubjectParam, urlTierParam, activeStudent])
+    if (urlStatusParam && ['ALL', 'UNSOLVED', 'SOLVED', 'WRONG'].includes(urlStatusParam)) {
+      setStatusFilter(urlStatusParam)
+    }
+  }, [urlGradeParam, urlSubjectParam, urlTierParam, urlStatusParam, activeStudent])
 
   useEffect(() => {
     let active = true
@@ -178,9 +187,19 @@ export function PracticeArenaClient() {
     [activeProgress.solvedPracticeIds],
   )
 
+  const wrongSet = useMemo(
+    () => new Set(activeProgress.wrongPracticeIds ?? []),
+    [activeProgress.wrongPracticeIds],
+  )
+
   const solvedInGradeCount = useMemo(
     () => problems.filter((p) => solvedSet.has(p.id)).length,
     [problems, solvedSet],
+  )
+
+  const wrongInGradeCount = useMemo(
+    () => problems.filter((p) => wrongSet.has(p.id)).length,
+    [problems, wrongSet],
   )
 
   const vdcCount = useMemo(
@@ -217,13 +236,14 @@ export function PracticeArenaClient() {
       if (onlyRealExam && !p.isRealExam) return false
       if (statusFilter === 'SOLVED' && !solvedSet.has(p.id)) return false
       if (statusFilter === 'UNSOLVED' && solvedSet.has(p.id)) return false
+      if (statusFilter === 'WRONG' && !wrongSet.has(p.id)) return false
       if (q) {
         const hay = `${p.code} ${p.title} ${p.prompt} ${p.sourceTag} ${p.topicTitle} ${p.quickTrick}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [problems, subject, topicId, goalTier, onlyRealExam, statusFilter, searchQuery, solvedSet])
+  }, [problems, subject, topicId, goalTier, onlyRealExam, statusFilter, searchQuery, solvedSet, wrongSet])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
@@ -243,6 +263,8 @@ export function PracticeArenaClient() {
     setCheckedStatus((prev) => ({ ...prev, [problem.id]: ok ? 'correct' : 'wrong' }))
     if (ok) {
       markPracticeSolved(problem.id)
+    } else {
+      markPracticeWrong(problem.id)
     }
   }
 
@@ -539,6 +561,25 @@ export function PracticeArenaClient() {
                 {tier.label}
               </button>
             ))}
+
+            {(wrongInGradeCount > 0 || statusFilter === 'WRONG') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter((prev) => (prev === 'WRONG' ? 'ALL' : 'WRONG'))
+                  setPage(1)
+                  setDrillIdx(0)
+                }}
+                className={cn(
+                  'rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all',
+                  statusFilter === 'WRONG'
+                    ? 'border-amber-600 bg-amber-600 text-white shadow-2xs'
+                    : 'border-amber-300 bg-amber-50 text-amber-800 hover:border-amber-500 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
+                )}
+              >
+                Sổ câu sai ({wrongInGradeCount})
+              </button>
+            )}
           </div>
 
           {/* Topic Dropdown */}
@@ -621,7 +662,7 @@ export function PracticeArenaClient() {
               aria-label="Lọc theo trạng thái"
               value={statusFilter}
               onChange={(e) => {
-                setStatusFilter(e.target.value as 'ALL' | 'UNSOLVED' | 'SOLVED')
+                setStatusFilter(e.target.value as 'ALL' | 'UNSOLVED' | 'SOLVED' | 'WRONG')
                 setPage(1)
                 setDrillIdx(0)
               }}
@@ -629,6 +670,7 @@ export function PracticeArenaClient() {
             >
               <option value="ALL">Trạng thái: Tất cả</option>
               <option value="UNSOLVED">Chưa làm</option>
+              <option value="WRONG">Câu đang sai ({wrongInGradeCount})</option>
               <option value="SOLVED">Đã làm xong</option>
             </select>
 
@@ -913,21 +955,48 @@ export function PracticeArenaClient() {
 
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      const isCurrentlyGuided = openSolution[problem.id] && guidedSolution[problem.id]
+                      setGuidedSolution((prev) => ({ ...prev, [problem.id]: true }))
                       setOpenSolution((prev) => ({
                         ...prev,
-                        [problem.id]: !prev[problem.id],
+                        [problem.id]: !isCurrentlyGuided,
                       }))
-                    }
+                    }}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors',
+                      openSolution[problem.id] && guidedSolution[problem.id]
+                        ? 'bg-amber-600 text-white'
+                        : 'border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-300',
+                    )}
+                  >
+                    <Target className="h-3.5 w-3.5" />
+                    {openSolution[problem.id] && guidedSolution[problem.id]
+                      ? 'Ẩn dắt tay'
+                      : 'Dắt tay từng bước'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const isCurrentlyFull = openSolution[problem.id] && !guidedSolution[problem.id]
+                      setGuidedSolution((prev) => ({ ...prev, [problem.id]: false }))
+                      setOpenSolution((prev) => ({
+                        ...prev,
+                        [problem.id]: !isCurrentlyFull,
+                      }))
+                    }}
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors',
-                      openSolution[problem.id]
+                      openSolution[problem.id] && !guidedSolution[problem.id]
                         ? 'bg-blue-600 text-white'
                         : 'border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300',
                     )}
                   >
                     <BookOpen className="h-3.5 w-3.5" />
-                    {openSolution[problem.id] ? 'Ẩn lời giải' : 'Xem lời giải chi tiết'}
+                    {openSolution[problem.id] && !guidedSolution[problem.id]
+                      ? 'Ẩn lời giải'
+                      : 'Xem lời giải chi tiết'}
                   </button>
 
                   {!isSolved && (
@@ -975,7 +1044,9 @@ export function PracticeArenaClient() {
                         </div>
                       )}
                       <ThayHipSolutionBox
+                        key={`${problem.id}-${guidedSolution[problem.id] ? 'guided' : 'full'}`}
                         guide={coachGuide}
+                        guided={Boolean(guidedSolution[problem.id])}
                         answerLabel={`${problem.answer}${problem.unit ? ` ${problem.unit}` : ''}`}
                         quickTrick={problem.quickTrick}
                         casioTip={problem.casioTip}

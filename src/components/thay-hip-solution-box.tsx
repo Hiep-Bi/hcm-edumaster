@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 interface ThayHipSolutionBoxProps {
   guide: ThayHipCoachGuide
   compact?: boolean
+  guided?: boolean
   answerLabel?: string
   quickTrick?: string
   casioTip?: string
@@ -31,12 +32,17 @@ interface ThayHipSolutionBoxProps {
 export function ThayHipSolutionBox({
   guide,
   compact = false,
+  guided = false,
   answerLabel,
   quickTrick,
   casioTip,
 }: ThayHipSolutionBoxProps) {
   const [speaking, setSpeaking] = useState<string | null>(null)
   const [showReasons, setShowReasons] = useState(false)
+  const totalSteps = guide.stepNotes.length
+  const [revealedSteps, setRevealedSteps] = useState<number>(guided ? 1 : totalSteps)
+  const effectiveVisibleCount = guided ? Math.min(revealedSteps, totalSteps) : totalSteps
+  const allRevealed = effectiveVisibleCount >= totalSteps
 
   const speakTerm = (term: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -66,9 +72,14 @@ export function ThayHipSolutionBox({
           </div>
 
           <div className="flex items-center gap-2">
-            {answerLabel && (
+            {answerLabel && allRevealed && (
               <span className="rounded-lg bg-slate-900 px-2.5 py-0.5 text-xs font-extrabold text-white dark:bg-blue-600">
                 Đáp số: {answerLabel}
+              </span>
+            )}
+            {guided && !allRevealed && (
+              <span className="rounded-lg bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+                Đang mở Bước {effectiveVisibleCount}/{totalSteps}
               </span>
             )}
             <button
@@ -174,7 +185,7 @@ export function ThayHipSolutionBox({
       {/* PART 2: CLEAN VERTICAL TIMELINE — STEP-BY-STEP WALKTHROUGH */}
       <div className="px-4 py-4 sm:px-5">
         <ol className="relative space-y-3.5 border-l-2 border-slate-200 pl-5 dark:border-slate-800">
-          {guide.stepNotes.map((sn, idx) => {
+          {guide.stepNotes.slice(0, effectiveVisibleCount).map((sn, idx) => {
             // If step is already authored with explicit **Bước / *(Tại sao...)* reasoning, keep it ultra-clean without repetitive generic boilerplate
             const isSelfExplained =
               sn.stepText.includes('**Bước') ||
@@ -204,10 +215,29 @@ export function ThayHipSolutionBox({
             )
           })}
         </ol>
+
+        {guided && !allRevealed && (
+          <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-dashed border-slate-200 pt-3 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setRevealedSteps((n) => Math.min(totalSteps, n + 1))}
+              className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
+            >
+              Mở tiếp Bước {effectiveVisibleCount + 1}/{totalSteps} →
+            </button>
+            <button
+              type="button"
+              onClick={() => setRevealedSteps(totalSteps)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              Hiện đủ {totalSteps} bước &amp; đáp số
+            </button>
+          </div>
+        )}
       </div>
 
       {/* PART 3: CLEAN FOOTER STRIP — QUICK TRICK & CASIO */}
-      {(quickTrick || casioTip) && (
+      {allRevealed && (quickTrick || casioTip) && (
         <div className="space-y-1.5 border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs leading-relaxed sm:px-5 dark:border-slate-800 dark:bg-slate-950/50">
           {quickTrick && (
             <div className="flex items-start gap-2 text-slate-800 dark:text-slate-200">

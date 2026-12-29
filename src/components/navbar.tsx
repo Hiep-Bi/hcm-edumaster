@@ -40,7 +40,7 @@ const MORE_NAV = [
 export function Navbar() {
   const pathname = usePathname()
   const { theme, toggleTheme } = useTheme()
-  const { activeStudent, logout } = useStudent()
+  const { activeStudent, cloudStatus, logout } = useStudent()
   const [moreOpen, setMoreOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -151,6 +151,23 @@ export function Navbar() {
             >
               {activeStudent ? (
                 <>
+                  <span
+                    title={
+                      cloudStatus === 'synced'
+                        ? 'Đã đồng bộ Cloud (Singapore)'
+                        : cloudStatus === 'syncing'
+                          ? 'Đang đồng bộ Cloud...'
+                          : 'Chế độ lưu cục bộ'
+                    }
+                    className={cn(
+                      'h-2 w-2 shrink-0 rounded-full',
+                      cloudStatus === 'synced'
+                        ? 'bg-emerald-500'
+                        : cloudStatus === 'syncing'
+                          ? 'animate-pulse bg-blue-500'
+                          : 'bg-slate-300 dark:bg-slate-600',
+                    )}
+                  />
                   <span className="max-w-[92px] truncate sm:max-w-[130px]">
                     {activeStudent.displayName}
                   </span>

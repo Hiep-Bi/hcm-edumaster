@@ -12,7 +12,20 @@ export interface StudentAccount {
   avatar: string
   accent: AccountAccent
   goalNote: string
+  role?: 'student' | 'admin'
   createdAt?: string
+}
+
+export interface HomeworkAssignment {
+  id: string
+  targetStudentId: string | null
+  targetGrade: Grade | null
+  title: string
+  note: string
+  targetLink: string
+  targetCount: number
+  dueLabel: string
+  createdAt: string
 }
 
 export interface ExamAttemptSummary {
@@ -28,6 +41,7 @@ export interface ExamAttemptSummary {
 export interface StudentProgress {
   completedLessonIds: string[]
   solvedPracticeIds: string[]
+  wrongPracticeIds?: string[]
   examHistory: ExamAttemptSummary[]
   lastActiveAt: string | null
 }
@@ -35,6 +49,7 @@ export interface StudentProgress {
 export const EMPTY_PROGRESS: StudentProgress = {
   completedLessonIds: [],
   solvedPracticeIds: [],
+  wrongPracticeIds: [],
   examHistory: [],
   lastActiveAt: null,
 }
@@ -56,6 +71,7 @@ export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
     pin: '2027',
     avatar: '👨‍🏫',
     accent: 'blue',
+    role: 'admin',
     goalNote: 'Quản trị toàn bộ hệ thống Thầy Hịp Academy · 27.500+ bài · 103 đề · Siêu Lab 6 Khu',
   },
   {

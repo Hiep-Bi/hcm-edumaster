@@ -1,0 +1,22 @@
+name: Supabase Cloud Keep-Alive (Prevent 7-Day Free Tier Pause)
+
+on:
+  schedule:
+    # Run at 02:15 UTC every 3 days so the Singapore database stays warm 365 days/year
+    - cron: '15 2 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call public thayhip_keepalive RPC
+        run: |
+          ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sZW9ocXhvd2Nzb2t5c2F6dnRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MjQzNTksImV4cCI6MjExNDEwMDM1OX0.WQXSPqul9YxQI55vXC5K7m0tkpB087imymiDju5u_T0"
+          RESP=$(curl -sS -X POST "https://nleohqxowcsokysazvtn.supabase.co/rest/v1/rpc/thayhip_keepalive" \
+            -H "apikey: ${ANON}" \
+            -H "Authorization: Bearer ${ANON}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Keep-alive response: ${RESP}"
+          echo "${RESP}" | grep -q '"ok"[[:space:]]*:[[:space:]]*true'
