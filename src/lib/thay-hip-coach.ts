@@ -136,7 +136,7 @@ export const THAY_HIP_CHEM_DICTIONARY: ChemCompoundCard[] = [
   },
   {
     id: 'ethyl_acetate',
-    matchTerms: ['ethyl acetate', 'etyl axetat', 'ch3cooc2h5', 'ester', 'este'],
+    matchTerms: ['ethyl acetate', 'etyl axetat', 'ch3cooc2h5'],
     name: 'Ethyl acetate',
     vietName: 'Ester có mùi dầu chuối nhẹ',
     phonetic: 'Ê-tin A-xê-tát',
@@ -337,9 +337,9 @@ function extractSummaryAndUnitTrap(
     }
   }
 
-  // Extract explicit equations/assignments like R = 5 cm, U = 12 V, f(x) = ..., y = ...
+  // Extract explicit equations/assignments like R = 5 cm, U = 12 V, t = 7720 giây
   const eqMatches = clean.match(
-    /(?:[A-Za-zÀ-ỹ][A-Za-z0-9'_()]{0,7}\s*=\s*[-+]?\d+(?:[.,/]\d+)?(?:\s*(?:cm²|cm³|cm|mm|dm|km\/h|km|m\/s|m²|m³|m|kg|g|lít|mL|L|°C|K|V|A|mA|Ω|kΩ|W|kW|J|kJ|Hz|s|phút|giờ|%|°|mol|M|atm|Pa|T|đồng|triệu|nghìn))?)/g,
+    /(?:[A-Za-zÀ-ỹ][A-Za-z0-9'_()]{0,7}\s*=\s*[-+]?\d+(?:[.,/]\d+)?(?:\s*(?:cm²|cm³|cm|mm|dm|km\/h|km|m\/s|m²|m³|m|kg|giây|phút|giờ|gam|g\b|lít|mL|L|°C|K|V|A|mA|Ω|kΩ|W|kW|J|kJ|Hz|s\b|%|°|mol|M|atm|Pa|T|đồng|triệu|nghìn))?)/g,
   )
   if (eqMatches) {
     for (const m of eqMatches.slice(0, 3)) {

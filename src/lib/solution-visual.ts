@@ -118,7 +118,12 @@ function inferDiagramFromText(
 
   // 7. Toán Hình học & Không gian tưởng tượng (khi đề chưa có hình hoặc để nhấn mạnh bước vẽ thêm!)
   if (!opts.hasPromptDiagram) {
-    if (s.includes('oxyz') || s.includes('mặt cầu') || s.includes('đối xứng') || s.includes('phản xạ')) {
+    if (
+      s.includes('oxyz') ||
+      s.includes('mặt cầu') ||
+      s.includes('phản xạ') ||
+      (s.includes('đối xứng') && (s.includes('mặt phẳng') || s.includes('không gian')))
+    ) {
       return {
         type: 'oxyz_scene',
         variant: s.includes('mặt cầu') ? 'sphere_plane' : s.includes('phòng') || s.includes('hộp') ? 'box_room' : 'reflection_plane',
