@@ -81,6 +81,24 @@ export function ThayHipSolutionBox({
           </div>
         </div>
 
+        {/* ALWAYS-VISIBLE FOUNDATION BOX: General Formula + WHY (So even a struggling student understands BEFORE Step 1!) */}
+        {guide.foundationCard && (
+          <div className="mt-2.5 rounded-xl border border-blue-200/80 bg-blue-50/50 px-3.5 py-2.5 text-xs leading-relaxed dark:border-blue-900/60 dark:bg-blue-950/30">
+            <div className="text-slate-900 dark:text-white">
+              <span className="font-extrabold text-blue-700 dark:text-blue-300">
+                Công thức tổng quát:{' '}
+              </span>
+              <MathText text={guide.foundationCard.formula} />
+            </div>
+            <div className="mt-1 text-[11.5px] text-slate-600 dark:text-slate-300">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
+                Tại sao lại ra vậy?{' '}
+              </span>
+              <MathText text={guide.foundationCard.why} />
+            </div>
+          </div>
+        )}
+
         {/* Optional Deeper Breakdown (Collapsed by default for clean, notebook-grade readability!) */}
         {(showReasons || guide.unitTrap) && (
           <div className={cn('mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300', compact && 'text-[11.5px]')}>

@@ -688,7 +688,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(m),
         acceptedAnswers: [String(m)],
         hint: `$S = |x_{\\text{TCĐ}}|\\cdot |y_{\\text{TCN}}| = ${d}m = ${area}$.`,
-        solutionSteps: [`TCĐ $x = ${d}$, TCN $y = m \\Rightarrow ${d}m = ${area} \\Rightarrow m = \\mathbf{${m}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tìm 2 đường tiệm cận):** Mẫu $x - ${d} = 0 \\implies$ TCĐ $x = ${d}$; giới hạn $\\lim_{x\\to\\infty}\\dfrac{mx+5}{x-${d}} = m \\implies$ TCN $y = m$.`,
+          `**Bước 2 (Tính diện tích hình chữ nhật tạo bởi 2 tiệm cận và 2 trục tọa độ):** Hình chữ nhật có 2 cạnh là $|x_{\\text{TCĐ}}| = ${d}$ và $|y_{\\text{TCN}}| = m$ (do $m > 0$), nên $S = ${d}\\cdot m$.`,
+          `**Bước 3 (Giải tìm $m$):** $${d}\\cdot m = ${area} \\iff m = \\dfrac{${area}}{${d}} = \\mathbf{${m}}$.`,
+        ],
         quickTrick: 'Công thức 3 giây: $S_{\\text{HCN}} = |x_{\\text{TCĐ}}| \\cdot |y_{\\text{TCN}}|$!',
       })
     } else if (k === 3) {
@@ -711,7 +715,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(prod)],
         hint: `Chính giữa TRẦN NHÀ có tọa độ $\\left(\\frac{${W}}{2}; \\frac{${L}}{2}; ${H}\\right)$ — giữ nguyên chiều cao $z = ${H}$!`,
         solutionSteps: [
-          `Tọa độ đèn: $I(${W / 2}; ${L / 2}; ${H}) \\Rightarrow abc = ${W / 2}\\cdot${L / 2}\\cdot${H} = \\mathbf{${prod}}$.`,
+          `**Bước 1 (Xác định tọa độ 3 chiều của đèn trên TRẦN NHÀ):** Chiếu xuống sàn hình chữ nhật rộng $${W}$ ($Ox$), dài $${L}$ ($Oy$), điểm chính giữa có $a = \\dfrac{${W}}{2} = ${W / 2}$ và $b = \\dfrac{${L}}{2} = ${L / 2}$.`,
+          `**Bước 2 (Xác định cao độ $c$):** Vì đèn gắn sát **trần nhà** (không phải tâm lơ lửng giữa phòng!) nên giữ nguyên độ cao $c = ${H}$.`,
+          `**Bước 3 (Tính tích $abc$):** $abc = ${W / 2} \\times ${L / 2} \\times ${H} = \\mathbf{${prod}}$.`,
         ],
         quickTrick: 'Bẫy hay sai: Chia đôi luôn chiều cao $H$ (nhầm sang tâm phòng)!',
       })
@@ -732,7 +738,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(s2),
         acceptedAnswers: [String(s2)],
         hint: `$s^2 = \\frac{1}{n}\\sum n_i x_i^2 - \\bar{x}^2$.`,
-        solutionSteps: [`$s^2 = ${sumSq} - ${mean}^2 = \\mathbf{${s2}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Áp dụng công thức phương sai rút gọn):** $s^2 = \\dfrac{1}{n}\\sum n_i x_i^2 - (\\bar{x})^2$.`,
+          `**Bước 2 (Thay số):** $s^2 = ${sumSq} - ${mean}^2 = ${sumSq} - ${mean * mean} = \\mathbf{${s2}}$.`,
+        ],
         quickTrick: 'Không lấy căn bậc hai khi đề chỉ hỏi phương sai $s^2$!',
       })
     }
@@ -776,8 +785,10 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(ask)],
         hint: 'Giải $f\'(x) = 0$ hoặc bấm Casio `MENU 9 → 2 → 3`!',
         solutionSteps: [
-          `$f'(x) = 0 \\Leftrightarrow x = ${x1},\\ x = ${x2}$. Vì $a = ${a}$ nên $x_{\\text{CĐ}} = ${xCD},\\ x_{\\text{CT}} = ${xCT}$.`,
-          `$2x_{\\text{CĐ}} + x_{\\text{CT}} = 2(${xCD}) + (${xCT}) = \\mathbf{${ask}}$.`,
+          `**Bước 1 (Tính đạo hàm):** $f'(x) = ${3 * a}x^2 ${signExpr(2 * b, 'x')} ${signExpr(c)}$.`,
+          `**Bước 2 (Tìm nghiệm $f'(x) = 0$):** Giải phương trình bậc hai được hai nghiệm $x_1 = ${x1}$ và $x_2 = ${x2}$.`,
+          `**Bước 3 (Xác định đâu là CĐ, đâu là CT):** Vì hệ số $a = ${a} ${a > 0 ? '> 0$' : '< 0$'} (nhánh phải đi ${a > 0 ? 'lên' : 'xuống'}) nên ${a > 0 ? `nghiệm nhỏ là CĐ ($x_{\\text{CĐ}} = ${xCD}$), nghiệm lớn là CT ($x_{\\text{CT}} = ${xCT}$)` : `nghiệm nhỏ là CT ($x_{\\text{CT}} = ${xCT}$), nghiệm lớn là CĐ ($x_{\\text{CĐ}} = ${xCD}$)`}.`,
+          `**Bước 4 (Thay vào biểu thức đề hỏi):** $2x_{\\text{CĐ}} + x_{\\text{CT}} = 2(${xCD}) + (${xCT}) = \\mathbf{${ask}}$.`,
         ],
         quickTrick: 'Bấm Casio `MENU 9 → 2 → 3` đọc thẳng Max/Min không bao giờ lộn dấu $a < 0$!',
       })
@@ -803,8 +814,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(val)],
         hint: `Tìm 2 nghiệm $y' = 0$ là $x_1 = ${x1}, x_2 = ${x2}$ rồi dùng $\\frac{|a|}{2}|x_1 - x_2|^3$!`,
         solutionSteps: [
-          `$y' = 0 \\Leftrightarrow x_1 = ${x1},\\ x_2 = ${x2}$.`,
-          `$y_{\\text{CĐ}} - y_{\\text{CT}} = \\frac{|${a}|}{2}|${x2} - (${x1})|^3 = \\mathbf{${val}}$.`,
+          `**Bước 1 (Tính đạo hàm):** $y' = ${3 * a}x^2 ${signExpr(2 * b, 'x')} ${signExpr(c)}$.`,
+          `**Bước 2 (Giải $y' = 0$):** Phương trình có hai nghiệm phân biệt $x_1 = ${x1}$ và $x_2 = ${x2}$ (khoảng cách $|x_2 - x_1| = ${diff}$).`,
+          `**Bước 3 (Áp dụng công thức hiệu giá trị cực trị bậc 3):** $y_{\\text{CĐ}} - y_{\\text{CT}} = \\dfrac{|a|}{2}|x_2 - x_1|^3 = \\dfrac{|${a}|}{2}\\cdot ${diff}^3 = \\mathbf{${val}}$. *(Hoặc thay trực tiếp $x_1, x_2$ vào $y$ rồi trừ nhau cũng ra đúng ${val}!)*`,
         ],
         quickTrick: 'Công thức tủ: $y_{\\text{CĐ}} - y_{\\text{CT}} = \\frac{|a|}{2}|x_1 - x_2|^3$!',
       })
@@ -831,7 +843,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(oddCount),
         acceptedAnswers: [String(oddCount)],
         hint: 'Chỉ đếm nghiệm mũ lẻ, bỏ hết mũ chẵn!',
-        solutionSteps: [`Đếm số nhân tử bậc lẻ của $f'(x) = 0$ được **$${oddCount}$ điểm cực trị**.`],
+        solutionSteps: [
+          `**Bước 1 (Nhắc quy tắc):** Hàm số chỉ đạt cực trị tại điểm mà $f'(x)$ **đổi dấu** — tương ứng với các nhân tử có **số mũ lẻ** (bội lẻ). Nhân tử có **số mũ chẵn** ($${eEven}$) luôn $\\ge 0$ nên $f'(x)$ không đổi dấu $\\Rightarrow$ loại bỏ.`,
+          `**Bước 2 (Lọc từng nhân tử trong $f'(x) = ${expr}$):** Đếm các nhân tử mũ lẻ (mũ $1$ và mũ $${eOdd}$), bỏ nhân tử mũ chẵn ($${eEven}$).`,
+          `**Bước 3 (Kết luận):** Có đúng **$${oddCount}$ điểm cực trị**.`,
+        ],
         quickTrick: 'MŨ LẺ = Đếm, MŨ CHẴN = Bỏ!',
       })
     } else if (mode === 3) {
@@ -853,7 +869,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(total, 1),
         hint: `Cực tiểu tại $x = ${k} \\in [1; ${hi}]$. So sánh $y(1), y(${k}), y(${hi})$.`,
         solutionSteps: [
-          `$y(1) = ${y1}$, $y(${k}) = ${yK}$, $y(${hi}) = ${vnNum(yHi, 2)} \\Rightarrow M + m \\approx \\mathbf{${vnNum(total, 1)}}$.`,
+          `**Bước 1 (Tính đạo hàm & tìm điểm dừng):** $y' = 1 - \\dfrac{${k * k}}{x^2} = 0 \\iff x^2 = ${k * k} \\iff x = ${k}$ (chỉ nhận nghiệm dương thuộc đoạn $[1; ${hi}]$).`,
+          `**Bước 2 (Tính giá trị tại 2 đầu mút và điểm dừng):** $y(1) = 1 + ${k * k} = ${y1}$; $y(${k}) = ${k} + \\dfrac{${k * k}}{${k}} = ${yK}$; $y(${hi}) = ${hi} + \\dfrac{${k * k}}{${hi}} \\approx ${vnNum(yHi, 2)}$.`,
+          `**Bước 3 (So sánh chốt $M, m$ và cộng lại):** GTLN $M = ${vnNum(Math.max(y1, yK, yHi), 2)}$, GTNN $m = ${vnNum(Math.min(y1, yK, yHi), 2)} \\implies M + m \\approx \\mathbf{${vnNum(total, 1)}}$.`,
         ],
         quickTrick: 'Bấm `MENU 8` (TABLE) quét đoạn $[1; ' + hi + ']$ đọc thẳng Max/Min!',
       })
@@ -879,7 +897,12 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(ans),
         acceptedAnswers: [String(ans)],
         hint: `Chia đa thức (hoặc Casio \`CALC 1000\`): $y = ${p}x ${signExpr(q)} + \\frac{${r}}{x - ${x0}}$.`,
-        solutionSteps: [`TCX là $y = ${p}x ${signExpr(q)} \\Rightarrow a + b = ${p} + (${q}) = \\mathbf{${ans}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tách tử số theo mẫu $x - ${x0}$ bằng phép chia đa thức):** Ta phân tích tử số:\n$${p === 1 ? '' : p}x^2 ${signExpr(B, 'x')} ${signExpr(C)} = (${p === 1 ? '' : p}x ${signExpr(q)})(x - ${x0}) + ${r}$$`,
+          `**Bước 2 (Chia cả tử cho mẫu $x - ${x0}$):** Rút gọn hàm số về dạng chuẩn:\n$$y = ${p === 1 ? '' : p}x ${signExpr(q)} + \\dfrac{${r}}{x - ${x0}}$$`,
+          `**Bước 3 (Xác định đường tiệm cận xiên):** Khi $x \\to \\pm\\infty$, phần dư $\\dfrac{${r}}{x - ${x0}} \\to 0$ nên đồ thị áp sát đường thẳng **$y = ${p === 1 ? '' : p}x ${signExpr(q)}$**. Suy ra $a = ${p}$ và $b = ${q}$.`,
+          `**Bước 4 (Tính tổng theo yêu cầu đề):** $a + b = ${p} + (${q}) = \\mathbf{${ans}}$.`,
+        ],
         quickTrick: 'Casio `CALC x = 1000` đọc thẳng hệ số $a, b$ trong 3 giây!',
       })
     }
@@ -909,7 +932,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(count)],
         hint: `Giải $\\Delta' = m^2 - m - ${k} \\le 0$ (nhớ có dấu "="!).`,
         solutionSteps: [
-          `$\\Delta' = m^2 - m - ${k} \\le 0 \\Leftrightarrow ${lo} \\le m \\le ${hi} \\Rightarrow$ có **$${count}$** giá trị nguyên.`,
+          `**Bước 1 (Tính đạo hàm):** $y' = x^2 - 2mx + (m + ${k})$ (hệ số $a = 1 > 0$).`,
+          `**Bước 2 (Áp dụng điều kiện đồng biến trên $\\mathbb{R}$):** Cần $y' \\ge 0\\;\\forall x \\in \\mathbb{R} \\iff \\Delta' = (-m)^2 - 1\\cdot(m + ${k}) \\le 0 \\iff m^2 - m - ${k} \\le 0$.`,
+          `**Bước 3 (Giải BPT bậc 2 và đếm số nguyên):** Bấm máy được $${lo} \\le m \\le ${hi}$. Đếm số giá trị nguyên: $${hi} - (${lo}) + 1 = \\mathbf{${count}}$ giá trị.`,
         ],
         quickTrick: 'Hàm bậc 3 dùng $\\Delta\' \\le 0$ (CÓ dấu `=`)!',
       })
@@ -931,7 +956,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(count)],
         hint: `Hàm nhất biến dùng $ad - bc > 0 \\Leftrightarrow ${d}m - ${c} > 0$ (KHÔNG có dấu "="!).`,
         solutionSteps: [
-          `$${d}m > ${c} \\Leftrightarrow m > ${vnNum(c / d, 2)} \\Rightarrow m \\in \\{${minInt}; \\dots; ${maxM}\\}$ gồm **$${count}$** giá trị.`,
+          `**Bước 1 (Tính đạo hàm hàm nhất biến):** Dùng công thức $\\left(\\dfrac{ax+b}{cx+d}\\right)' = \\dfrac{ad - bc}{(cx+d)^2}$ ta được:\n$$y' = \\dfrac{m\\cdot ${d} - 1\\cdot ${c}}{(x + ${d})^2} = \\dfrac{${d}m - ${c}}{(x + ${d})^2}$$`,
+          `**Bước 2 (Điều kiện đồng biến — KHÔNG lấy dấu bằng):** Cần $y' > 0 \\iff ${d}m - ${c} > 0 \\iff m > \\dfrac{${c}}{${d}} \\approx ${vnNum(c / d, 2)}$.`,
+          `**Bước 3 (Đếm các số nguyên $m \\in [-10; ${maxM}]$):** Các số nguyên thỏa mãn là $m \\in \\{${minInt}; ${minInt + 1}; \\dots; ${maxM}\\}$, gồm $${maxM} - ${minInt} + 1 = \\mathbf{${count}}$ giá trị.`,
         ],
         quickTrick: 'Hàm nhất biến tuyệt đối KHÔNG lấy dấu bằng $ad - bc = 0$!',
       })
@@ -953,8 +980,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(totalExtrema)],
         hint: `Parabol $u(x) = x^2 - ${2 * shift}x$ có $u_{\\min} = ${uMin}$ tại $x = ${shift}$. Công thức: $1 + 2 \\times (\\text{số nghiệm đơn } > u_{\\min})$.`,
         solutionSteps: [
-          `$g'(x) = (2x - ${2 * shift})f'(u) = 0$. Mỗi nghiệm $u_0 > ${uMin}$ sinh ra 2 nghiệm đơn $x$.`,
-          `Tổng số điểm cực trị: $1 + 2 \\cdot ${rootsGreater} = \\mathbf{${totalExtrema}}$.`,
+          `**Bước 1 (Đạo hàm hàm hợp):** Đặt $u(x) = x^2 - ${2 * shift}x$ (Parabol có đỉnh thấp nhất $u_{\\min} = ${uMin}$ tại $x = ${shift}$). Ta có:\n$$g'(x) = u'(x)\\cdot f'(u) = (2x - ${2 * shift})\\cdot f'(u) = 0$$`,
+          `**Bước 2 (Đếm nghiệm từng nhánh):** Nhánh $2x - ${2 * shift} = 0$ cho $1$ nghiệm đơn $x = ${shift}$. Với mỗi nghiệm đơn $u_i$ của $f'(u) = 0$: nếu $u_i < ${uMin}$ thì PT $u(x) = u_i$ vô nghiệm (bỏ); nếu $u_i > ${uMin}$ thì cắt Parabol tại $2$ nghiệm đơn $x$.`,
+          `**Bước 3 (Tổng số điểm cực trị):** $1 + 2 \\times ${rootsGreater} = \\mathbf{${totalExtrema}}$ điểm cực trị.`,
         ],
         quickTrick: 'Công thức ghép trục siêu tốc: $1 + 2 \\times (\\text{số nghiệm đơn } > u_{\\min})$!',
       })
@@ -980,8 +1008,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(count)],
         hint: `Điều kiện: $\\Delta' = 1 - m > 0 \\Leftrightarrow m < 1$ VÀ $g(-${k}) \\ne 0 \\Leftrightarrow m \\ne ${badM}$!`,
         solutionSteps: [
-          `Cần $m < 1$ và $m \\ne ${badM}$ (tránh rút gọn nghiệm tử $x = -${k}$).`,
-          `Trong $[${lo}; 10]$ có **$${count}$ giá trị nguyên** thỏa mãn.`,
+          `**Bước 1 (Điều kiện 1 — Mẫu phải có 2 nghiệm phân biệt):** Xét $g(x) = x^2 - 2x + m = 0$. Để có 2 nghiệm phân biệt cần $\\Delta' = 1 - m > 0 \\iff m < 1$.`,
+          `**Bước 2 (Điều kiện 2 — Mẫu không trùng nghiệm tử $x = -${k}$):** Nếu $x = -${k}$ là nghiệm mẫu thì phân thức bị rút gọn mất $(x + ${k})$, chỉ còn 1 TCĐ! Vậy cần $g(-${k}) \\ne 0 \\iff (-${k})^2 - 2(-${k}) + m \\ne 0 \\iff m \\ne ${badM}$.`,
+          `**Bước 3 (Đếm $m$ nguyên trong $[${lo}; 10]$):** Từ $m \\in \\{${lo}; \\dots; 0\\}$ loại đi $m = ${badM}$ còn đúng **$${count}$ giá trị nguyên**.`,
         ],
         quickTrick: 'Đừng quên loại giá trị $m$ làm mẫu nhận nghiệm của tử!',
       })
@@ -1013,7 +1042,9 @@ function buildGrade12Bank(): MasterProblem[] {
         unit: 'triệu đồng',
         hint: 'Hộp đáy vuông không nắp đạt $S_{\\min}$ khi $x = 2h = \\sqrt[3]{2V}$ và $S_{\\min} = 3x^2$.',
         solutionSteps: [
-          `$x = \\sqrt[3]{2\\cdot ${V}} = ${2 * h}\\text{ m} \\Rightarrow S_{\\min} = ${sMin}\\text{ m}^2 \\Rightarrow$ Chi phí $= \\mathbf{${vnNum(costM, 2)}}$ triệu đồng.`,
+          `**Bước 1 (Lập hàm diện tích xây theo 1 ẩn $x$):** Gọi cạnh đáy vuông là $x > 0$ (m), chiều cao là $h$. Từ $V = x^2 h = ${V} \\implies h = \\dfrac{${V}}{x^2}$. Diện tích gồm 1 đáy và 4 mặt bên:\n$$S(x) = x^2 + 4xh = x^2 + \\dfrac{${4 * V}}{x}$$`,
+          `**Bước 2 (Đạo hàm tìm $x$ tối ưu):** $S'(x) = 2x - \\dfrac{${4 * V}}{x^2} = 0 \\iff x^3 = ${2 * V} \\iff x = ${2 * h}\\text{ m}$ (khi đó $h = ${h}\\text{ m}$).`,
+          `**Bước 3 (Tính diện tích nhỏ nhất & chi phí):** $S_{\\min} = (${2 * h})^2 + \\dfrac{${4 * V}}{${2 * h}} = ${sMin}\\text{ m}^2 \\implies$ Chi phí $= ${sMin} \\times ${price} = ${sMin * price}$ nghìn $= \\mathbf{${vnNum(costM, 2)}}$ triệu đồng.`,
         ],
         quickTrick: 'Không nắp $\\Rightarrow x = 2h$; Có nắp $\\Rightarrow x = h$ (hình lập phương)!',
       })
@@ -1032,7 +1063,11 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(sMax, 1),
         unit: 'm²',
         hint: '$S_{\\max} = \\frac{L^2}{8}$.',
-        solutionSteps: [`$S_{\\max} = \\frac{${L}^2}{8} = \\mathbf{${vnNum(sMax, 1)}\\text{ m}^2}$.`],
+        solutionSteps: [
+          `**Bước 1 (Lập hàm diện tích 1 ẩn):** Gọi chiều rộng (vuông góc tường) là $x > 0$ (m). Vì chỉ rào 3 cạnh nên chiều dài song song tường là $y = ${L} - 2x$. Diện tích mảnh vườn:\n$$S(x) = x(${L} - 2x) = -2x^2 + ${L}x$$`,
+          `**Bước 2 (Đạo hàm tìm cực đại):** $S'(x) = -4x + ${L} = 0 \\iff x = ${L / 4}\\text{ m}$ (khi đó $y = ${L / 2}\\text{ m}$).`,
+          `**Bước 3 (Thay vào tính $S_{\\max}$):** $S_{\\max} = ${L / 4} \\times ${L / 2} = \\mathbf{${vnNum(sMax, 1)}\\text{ m}^2}$.`,
+        ],
         quickTrick: 'Rào 3 cạnh sát tường: $S_{\\max} = L^2 / 8$!',
       })
     } else if (mode === 2) {
@@ -1051,7 +1086,11 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(xOpt, 2),
         unit: 'm',
         hint: '$x = \\sqrt{a(a + h)}$.',
-        solutionSteps: [`$x = \\sqrt{${a}\\cdot ${a + hBoard}} \\approx \\mathbf{${vnNum(xOpt, 2)}\\text{ m}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Thiết lập góc nhìn $\\alpha$ theo khoảng cách $x$):** Gọi $x > 0$ là khoảng cách đến tường, $\\theta_1$ là góc ngẩng lên mép dưới ($\\tan\\theta_1 = \\frac{${a}}{x}$) và $\\theta_2$ là góc lên mép trên ($\\tan\\theta_2 = \\frac{${a + hBoard}}{x}$). Khi đó góc nhìn $\\alpha = \\theta_2 - \\theta_1$ có:\n$$\\tan\\alpha = \\dfrac{\\tan\\theta_2 - \\tan\\theta_1}{1 + \\tan\\theta_1\\tan\\theta_2} = \\dfrac{${hBoard}}{x + \\dfrac{${a * (a + hBoard)}}{x}}$$`,
+          `**Bước 2 (Tìm GTNN của mẫu bằng BĐT Cô-si / Đạo hàm):** Mẫu số $x + \\dfrac{${a * (a + hBoard)}}{x}$ đạt nhỏ nhất khi $x = \\dfrac{${a * (a + hBoard)}}{x} \\iff x = \\sqrt{${a}\\cdot ${a + hBoard}}$.`,
+          `**Bước 3 (Tính kết quả):** $x = \\sqrt{${a * (a + hBoard)}} \\approx \\mathbf{${vnNum(xOpt, 2)}\\text{ m}}$.`,
+        ],
         quickTrick: 'Công thức 2 giây: $x = \\sqrt{\\text{mép dưới} \\times \\text{mép trên}}$!',
       })
     } else if (mode === 3) {
@@ -1073,7 +1112,11 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(rMaxM, 2),
         unit: 'triệu đồng',
         hint: 'Đỉnh đạt tại trung bình cộng 2 nghiệm của $R(x)$. Đừng quên chia $1000$ đổi sang triệu!',
-        solutionSteps: [`$x_{\\text{đỉnh}} = ${vnNum(xOpt, 2)} \\Rightarrow R_{\\max} = \\mathbf{${vnNum(rMaxM, 2)}}$ triệu đồng.`],
+        solutionSteps: [
+          `**Bước 1 (Lập hàm doanh thu theo số lần giảm giá $x$):** Giảm $x$ lần (mỗi lần $${dp}$ nghìn) thì giá mới là $(${p0} - ${dp}x)$ nghìn và số khách tăng thành $(${q0} + ${dq}x)$. Doanh thu (nghìn đồng):\n$$R(x) = (${p0} - ${dp}x)(${q0} + ${dq}x) = -${dp * dq}x^2 + ${p0 * dq - q0 * dp}x + ${p0 * q0}$$`,
+          `**Bước 2 (Đạo hàm tìm đỉnh cực đại):** $R'(x) = -${2 * dp * dq}x + ${p0 * dq - q0 * dp} = 0 \\iff x = ${vnNum(xOpt, 2)}$.`,
+          `**Bước 3 (Tính doanh thu lớn nhất & đổi sang triệu đồng):** Thay $x = ${vnNum(xOpt, 2)}$ vào $R(x)$ rồi chia $1000$ được $R_{\\max} = \\mathbf{${vnNum(rMaxM, 2)}}$ triệu đồng.`,
+        ],
         quickTrick: 'Nhớ đổi nghìn đồng sang triệu đồng!',
       })
     } else if (mode === 4) {
@@ -1096,7 +1139,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(coef, 1),
         hint: `$V_{\\text{trụ}} = \\frac{4}{9}V_{\\text{nón}}$, $V_{\\text{bỏ}} = \\frac{5}{9}V_{\\text{nón}}$.`,
         solutionSteps: [
-          `$V_{\\text{nón}} = ${vConeCoef}\\pi \\Rightarrow a = \\frac{${askWaste ? 5 : 4}}{9}\\cdot ${vConeCoef} \\approx \\mathbf{${vnNum(coef, 1)}}$.`,
+          `**Bước 1 (Liên hệ $h$ và $r$ bằng định lí Thalès):** Cắt dọc khối nón qua trục, hai tam giác đồng dạng cho $\\dfrac{h}{${H}} = \\dfrac{${R} - r}{${R}} \\implies h = ${H}\\left(1 - \\dfrac{r}{${R}}\\right)$.`,
+          `**Bước 2 (Lập hàm thể tích trụ & đạo hàm):** $V_{\\text{trụ}}(r) = \\pi r^2 h = \\pi\\cdot ${H}\\left(r^2 - \\dfrac{r^3}{${R}}\\right)$. Giải $V'(r) = 0 \\iff 2r - \\dfrac{3r^2}{${R}} = 0 \\iff r = \\dfrac{2}{3}R = ${(2 * R) / 3}\\text{ dm}$, suy ra $h = \\dfrac{H}{3} = ${H / 3}\\text{ dm}$.`,
+          `**Bước 3 (Tính thể tích & kết luận):** Thể tích nón $V_{\\text{nón}} = \\dfrac{1}{3}\\pi\\cdot ${R}^2\\cdot ${H} = ${vConeCoef}\\pi$. Thể tích trụ max luôn chiếm $\\dfrac{4}{9}V_{\\text{nón}}$ (phần bỏ đi chiếm $\\dfrac{5}{9}V_{\\text{nón}}$), nên $a = \\dfrac{${askWaste ? 5 : 4}}{9}\\cdot ${vConeCoef} \\approx \\mathbf{${vnNum(coef, 1)}}$.`,
         ],
         quickTrick: 'Đọc thật kỹ đề hỏi TRỤ ($4/9$) hay PHẦN BỎ ĐI ($5/9$)!',
       })
@@ -1116,7 +1161,11 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(vMax)],
         unit: 'cm³',
         hint: 'Đạt max tại $x = a/6$ và $V_{\\max} = \\frac{2a^3}{27}$.',
-        solutionSteps: [`Tại $x = ${a / 6}\\text{ cm}$: $V_{\\max} = \\frac{2\\cdot ${a}^3}{27} = \\mathbf{${vMax}\\text{ cm}^3}$.`],
+        solutionSteps: [
+          `**Bước 1 (Lập hàm thể tích hộp theo cạnh cắt $x$):** Sau khi cắt 4 góc vuông cạnh $x$ ($0 < x < ${a / 2}$), đáy hộp là hình vuông cạnh $(${a} - 2x)$ và chiều cao hộp là $x$:\n$$V(x) = x(${a} - 2x)^2 = 4x^3 - ${4 * a}x^2 + ${a * a}x$$`,
+          `**Bước 2 (Đạo hàm tìm điểm cực đại):** $V'(x) = 12x^2 - ${8 * a}x + ${a * a} = 0 \\iff x = ${a / 6}$ (nhận) hoặc $x = ${a / 2}$ (loại).`,
+          `**Bước 3 (Thay $x = ${a / 6}$ vào tính $V_{\\max}$):** $V_{\\max} = ${a / 6}\\cdot (${a} - ${a / 3})^2 = \\mathbf{${vMax}\\text{ cm}^3}$.`,
+        ],
         quickTrick: 'Công thức 3 giây: $V_{\\max} = \\frac{2a^3}{27}$ tại $x = \\frac{a}{6}$!',
       })
     }
@@ -1144,7 +1193,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(sum),
         acceptedAnswers: [String(sum)],
         hint: '$D = A + C - B$.',
-        solutionSteps: [`$S_D = S_A + S_C - S_B = \\mathbf{${sum}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Thiết lập đẳng thức vectơ):** $ABCD$ là hình bình hành $\\iff \\overrightarrow{AB} = \\overrightarrow{DC} \\iff D = A + C - B$.`,
+          `**Bước 2 (Tính từng tọa độ của $D$):** $a = ${ax} + (${cx}) - (${bx}) = ${ax + cx - bx}$; $b = ${ay} + (${cy}) - (${by}) = ${ay + cy - by}$; $c = ${az} + (${cz}) - (${bz}) = ${az + cz - bz}$.`,
+          `**Bước 3 (Cộng tổng $a + b + c$):** $a + b + c = (${ax + cx - bx}) + (${ay + cy - by}) + (${az + cz - bz}) = \\mathbf{${sum}}$.`,
+        ],
         quickTrick: 'Tổng 2 đỉnh đối nhau trừ đỉnh còn lại!',
       })
     } else if (mode === 1) {
@@ -1166,7 +1219,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(mVal),
         acceptedAnswers: [String(mVal)],
         hint: 'Hai vectơ vuông góc $\\Leftrightarrow \\vec{a}\\cdot\\vec{b} = 0$.',
-        solutionSteps: [`$${a1}\\cdot${b1Fixed} - m + ${a3}m = 0 \\Leftrightarrow ${denom}m = ${-a1 * b1Fixed} \\Leftrightarrow m = \\mathbf{${mVal}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Điều kiện hai vectơ vuông góc):** $\\vec{a} \\perp \\vec{b} \\iff \\vec{a}\\cdot\\vec{b} = x_1 x_2 + y_1 y_2 + z_1 z_2 = 0$.`,
+          `**Bước 2 (Thay tọa độ vào tích vô hướng):** $${a1}\\cdot(${b1Fixed}) + m\\cdot(${b2}) + ${a3}\\cdot m = 0 \\iff ${a1 * b1Fixed} + ${denom}m = 0$.`,
+          `**Bước 3 (Giải tìm $m$):** $${denom}m = ${-a1 * b1Fixed} \\iff m = \\mathbf{${mVal}}$.`,
+        ],
         quickTrick: '$\\vec{a}\\perp\\vec{b} \\Leftrightarrow x_1x_2 + y_1y_2 + z_1z_2 = 0$!',
       })
     } else if (mode === 2) {
@@ -1189,7 +1246,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(ans),
         acceptedAnswers: [String(ans)],
         hint: `Tâm tỉ cự $I(${ix}; ${iy}; ${iz}) \\Rightarrow k\\cdot d(I, Ox) = ${k}\\sqrt{y_I^2+z_I^2}$.`,
-        solutionSteps: [`$I(${ix}; ${iy}; ${iz})$, $d(I, Ox) = ${5 * s} \\Rightarrow \\min = ${k}\\cdot${5 * s} = \\mathbf{${ans}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tìm tâm tỉ cự $I$):** Chọn $I$ thỏa $${a === 1 ? '' : a}\\overrightarrow{IA} + ${b}\\overrightarrow{IB} = \\vec{0} \\implies I = \\dfrac{${a}A + ${b}B}{${k}} = (${ix}; ${iy}; ${iz})$.`,
+          `**Bước 2 (Chèn điểm $I$ rút gọn biểu thức):** $|${a === 1 ? '' : a}\\overrightarrow{MA} + ${b}\\overrightarrow{MB}| = |${k}\\overrightarrow{MI}| = ${k}\\cdot MI$.`,
+          `**Bước 3 (Tìm $MI_{\\min}$ khi $M \\in Ox$):** Khoảng cách ngắn nhất từ $I(${ix}; ${iy}; ${iz})$ đến trục $Ox$ là $d(I, Ox) = \\sqrt{y_I^2 + z_I^2} = \\sqrt{${iy}^2 + ${iz}^2} = ${5 * s}$. Vậy GTNN $= ${k}\\cdot ${5 * s} = \\mathbf{${ans}}$.`,
+        ],
         quickTrick: 'Đừng quên nhân tổng hệ số $k = a + b$!',
       })
     } else if (mode === 3) {
@@ -1213,8 +1274,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(ans)],
         hint: `Dùng công thức siêu tốc: $T_{\\min} = ${k}z_I^2 + \\frac{${a * b}}{${k}}AB^2$.`,
         solutionSteps: [
-          `Tâm tỉ cự $I(${ix}; ${iy}; ${iz})$, $AB^2 = ${3 * k * k}$.`,
-          `$T_{\\min} = ${k}\\cdot ${iz}^2 + \\frac{${a * b}}{${k}}\\cdot ${3 * k * k} = \\mathbf{${ans}}$.`,
+          `**Bước 1 (Tìm tâm tỉ cự $I$):** Chọn $I$ thỏa $\\overrightarrow{IA} + ${b === 1 ? '' : b}\\overrightarrow{IB} = \\vec{0} \\implies I = \\dfrac{A + ${b}B}{${k}} = (${ix}; ${iy}; ${iz})$.`,
+          `**Bước 2 (Chèn điểm $I$ tách hằng số):** $T = ${k}MI^2 + \\big(IA^2 + ${b === 1 ? '' : b}IB^2\\big) = ${k}MI^2 + \\dfrac{${a * b}}{${k}}AB^2$ với $AB^2 = ${3 * k * k}$.`,
+          `**Bước 3 (Tìm $MI_{\\min}$ với $M \\in (Oxy)$):** $MI_{\\min} = d(I,(Oxy)) = |z_I| = ${iz} \\implies T_{\\min} = ${k}\\cdot ${iz}^2 + \\dfrac{${a * b}}{${k}}\\cdot ${3 * k * k} = \\mathbf{${ans}}$.`,
         ],
         quickTrick: 'Công thức 10 giây không cần tính riêng $IA, IB$!',
       })
@@ -1235,7 +1297,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(sumC),
         acceptedAnswers: [String(sumC)],
         hint: '$C = 3G - A - B$, suy ra $S_C = 3S_G - S_A - S_B$.',
-        solutionSteps: [`$S_C = 3(${gx + gy + gz}) - (${ax + ay + az}) - (${bx + by + bz}) = \\mathbf{${sumC}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Công thức trọng tâm tam giác):** $G = \\dfrac{A + B + C}{3} \\implies C = 3G - A - B$.`,
+          `**Bước 2 (Tính tọa độ $C$ hoặc tính thẳng tổng tọa độ):** $S_C = 3S_G - S_A - S_B = 3(${gx + gy + gz}) - (${ax + ay + az}) - (${bx + by + bz}) = \\mathbf{${sumC}}$.`,
+        ],
         quickTrick: 'Mẹo 3 giây: Tính thẳng tổng tọa độ $S_C = 3S_G - S_A - S_B$!',
       })
     }
@@ -1282,7 +1347,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(dQ, 2),
         acceptedAnswers: accNum(dQ, 2),
         hint: `Nhóm $[${start};${start + h}):${f1}, [${start + h};${start + 2 * h}):${f2}, [${start + 2 * h};${start + 3 * h}):${f3}, [${start + 3 * h};${start + 4 * h}):${f4}, [${start + 4 * h};${start + 5 * h}):${f5}$. Dùng $Q_k = u_m + \\frac{kn/4 - C}{n_m}h$.`,
-        solutionSteps: [`$Q_1 = ${vnNum(Q1, 3)},\\ Q_3 = ${vnNum(Q3, 3)} \\Rightarrow \\Delta_Q \\approx \\mathbf{${vnNum(dQ, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tìm $Q_1$ ứng với vị trí $\\frac{n}{4} = 10$):** Tần số tích lũy nhóm 1 là $C_1 = ${f1} < 10 \\le ${f1 + f2}$ nên $Q_1$ nằm ở nhóm 2 $[${start + h}; ${start + 2 * h})$:\n$$Q_1 = ${start + h} + \\dfrac{10 - ${f1}}{${f2}}\\cdot ${h} = ${vnNum(Q1, 3)}$$`,
+          `**Bước 2 (Tìm $Q_3$ ứng với vị trí $\\frac{3n}{4} = 30$):** Dùng cùng công thức nội suy $Q_3 = u_m + \\dfrac{30 - C}{n_m}\\cdot h = ${vnNum(Q3, 3)}$.`,
+          `**Bước 3 (Tính khoảng tứ phân vị $\\Delta_Q$):** $\\Delta_Q = Q_3 - Q_1 = ${vnNum(Q3, 3)} - ${vnNum(Q1, 3)} \\approx \\mathbf{${vnNum(dQ, 2)}}$.`,
+        ],
         quickTrick: 'Luôn kiểm tra kỹ tần số tích lũy trước nhóm chứa $Q_1, Q_3$!',
       })
     } else if (mode === 1) {
@@ -1305,7 +1374,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(s2, 2),
         acceptedAnswers: accNum(s2, 2),
         hint: 'Bấm Casio `MENU 6 → 1` (bật Frequency) đọc **$\\sigma_x^2$**!',
-        solutionSteps: [`$\\bar{x} = ${vnNum(mean, 2)} \\Rightarrow s^2 = \\sigma_x^2 \\approx \\mathbf{${vnNum(s2, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Lấy giá trị đại diện $c_i$ mỗi nhóm):** Trung điểm các nhóm là $${mids.join(', ')}$.`,
+          `**Bước 2 (Tính số trung bình $\\bar{x}$):** $\\bar{x} = \\dfrac{1}{${n}}\\sum c_i n_i = ${vnNum(mean, 2)}$.`,
+          `**Bước 3 (Áp dụng công thức phương sai):** $s^2 = \\dfrac{1}{${n}}\\sum c_i^2 n_i - (\\bar{x})^2 \\approx \\mathbf{${vnNum(s2, 2)}}$ *(bấm Casio \`MENU 6 → 1\` đọc mục $\\sigma_x^2$)*.`,
+        ],
         quickTrick: 'Đọc $\\sigma_x^2$ (chia $n$), KHÔNG đọc $s_x^2$!',
       })
     } else if (mode === 2) {
@@ -1328,7 +1401,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(sd, 2),
         acceptedAnswers: accNum(sd, 2),
         hint: 'Bấm Casio `MENU 6 → 1` đọc **$\\sigma_x$**!',
-        solutionSteps: [`Độ lệch chuẩn $s = \\sigma_x \\approx \\mathbf{${vnNum(sd, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Lấy giá trị đại diện $c_i$ và tính trung bình):** Trung điểm mỗi nhóm là $${mids.join(', ')}$ $\\implies \\bar{x} = ${vnNum(mean, 2)}$.`,
+          `**Bước 2 (Tính phương sai rồi lấy căn bậc 2):** $s = \\sqrt{s^2} = \\sqrt{\\dfrac{1}{${n}}\\sum c_i^2 n_i - (\\bar{x})^2} \\approx \\mathbf{${vnNum(sd, 2)}}$ *(Casio đọc $\\sigma_x$)*.`,
+        ],
         quickTrick: 'Cảnh báo đỏ: Đọc $\\sigma_x$, KHÔNG đọc $s_x$!',
       })
     } else {
@@ -1346,7 +1422,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(R),
         acceptedAnswers: [String(R)],
         hint: '$R = u_{\\text{cuối}} - u_{\\text{đầu}}$ (KHÔNG trừ giá trị đại diện!).',
-        solutionSteps: [`$R = ${u1 + 5 * h} - ${u1} = \\mathbf{${R}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Nhắc định nghĩa):** Khoảng biến thiên của mẫu ghép nhóm là hiệu giữa **đầu mút phải nhóm cuối** và **đầu mút trái nhóm đầu**: $R = u_{\\text{cuối}} - u_{\\text{đầu}}$.`,
+          `**Bước 2 (Thay số):** $R = ${u1 + 5 * h} - ${u1} = \\mathbf{${R}}$.`,
+        ],
         quickTrick: 'Bẫy phổ biến: Trừ hiệu giá trị đại diện ($4h$) thay vì 2 đầu mút ($5h$)!',
       })
     }
@@ -1378,7 +1457,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(ans),
         acceptedAnswers: [String(ans)],
         hint: `Nguyên hàm $F(x) = ${p === 1 ? '' : p}x^3 ${signExpr(q, 'x^2')} + ${r}x$. Tính $F(${hi}) - F(${lo})$.`,
-        solutionSteps: [`$I = \\left.(${p === 1 ? '' : p}x^3 ${signExpr(q, 'x^2')} + ${r}x)\\right|_{${lo}}^{${hi}} = ${F(hi)} - (${F(lo)}) = \\mathbf{${ans}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tìm nguyên hàm $F(x)$ từng số hạng):** Dùng $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1}$ ta được:\n$$F(x) = ${p === 1 ? '' : p}x^3 ${signExpr(q, 'x^2')} + ${r}x$$`,
+          `**Bước 2 (Thế cận trên trừ cận dưới $F(${hi}) - F(${lo})$):** $F(${hi}) = ${F(hi)}$ và $F(${lo}) = ${F(lo)}$.`,
+          `**Bước 3 (Kết luận):** $I = ${F(hi)} - (${F(lo)}) = \\mathbf{${ans}}$.`,
+        ],
         quickTrick: 'Kiểm tra lại ngay bằng phím `∫` trên Casio trong 3 giây!',
       })
     } else if (mode === 1) {
@@ -1399,7 +1482,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(ans),
         acceptedAnswers: [String(ans)],
         hint: `Tách tuyến tính: $${c1}\\int_1^4 f(x)\\,dx - ${c2}\\int_1^4 g(x)\\,dx$.`,
-        solutionSteps: [`$I = ${c1}(${I1}) - ${c2}(${I2}) = \\mathbf{${ans}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tách tích phân theo tính chất tuyến tính):**\n$$I = ${c1}\\int_1^4 f(x)\\,dx - ${c2}\\int_1^4 g(x)\\,dx$$`,
+          `**Bước 2 (Thay giá trị đề bài đã cho):** $I = ${c1}\\cdot(${I1}) - ${c2}\\cdot(${I2}) = ${c1 * I1} - (${c2 * I2}) = \\mathbf{${ans}}$.`,
+        ],
         quickTrick: 'Chú ý nếu đề đảo cận $\\int_4^1$ thì phải đổi dấu trước khi thế!',
       })
     } else if (mode === 2) {
@@ -1423,8 +1509,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(y1)],
         hint: `Mẹo không cần tìm $C$: $F(${x1}) = F(${x0}) + \\int_{${x0}}^{${x1}} f(x)\\,dx$!`,
         solutionSteps: [
-          `$F(x) = ${k / 2}x^2 + ${m}x + C$. Từ $F(${x0}) = ${y0} \\Rightarrow C = ${C}$.`,
-          `$F(${x1}) = ${k / 2}(${x1})^2 + ${m}(${x1}) + (${C}) = \\mathbf{${y1}}$.`,
+          `**Bước 1 (Tìm họ nguyên hàm $F(x)$):** $F(x) = \\int (${k}x + ${m})\\,dx = ${k / 2}x^2 + ${m}x + C$.`,
+          `**Bước 2 (Tìm hằng số $C$ từ điều kiện $F(${x0}) = ${y0}$):** Thay $x = ${x0}$ ta có $${k / 2}(${x0})^2 + ${m}(${x0}) + C = ${y0} \\implies C = ${C}$.`,
+          `**Bước 3 (Tính $F(${x1})$):** $F(${x1}) = ${k / 2}(${x1})^2 + ${m}(${x1}) + (${C}) = \\mathbf{${y1}}$.`,
         ],
         quickTrick: 'Công thức bấm Casio 3 giây: $F(b) = F(a) + \\int_a^b f(x)\\,dx$!',
       })
@@ -1444,7 +1531,8 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(ans, 2),
         hint: 'Nhớ $\\int \\frac{1}{x^2}\\,dx = -\\frac{1}{x} + C$ (đừng nhầm dấu cộng!).',
         solutionSteps: [
-          `$I = \\left.\\left(x^2 - \\frac{${a}}{x}\\right)\\right|_1^2 = \\left(4 - \\frac{${a}}{2}\\right) - (1 - ${a}) = 3 + \\frac{${a}}{2} = \\mathbf{${vnNum(ans, 2)}}$.`,
+          `**Bước 1 (Tìm nguyên hàm $F(x)$):** Dùng $\\int 2x\\,dx = x^2$ và $\\int \\dfrac{1}{x^2}\\,dx = -\\dfrac{1}{x}$ ta được $F(x) = x^2 - \\dfrac{${a}}{x}$.`,
+          `**Bước 2 (Thế cận trên $x = 2$ trừ cận dưới $x = 1$):**\n$$I = F(2) - F(1) = \\left(2^2 - \\dfrac{${a}}{2}\\right) - \\left(1^2 - \\dfrac{${a}}{1}\\right) = 3 + \\dfrac{${a}}{2} = \\mathbf{${vnNum(ans, 2)}}$$`,
         ],
         quickTrick: 'Bẫy dấu cực phổ biến: $\\int \\frac{1}{x^2}dx = -\\frac{1}{x}$!',
       })
@@ -1477,7 +1565,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(area, 2),
         acceptedAnswers: accNum(area, 2),
         hint: 'Dùng công thức siêu tốc $S = \\frac{|a|(x_2 - x_1)^3}{6}$.',
-        solutionSteps: [`$S = \\frac{1\\cdot (${span})^3}{6} \\approx \\mathbf{${vnNum(area, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tìm 2 hoành độ giao điểm làm cận):** Giải $-x^2 ${signExpr(fB, 'x')} ${signExpr(fC)} = ${k} \\iff x^2 ${signExpr(-fB, 'x')} ${signExpr(k - fC)} = 0 \\iff x_1 = ${x1},\\; x_2 = ${x2}$.`,
+          `**Bước 2 (Lập tích phân diện tích):** $S = \\int_{${x1}}^{${x2}} \\big|(-x^2 ${signExpr(fB, 'x')} ${signExpr(fC)}) - ${k}\\big|\\,dx$.`,
+          `**Bước 3 (Tính tích phân / Áp công thức Parabol):** $S = \\dfrac{|a|}{6}(x_2 - x_1)^3 = \\dfrac{1\\cdot (${span})^3}{6} \\approx \\mathbf{${vnNum(area, 2)}}$.`,
+        ],
         quickTrick: 'Diện tích giữa parabol và đường thẳng luôn là $\\frac{|a|}{6}|x_2 - x_1|^3$!',
       })
     } else if (mode === 1) {
@@ -1496,7 +1588,10 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(dist, 2),
         unit: 'm',
         hint: 'Dùng nhanh $S = \\frac{v_0^2}{2a}$.',
-        solutionSteps: [`Dừng khi $t = \\frac{${v0}}{${decel}} \\Rightarrow S = \\frac{${v0}^2}{2\\cdot ${decel}} \\approx \\mathbf{${vnNum(dist, 2)}\\text{ m}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tìm thời điểm xe dừng hẳn):** Xe dừng khi $v(t) = 0 \\iff -${decel}t + ${v0} = 0 \\iff t = \\dfrac{${v0}}{${decel}}\\text{ s}$.`,
+          `**Bước 2 (Tích phân vận tốc tính quãng đường):**\n$$S = \\int_0^{${v0}/${decel}} (-${decel}t + ${v0})\\,dt = \\left[-\\dfrac{${decel}}{2}t^2 + ${v0}t\\right]_0^{${v0}/${decel}} = \\dfrac{${v0}^2}{2\\cdot ${decel}} \\approx \\mathbf{${vnNum(dist, 2)}\\text{ m}}$$`,
+        ],
         quickTrick: 'Mẹo 3 giây: $S = v_0^2 / (2a)$!',
       })
     } else if (mode === 2) {
@@ -1515,7 +1610,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(kCoef),
         acceptedAnswers: [String(kCoef)],
         hint: '$V = \\pi\\int_0^c [f(x)]^2\\,dx$.',
-        solutionSteps: [`$k = \\int_0^{${c}} (${a}x + ${b})\\,dx = \\mathbf{${kCoef}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Áp công thức thể tích tròn xoay quanh $Ox$):** $V = \\pi\\int_0^{${c}} \\big[\\sqrt{${a}x + ${b}}\\big]^2\\,dx = \\pi\\int_0^{${c}} (${a}x + ${b})\\,dx$.`,
+          `**Bước 2 (Tính tích phân tìm hệ số $k$):** $k = \\left[\\dfrac{${a}}{2}x^2 + ${b}x\\right]_0^{${c}} = ${a / 2}\\cdot ${c}^2 + ${b}\\cdot ${c} = \\mathbf{${kCoef}}$.`,
+        ],
         quickTrick: 'Không quên bình phương $f(x)$ và hệ số $\\pi$!',
       })
     } else {
@@ -1538,8 +1636,9 @@ function buildGrade12Bank(): MasterProblem[] {
         unit: 'm',
         hint: `Tách tích phân $\\int_0^{${T}} |v(t)|\\,dt$ tại hai mốc đổi chiều $t = ${t1}$ và $t = ${t2}$!`,
         solutionSteps: [
-          `$v(t) = 0 \\Leftrightarrow t = ${t1},\\ t = ${t2}$.`,
-          `$S = |s(${t1})-s(0)| + |s(${t2})-s(${t1})| + |s(${T})-s(${t2})| = \\mathbf{${totalDist}\\text{ m}}$.`,
+          `**Bước 1 (Tìm các mốc đổi chiều chuyển động):** Giải $v(t) = 0 \\iff 3(t - ${t1})(t - ${t2}) = 0 \\iff t = ${t1}$ và $t = ${t2}$ (đều nằm trong $[0; ${T}]$).`,
+          `**Bước 2 (Tìm nguyên hàm $s(t)$):** $s(t) = t^3 - ${1.5 * (t1 + t2)}t^2 + ${3 * t1 * t2}t$.`,
+          `**Bước 3 (Cộng trị tuyệt đối 3 chặng — tránh âm dấu):**\n$$S = |s(${t1}) - s(0)| + |s(${t2}) - s(${t1})| + |s(${T}) - s(${t2})| = \\mathbf{${totalDist}\\text{ m}}$$`,
         ],
         quickTrick: 'Bấm thẳng `∫(Abs(v(X)), 0, ' + T + ')` trên Casio tránh mọi bẫy đổi chiều!',
       })
@@ -1570,7 +1669,10 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(rCircle)],
         unit: 'km',
         hint: 'Tính $d = d(I, (P)) = \\frac{|2x_I - 2y_I + z_I + D|}{3}$ rồi $r = \\sqrt{R^2 - d^2}$.',
-        solutionSteps: [`$d(I,(P)) = ${dVal} \\Rightarrow r = \\sqrt{${R}^2 - ${dVal}^2} = \\mathbf{${rCircle}\\text{ km}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tính khoảng cách từ tâm $I(${ix}; ${iy}; ${iz})$ đến mặt phẳng $(P)$):**\n$$d = \\dfrac{|2(${ix}) - 2(${iy}) + (${iz}) ${signExpr(D)}|}{\\sqrt{2^2 + (-2)^2 + 1^2}} = \\dfrac{${3 * dVal}}{3} = ${dVal}\\text{ km}$$`,
+          `**Bước 2 (Áp dụng Pytago $R^2 = d^2 + r^2$ tìm bán kính giao tuyến):**\n$$r = \\sqrt{R^2 - d^2} = \\sqrt{${R}^2 - ${dVal}^2} = \\mathbf{${rCircle}\\text{ km}}$$`,
+        ],
         quickTrick: 'Pytago kinh điển mặt cầu: $R^2 = d^2 + r^2$!',
       })
     } else if (mode === 1) {
@@ -1589,7 +1691,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(minLen, 2),
         acceptedAnswers: accNum(minLen, 2),
         hint: 'Cùng phía $(Oxy)$: cộng cao độ $(z_A + z_B)^2$!',
-        solutionSteps: [`$A'B = \\sqrt{${dx}^2 + ${dy}^2 + (${zA}+${zB})^2} \\approx \\mathbf{${vnNum(minLen, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Kiểm tra vị trí & lấy điểm đối xứng):** Vì $z_A = ${zA} > 0$ và $z_B = ${zB} > 0$ nên $A, B$ nằm **cùng phía** mặt phẳng $(Oxy): z = 0$. Lấy điểm $A'(0; 0; -${zA})$ đối xứng với $A$ qua $(Oxy)$.`,
+          `**Bước 2 (Biến đổi bất đẳng thức tam giác):** Mọi $M \\in (Oxy)$ đều có $MA = MA' \\implies MA + MB = MA' + MB \\ge A'B$.`,
+          `**Bước 3 (Tính độ dài đoạn $A'B$):** $A'B = \\sqrt{(${dx}-0)^2 + (${dy}-0)^2 + (${zB} - (-${zA}))^2} = \\sqrt{${dx * dx + dy * dy + (zA + zB) ** 2}} \\approx \\mathbf{${vnNum(minLen, 2)}}$.`,
+        ],
         quickTrick: 'Cùng phía cộng cao độ, khác phía trừ cao độ!',
       })
     } else if (mode === 2) {
@@ -1608,7 +1714,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(distVal),
         acceptedAnswers: [String(distVal)],
         hint: '$d(M, (P)) = \\frac{|x_M - 2y_M + 2z_M + D|}{\\sqrt{1^2 + (-2)^2 + 2^2}}$.',
-        solutionSteps: [`$d = \\frac{${3 * distVal}}{3} = \\mathbf{${distVal}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Thay tọa độ $M(${mx}; ${my}; ${mz})$ vào tử số và tính độ dài pháp tuyến $|\\vec{n}|$):** Tử số $= |1(${mx}) - 2(${my}) + 2(${mz}) ${signExpr(D)}| = ${3 * distVal}$; mẫu số $= \\sqrt{1^2 + (-2)^2 + 2^2} = 3$.`,
+          `**Bước 2 (Chia tử cho mẫu):** $d(M, (P)) = \\dfrac{${3 * distVal}}{3} = \\mathbf{${distVal}}$.`,
+        ],
         quickTrick: 'Đừng quên chia cho $|\\vec{n}| = \\sqrt{a^2+b^2+c^2}$!',
       })
     } else {
@@ -1628,7 +1737,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(vol, 2),
         acceptedAnswers: accNum(vol, 2),
         hint: 'Tứ diện vuông $OABC$ có thể tích $V = \\frac{1}{6}|abc|$.',
-        solutionSteps: [`$OA = ${a},\\ OB = ${b},\\ OC = ${c} \\Rightarrow V = \\frac{1}{6}\\cdot ${a}\\cdot ${b}\\cdot ${c} = \\mathbf{${vnNum(vol, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Đọc 3 giao điểm trên 3 trục tọa độ):** Từ phương trình đoạn chắn $\\dfrac{x}{${a}} + \\dfrac{y}{${b}} + \\dfrac{z}{${c}} = 1$ suy ra $A(${a};0;0),\\; B(0;${b};0),\\; C(0;0;${c})$, nên $OA = ${a},\\; OB = ${b},\\; OC = ${c}$ đôi một vuông góc.`,
+          `**Bước 2 (Tính thể tích tứ diện vuông $OABC$):** $V = \\dfrac{1}{6}\\cdot OA\\cdot OB\\cdot OC = \\dfrac{1}{6}\\cdot ${a}\\cdot ${b}\\cdot ${c} = \\mathbf{${vnNum(vol, 2)}}$.`,
+        ],
         quickTrick: 'Tứ diện có 3 cạnh đôi một vuông góc tại $O$ luôn có $V = \\frac{1}{6}abc$!',
       })
     }
@@ -1670,7 +1782,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(ans, 2),
         hint: '$P(A|B) = \\frac{P(A)P(B|A)}{P(A)P(B|A) + P(\\bar{A})P(B|\\bar{A})}$.',
         solutionSteps: [
-          `$P(B) = ${vnNum(pB, 5)} \\Rightarrow P(A|B) = \\frac{${vnNum(pA * pBA, 5)}}{${vnNum(pB, 5)}} \\approx \\mathbf{${vnNum(ans, 2)}}$.`,
+          `**Bước 1 (Tóm tắt các nhánh xác suất):** $P(A) = ${vnNum(pA, 2)}$ (mắc bệnh), $P(\\bar{A}) = ${vnNum(1 - pA, 2)}$ (khỏe); $P(B|A) = ${vnNum(pBA, 2)}$, $P(B|\\bar{A}) = ${vnNum(pBNotA, 2)}$.`,
+          `**Bước 2 (Tính xác suất toàn phần dương tính $P(B)$):** $P(B) = ${vnNum(pA, 2)}\\cdot ${vnNum(pBA, 2)} + ${vnNum(1 - pA, 2)}\\cdot ${vnNum(pBNotA, 2)} = ${vnNum(pB, 5)}$.`,
+          `**Bước 3 (Áp dụng công thức Bayes):** $P(A|B) = \\dfrac{P(A)P(B|A)}{P(B)} = \\dfrac{${vnNum(pA * pBA, 5)}}{${vnNum(pB, 5)}} \\approx \\mathbf{${vnNum(ans, 2)}}$.`,
         ],
         quickTrick: 'Lấy tích nhánh cần tìm chia cho TỔNG tích các nhánh cùng cho kết quả Dương tính!',
       })
@@ -1692,7 +1806,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: vnNum(ans, 2),
         acceptedAnswers: accNum(ans, 2),
         hint: 'Chia nhánh Máy I hỏng cho tổng xác suất hỏng.',
-        solutionSteps: [`$P(H) = ${vnNum(pDef, 5)} \\Rightarrow P(M_1|H) \\approx \\mathbf{${vnNum(ans, 2)}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tính tổng xác suất lấy trúng sản phẩm hỏng $P(H)$):** $P(H) = ${vnNum(p1, 2)}\\cdot ${vnNum(d1, 2)} + ${vnNum(p2, 2)}\\cdot ${vnNum(d2, 2)} = ${vnNum(pDef, 5)}$.`,
+          `**Bước 2 (Áp dụng công thức Bayes cho Máy I):** $P(M_1|H) = \\dfrac{${vnNum(p1 * d1, 5)}}{${vnNum(pDef, 5)}} \\approx \\mathbf{${vnNum(ans, 2)}}$.`,
+        ],
         quickTrick: 'Vẽ nhanh sơ đồ cây 2 tầng không bao giờ nhầm công thức!',
       })
     } else {
@@ -1713,7 +1830,9 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: accNum(pBothRed, 2),
         hint: '$P(A\\cap B) = P(A)\\cdot P(B|A) = \\frac{r}{r+b}\\cdot\\frac{r-1}{r+b-1}$.',
         solutionSteps: [
-          `$P = \\frac{${r}}{${tot}} \\cdot \\frac{${r - 1}}{${tot - 1}} \\approx \\mathbf{${vnNum(pBothRed, 2)}}$.`,
+          `**Bước 1 (Xác suất lần 1 rút bi đỏ):** Trong hộp có $${r} + ${b} = ${tot}$ bi nên $P(\\text{lần 1 đỏ}) = \\dfrac{${r}}{${tot}}$.`,
+          `**Bước 2 (Xác suất lần 2 rút bi đỏ — không hoàn lại):** Sau khi lấy 1 bi đỏ ra ngoài, hộp còn $${r - 1}$ bi đỏ trên tổng $${tot - 1}$ bi nên $P(\\text{lần 2 đỏ} | \\text{lần 1 đỏ}) = \\dfrac{${r - 1}}{${tot - 1}}$.`,
+          `**Bước 3 (Nhân hai xác suất):** $P = \\dfrac{${r}}{${tot}} \\cdot \\dfrac{${r - 1}}{${tot - 1}} \\approx \\mathbf{${vnNum(pBothRed, 2)}}$.`,
         ],
         quickTrick: 'Không hoàn lại nên mẫu số lần 2 giảm đi $1$!',
       })
@@ -1741,7 +1860,11 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(count),
         acceptedAnswers: [String(count)],
         hint: 'Cơ số $1/2 < 1$ nhớ **đổi chiều** và giữ ĐKXĐ $x > c$!',
-        solutionSteps: [`$${c} < x \\le ${c + count} \\Rightarrow$ có **$${count}$** nghiệm nguyên.`],
+        solutionSteps: [
+          `**Bước 1 (Điều kiện xác định của logarit):** Biểu thức trong $\\log$ phải dương: $x - ${c} > 0 \\iff x > ${c}$.`,
+          `**Bước 2 (Giải BPT — NHỚ ĐẢO CHIỀU vì cơ số $\\frac{1}{2} < 1$):**\n$$x - ${c} \\le \\left(\\dfrac{1}{2}\\right)^{-${k}} = 2^{${k}} = ${count} \\iff x \\le ${c + count}$$`,
+          `**Bước 3 (Kết hợp ĐK & đếm số nguyên):** $${c} < x \\le ${c + count} \\implies x \\in \\{${c + 1}; ${c + 2}; \\dots; ${c + count}\\}$ gồm **$${count}$ nghiệm nguyên**.`,
+        ],
         quickTrick: 'Đừng quên cả 2 điều kiện: Đổi chiều dấu BPT và ĐKXĐ $x > c$!',
       })
     } else if (mode === 1) {
@@ -1761,7 +1884,11 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(tNeed)],
         unit: 'ngày',
         hint: `$\\frac{1}{${factor}} = \\left(\\frac{1}{2}\\right)^{${nHalf}} \\Rightarrow t = ${nHalf}T$.`,
-        solutionSteps: [`$t = ${nHalf} \\times ${T} = \\mathbf{${tNeed}}$ ngày.`],
+        solutionSteps: [
+          `**Bước 1 (Lập phương trình bán rã):** $m(t) = m_0\\left(\\dfrac{1}{2}\\right)^{t/T} = \\dfrac{1}{${factor}}m_0$.`,
+          `**Bước 2 (Đưa cùng cơ số $\\frac{1}{2}$):** Vì $\\dfrac{1}{${factor}} = \\left(\\dfrac{1}{2}\\right)^{${nHalf}}$ nên $\\dfrac{t}{T} = ${nHalf}$.`,
+          `**Bước 3 (Tính thời gian $t$):** $t = ${nHalf}\\cdot T = ${nHalf} \\times ${T} = \\mathbf{${tNeed}}$ ngày.`,
+        ],
         quickTrick: 'Còn $1/2^k$ thì mất đúng $k$ chu kỳ bán rã!',
       })
     } else if (mode === 2) {
@@ -1780,7 +1907,11 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(nYears)],
         unit: 'năm',
         hint: `$n \\ge \\log_{${vnNum(1 + r / 100, 2)}}(${mult})$, làm tròn LÊN.`,
-        solutionSteps: [`$n \\ge ${vnNum(Math.log(mult) / Math.log(1 + r / 100), 2)} \\Rightarrow n = \\mathbf{${nYears}}$ năm.`],
+        solutionSteps: [
+          `**Bước 1 (Lập bất phương trình lãi kép):** Cần $P\\left(1 + ${vnNum(r / 100, 2)}\\right)^n \\ge ${mult}P \\iff (${vnNum(1 + r / 100, 2)})^n \\ge ${mult}$.`,
+          `**Bước 2 (Lấy logarit hai vế tìm $n$):** $n \\ge \\log_{${vnNum(1 + r / 100, 2)}}(${mult}) \\approx ${vnNum(Math.log(mult) / Math.log(1 + r / 100), 2)}$.`,
+          `**Bước 3 (Làm tròn LÊN lấy số năm nguyên ít nhất):** Chọn $n = \\mathbf{${nYears}}$ năm.`,
+        ],
         quickTrick: 'Quy tắc 72 kiểm tra nhanh thời gian gấp đôi: $n \\approx 72 / r$!',
       })
     } else {
@@ -1800,7 +1931,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(xSol),
         acceptedAnswers: [String(xSol)],
         hint: `Đưa về cùng cơ số 2: $${a === 1 ? '' : a}x + ${b} = ${c}$.`,
-        solutionSteps: [`$${a === 1 ? '' : a}x + ${b} = ${c} \\Leftrightarrow x = \\mathbf{${xSol}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Đưa hai vế về cùng cơ số 2):** $2^{${a === 1 ? '' : a}x + ${b}} = 2^{${c}}$.`,
+          `**Bước 2 (Cho hai số mũ bằng nhau & giải $x$):** $${a === 1 ? '' : a}x + ${b} = ${c} \\iff ${a === 1 ? '' : a}x = ${c - b} \\iff x = \\mathbf{${xSol}}$.`,
+        ],
         quickTrick: 'Kiểm tra nhanh bằng `SHIFT SOLVE` trên Casio!',
       })
     }
@@ -1830,7 +1964,10 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(both)],
         unit: 'học sinh',
         hint: '$|A\\cap B| = |A| + |B| - (N - \\text{không học})$. ',
-        solutionSteps: [`$|A\\cap B| = ${mathSet} + ${engSet} - (${total} - ${neither}) = \\mathbf{${both}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Tính số bạn học ít nhất 1 CLB):** $|A \\cup B| = ${total} - ${neither} = ${total - neither}$ học sinh.`,
+          `**Bước 2 (Áp dụng bao hàm – loại trừ tìm phần giao):** $|A \\cap B| = |A| + |B| - |A \\cup B| = ${mathSet} + ${engSet} - ${total - neither} = \\mathbf{${both}}$ học sinh.`,
+        ],
         quickTrick: 'Công thức bao hàm–loại trừ ăn điểm nhanh ở Phần 3 V-ACT!',
       })
     } else if (mode === 1) {
@@ -1850,7 +1987,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(sn),
         acceptedAnswers: [String(sn)],
         hint: '$S_n = \\frac{n[2u_1 + (n-1)d]}{2}$.',
-        solutionSteps: [`$S_{${n}} = \\frac{${n}[2\\cdot ${u1} + ${n - 1}\\cdot ${d}]}{2} = \\mathbf{${sn}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Viết công thức tổng $n$ số hạng đầu cấp số cộng):** $S_n = \\dfrac{n[2u_1 + (n - 1)d]}{2}$.`,
+          `**Bước 2 (Thay $u_1 = ${u1},\\; d = ${d},\\; n = ${n}$):** $S_{${n}} = \\dfrac{${n}[2\\cdot ${u1} + (${n} - 1)\\cdot ${d}]}{2} = \\mathbf{${sn}}$.`,
+        ],
         quickTrick: 'Kiểm tra nhanh bằng phím tổng `Σ` trên Casio!',
       })
     } else if (mode === 2) {
@@ -1870,7 +2010,10 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(un),
         acceptedAnswers: [String(un)],
         hint: '$u_n = u_1 \\cdot q^{n-1}$ (cẩn thận mũ $n - 1$, không phải $n$!).',
-        solutionSteps: [`$u_{${n}} = ${u1} \\cdot ${q}^{${n - 1}} = \\mathbf{${un}}$.`],
+        solutionSteps: [
+          `**Bước 1 (Viết công thức số hạng tổng quát cấp số nhân):** $u_n = u_1\\cdot q^{n - 1}$.`,
+          `**Bước 2 (Thay $u_1 = ${u1},\\; q = ${q},\\; n = ${n}$):** $u_{${n}} = ${u1}\\cdot ${q}^{${n} - 1} = ${u1}\\cdot ${q}^{${n - 1}} = \\mathbf{${un}}$.`,
+        ],
         quickTrick: 'Bẫy phổ biến: Nhầm mũ $q^n$ thay vì $q^{n-1}$!',
       })
     } else {
@@ -1890,7 +2033,10 @@ function buildGrade12Bank(): MasterProblem[] {
         acceptedAnswers: [String(comb)],
         unit: 'cách',
         hint: `Không phân biệt thứ tự dùng tổ hợp $C_{${n}}^{${k}}$.`,
-        solutionSteps: [`Số cách chọn: $C_{${n}}^{${k}} = \\mathbf{${comb}}$ cách.`],
+        solutionSteps: [
+          `**Bước 1 (Nhận diện Tổ hợp hay Chỉnh hợp):** Chọn nhóm $${k}$ bạn **không phân biệt chức vụ/thứ tự** nên dùng tổ hợp $C_n^k$.`,
+          `**Bước 2 (Tính $C_{${n}}^{${k}}$):** $C_{${n}}^{${k}} = \\dfrac{${n}!}{${k}!(${n - k})!} = \\mathbf{${comb}}$ cách.`,
+        ],
         quickTrick: 'Không có chức vụ/thứ tự $\\to C_n^k$; có chức vụ (Lớp trưởng, Lớp phó) $\\to A_n^k$!',
       })
     }
