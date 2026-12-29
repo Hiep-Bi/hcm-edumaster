@@ -306,17 +306,26 @@ function buildGrade9RealVdc(): MasterProblem[] {
     })
   }
 
-  // --- 15 NGỮ VĂN 9 TS10 TP.HCM (2024–2026) ---
+  // --- 15 NGỮ VĂN 9 TS10 TP.HCM (2024–2026) · 100% UNIQUE ---
   const van9Seeds = [
     { q: '**(Đề chính thức TS10 TP.HCM 06/06/2024)** Trong câu văn về hành trình “Tuổi trẻ vì biển, đảo quê hương”, cụm từ đặt trong dấu ngoặc đơn hoặc giữa hai dấu gạch ngang *(“vùng biển, đảo thiêng liêng của Tổ quốc”)* đóng vai trò là thành phần biệt lập nào?', ok: 'Thành phần phụ chú', bad: ['Thành phần tình thái', 'Thành phần cảm thán', 'Thành phần gọi – đáp'], tip: 'Thành phần phụ chú dùng để giải thích, bổ sung chi tiết cho bộ phận đứng trước, thường đặt trong dấu ngoặc đơn hoặc gạch ngang.' },
     { q: '**(Đề chính thức TS10 TP.HCM 06/06/2024 · NLXH)** Chủ đề *“Biết nghĩ bằng con tim”* đòi hỏi bài viết band 9–10đ phải đạt được chiều sâu lập luận nào sau đây?', ok: 'Kết hợp hài hòa giữa sự thấu cảm nhân hậu (con tim) với sự tỉnh táo, đúng đắn của lý trí (biết nghĩ)', bad: ['Chỉ hành động theo cảm xúc nhất thời, bỏ qua lý trí', 'Sống lạnh lùng, tính toán thiệt hơn mọi việc', 'Chỉ kể lại câu chuyện cá nhân mà không rút ra bài học'], tip: 'Chìa khóa ăn 9–10đ đề Văn TP.HCM: luôn phân tích cả 2 vế (“biết nghĩ” = lý trí + “con tim” = lòng trắc ẩn) và mở rộng phản đề!' },
     { q: '**(Đề chính thức TS10 TP.HCM 06/06/2025 · NLXH)** Chủ đề *“Biết đọc – biết nhận ra các giá trị tốt đẹp đang bị che lấp – là một biểu hiện của sự trưởng thành”* gắn chặt nhất với năng lực thực tiễn nào của học sinh hiện nay?', ok: 'Tư duy phản biện, biết chọn lọc thông tin đúng giữa tin giả & tìm thấy giá trị nhân văn sâu sắc', bad: ['Đọc thật nhanh lướt qua tiêu đề trên mạng xã hội', 'Tin tuyệt đối vào mọi bình luận nhiều lượt thích', 'Tránh xa hoàn toàn sách báo và công nghệ'], tip: 'Dẫn chứng sắc bén ăn điểm tối đa 2025–2026: phân biệt thông tin thật–giả trên mạng xã hội, nhìn thấy vẻ đẹp thầm lặng của những người lao động xung quanh.' },
     { q: 'Trong đề Văn TS10 TP.HCM cấu trúc 2026–2027 (ngữ liệu ngoài SGK $\\le 1300$ chữ), tổng số điểm của **Phần 1 (Đọc hiểu VBVH + Đoạn 200 chữ)** và **Phần 2 (Đọc hiểu VBTT/NL + Bài văn NLXH)** là:', ok: 'Phần 1: 5,0đ (3đ + 2đ) · Phần 2: 5,0đ (1đ + 4đ)', bad: ['Phần 1: 3,0đ · Phần 2: 7,0đ', 'Phần 1: 4,0đ · Phần 2: 6,0đ', 'Phần 1: 6,0đ · Phần 2: 4,0đ'], tip: 'Thuộc nằm lòng phân bố thời gian TP.HCM: Phần 1 (50 phút) = 5đ; Phần 2 (70 phút) = 5đ!' },
     { q: 'Khi đề Đọc hiểu TS10 TP.HCM hỏi *“Phân tích tác dụng của biện pháp tu từ trong hai dòng thơ”* (1,0 điểm), thí sinh BẮT BUỘC phải có đủ mấy ý để không bị trừ 0,25đ?', ok: 'Đủ 3 ý: (1) Gọi tên + chỉ rõ từ ngữ; (2) Tác dụng nghệ thuật/gợi hình; (3) Tác dụng nội dung/bộc lộ cảm xúc tác giả', bad: ['Chỉ cần gọi đúng tên biện pháp tu từ', 'Chỉ chép lại 2 dòng thơ trong đề', 'Chỉ viết “làm câu thơ hay hơn, sinh động hơn”'], tip: 'Bẫy mất 0,5đ kinh điển: viết “làm câu thơ hay hơn” chung chung mà quên chỉ rõ từ ngữ và nội dung cảm xúc cụ thể!' },
+    { q: '**(Đọc hiểu Văn bản thông tin TS10 TP.HCM)** Trong một văn bản thông tin giới thiệu tuyến Metro số 1 TP.HCM, các **số liệu thống kê** và **sơ đồ trạm dừng** đóng vai trò gì?', ok: 'Tăng tính xác thực, trực quan, giúp người đọc nắm bắt thông tin chính xác và thuyết phục hơn', bad: ['Tạo âm hưởng trữ tình lãng mạn cho bài thơ', 'Thay thế hoàn toàn cho mọi chữ viết trong văn bản', 'Bộc lộ cảm xúc buồn thương của nhân vật trữ tình'], tip: 'Phương tiện phi ngôn ngữ & số liệu trong văn bản thông tin luôn giúp thông tin khách quan, trực quan, dễ tra cứu.' },
+    { q: '**(Viết đoạn văn NLVH 200 chữ · 2,0đ)** Khi đề yêu cầu *“Viết đoạn văn (khoảng 200 chữ) ghi lại cảm nghĩ về một khổ thơ ngoài SGK”*, lỗi nào sau đây làm mất toàn bộ điểm hình thức đoạn văn?', ok: 'Tách bài viết thành 3 đoạn nhỏ có xuống dòng như một bài văn thu nhỏ', bad: ['Mở đoạn giới thiệu tên tác giả, tác phẩm và ấn tượng chung', 'Phân tích từ ngữ, hình ảnh, nhịp thơ tiêu biểu để làm rõ cảm xúc', 'Kết đoạn khái quát thông điệp và dư âm của khổ thơ'], tip: 'Đoạn văn 200 chữ BẮT BUỘC không được xuống dòng giữa chừng (chỉ 1 khối đoạn duy nhất từ chữ đầu đến dấu chấm cuối)!' },
+    { q: '**(Tiếng Việt Đọc hiểu TS10 TP.HCM)** Trong hai câu: *“Những người thợ cầu Ba Son lặng lẽ làm việc xuyên đêm. **Họ** đã dệt nên nhịp cầu nối đôi bờ sông Sài Gòn.”*, từ in đậm thực hiện phép liên kết nào?', ok: 'Phép thế (dùng đại từ “Họ” thay cho cụm danh từ ở câu trước)', bad: ['Phép lặp từ ngữ', 'Phép nối bằng quan hệ từ', 'Phép liệt kê tăng tiến'], tip: 'Đại từ (họ, nó, ấy, đó) thay thế cho danh từ câu trước để tránh lặp từ → Phép thế.' },
+    { q: '**(Biện pháp tu từ Thơ ngoài SGK)** Hai dòng thơ: *“Mồ hôi mẹ rơi mặn nồng trên luống cải / Hóa thành mùa xanh nuôi lớn giấc mơ con”* sử dụng biện pháp tu từ nổi bật nào ở hình ảnh *“mùa xanh”*?', ok: 'Ẩn dụ (chỉ sự sống tươi tốt, thành quả lao động tảo tần của mẹ)', bad: ['Nói giảm nói tránh', 'Chơi chữ đồng âm', 'Đảo ngữ vị ngữ'], tip: 'Lấy sắc màu sự vật (“mùa xanh”) để ngầm chỉ thành quả ngọt lành, hi vọng tươi sáng dựa trên nét tương đồng → Ẩn dụ.' },
+    { q: '**(Bài văn NLXH 4,0đ · Giải quyết vấn đề)** Khi viết bài văn nghị luận xã hội đề xuất giải pháp khắc phục *thói quen trì hoãn trong học tập*, hệ thống giải pháp đạt điểm tối đa theo barem TP.HCM cần thỏa tiêu chí nào?', ok: 'Cụ thể, khả thi, có công cụ/hành động rõ ràng (chia nhỏ mục tiêu, kỹ thuật Pomodoro, kỷ luật tự giác) kèm dẫn chứng thực tế', bad: ['Chỉ hô khẩu hiệu “Chúng ta hãy cố gắng lên!” lặp đi lặp lại', 'Đổ lỗi hoàn toàn cho hoàn cảnh khách quan và nhà trường', 'Chép nguyên văn một câu chuyện cổ tích dài 300 chữ'], tip: 'Trọng tâm 4,0đ NLXH mới của TP.HCM: Giải pháp phải trả lời rõ Ai làm? Làm như thế nào? Công cụ gì? Hiệu quả ra sao?' },
+    { q: '**(Tiếng Việt · Nghĩa tường minh & hàm ý)** Khi mẹ nhìn đồng hồ và nói với Nam: *“Đã mười một giờ khuya rồi đấy con ạ!”*, hàm ý của câu nói là gì?', ok: 'Nhắc Nam thu dọn sách vở để đi ngủ, giữ gìn sức khỏe', bad: ['Hỏi Nam xem đồng hồ chạy đúng hay sai', 'Khen chiếc đồng hồ treo tường mới mua rất đẹp', 'Thông báo ngày mai là ngày Chủ nhật'], tip: 'Hàm ý là lời khuyên/nhắc nhở ẩn sau câu thông báo thời gian dựa vào ngữ cảnh giao tiếp đêm khuya.' },
+    { q: '**(Đọc hiểu Nghị luận · Luận đề & Bằng chứng)** Trong văn bản nghị luận bàn về *Lòng biết ơn*, việc tác giả trích dẫn câu chuyện thực tế về các bạn trẻ TP.HCM phục dựng di ảnh liệt sĩ bằng AI đóng vai trò là yếu tố nào?', ok: 'Bằng chứng (dẫn chứng thực tế) làm sáng tỏ và tăng sức thuyết phục cho lí lẽ', bad: ['Luận đề bao trùm toàn bộ văn bản', 'Nhan đề phụ của văn bản thông tin', 'Lời chỉ dẫn sân khấu trong kịch bản'], tip: 'Phân biệt chuẩn GDPT 2018: Luận đề (vấn đề chính) → Luận điểm (ý lớn) → Lí lẽ (giải thích) → Bằng chứng (người thật, việc thật).' },
+    { q: '**(Tiếng Việt · Câu rút gọn vs Câu đặc biệt)** Câu văn: *“Mưa! Cơn mưa đầu mùa tưới mát cả đại lộ Võ Văn Kiệt.”* có câu đầu tiên (*“Mưa!”*) thuộc kiểu câu nào?', ok: 'Câu đặc biệt (không cấu tạo theo mô hình Chủ ngữ – Vị ngữ)', bad: ['Câu ghép đẳng lập', 'Câu phức có thành phần trạng ngữ', 'Câu bị động'], tip: 'Câu chỉ gồm 1 từ/cụm từ tâm điểm gọi tên hiện tượng tự nhiên, không thể khôi phục Chủ–Vị → Câu đặc biệt.' },
+    { q: '**(Kỹ thuật Mở rộng – Phản đề NLXH Band 9,5)** Trong bài văn NLXH bàn về *Lòng tốt và sự sẻ chia*, đoạn **Phản đề / Mở rộng** nào sau đây sắc bén và ăn điểm sáng tạo nhất?', ok: 'Phê phán lối sống vô cảm VÀ lưu ý lòng tốt cần đi kèm sự tỉnh táo để không bị kẻ xấu trục lợi hoặc biến thành sự ban ơn tổn thương người nhận', bad: ['Khẳng định mọi hành động giúp đỡ bất kể cách thức nào đều hoàn hảo tuyệt đối', 'Phủ nhận hoàn toàn giá trị của lòng tốt trong xã hội hiện đại', 'Kể lể dài dòng về thời tiết Sài Gòn mùa mưa nắng'], tip: 'Phản đề 2 chiều (phê phán mặt trái + đặt giới hạn/điều kiện cho mặt phải) luôn là dấu ấn của bài văn 9,0–9,5 điểm!' },
+    { q: '**(Đọc hiểu Thơ · Thể thơ & Nhịp điệu)** Đọc đoạn thơ: *“Thành phố mình thương quá phải không em / Những ngã tư đèn xanh vừa bật sáng / Ly trà đá bên vỉa hè dịu nắng / Đủ ấm lòng người lữ khách phương xa.”* Đoạn thơ được viết theo thể thơ nào?', ok: 'Thơ tám chữ', bad: ['Thơ lục bát', 'Thơ song thất lục bát', 'Thơ ngũ ngôn tứ tuyệt'], tip: 'Đếm số tiếng mỗi dòng thơ: cả 4 dòng đều có đúng 8 tiếng/dòng → Thể thơ tám chữ.' },
   ]
   for (let i = 0; i < 15; i++) {
-    const s = van9Seeds[i % van9Seeds.length]
-    const round = Math.floor(i / van9Seeds.length) + 1
+    const s = van9Seeds[i]
     const { options, answer } = makeOpts(s.ok, s.bad as [string, string, string], i + 11)
     out.push({
       id: `vdc9-van-${pad3(i + 1)}`,
@@ -325,12 +334,12 @@ function buildGrade9RealVdc(): MasterProblem[] {
       subject: 'ngu_van',
       topicId: 'vdc-l9-van-hcm',
       topicTitle: 'Ngữ văn TS10 TP.HCM (2024–2026)',
-      difficulty: round === 1 ? 'VAN_DUNG' : 'VAN_DUNG_CAO',
+      difficulty: i < 5 ? 'VAN_DUNG' : 'VAN_DUNG_CAO',
       format: 'MCQ',
       isRealExam: true,
-      sourceTag: 'Đề chính thức Ngữ văn TS10 TP.HCM 2024–2026',
+      sourceTag: 'Đề chính thức & Chuẩn cấu trúc Ngữ văn TS10 TP.HCM 2024–2027',
       title: `Kỹ thuật đạt 9+ Ngữ văn TS10 TP.HCM #${i + 1}`,
-      prompt: round === 1 ? s.q : `[Ôn chuyên sâu Band 9+ · Lượt ${round}] ${s.q}`,
+      prompt: s.q,
       options,
       answer,
       hint: s.tip,
@@ -339,17 +348,26 @@ function buildGrade9RealVdc(): MasterProblem[] {
     })
   }
 
-  // --- 15 TIẾNG ANH 9 TS10 TP.HCM 2024–2026 (CV 14084) ---
+  // --- 15 TIẾNG ANH 9 TS10 TP.HCM 2024–2026 (CV 14084) · 100% UNIQUE ---
   const en9Seeds = [
-    { q: '**(Word Form Đề thật TS10 TP.HCM 2025)** Ho Chi Minh City has become a famous tourist ___ for international visitors. **(ATTRACT)**', ok: 'attraction', bad: ['attractive', 'attractively', 'attract'], tip: 'Sau tính từ “famous tourist” cần danh từ → tourist attraction (điểm thu hút du lịch).' },
-    { q: '**(Word Form Đề thật TS10 TP.HCM 2025)** ___, the small coastal village recovered quickly after the storm. **(AMAZE)**', ok: 'Amazingly', bad: ['Amazed', 'Amazing', 'Amazement'], tip: 'Đứng đầu câu trước dấu phẩy để bổ nghĩa cho cả câu → trạng từ (Amazingly)!' },
+    { q: '**(Word Form Đề thật TS10 TP.HCM 2025)** Ho Chi Minh City has become a famous tourist ___ for international visitors. **(ATTRACT)**', ok: 'attraction', bad: ['attractive', 'attractively', 'attract'], tip: 'Sau cụm “a famous tourist” cần danh từ số ít đếm được → tourist attraction (điểm thu hút du lịch).' },
+    { q: '**(Word Form Đề thật TS10 TP.HCM 2025)** ___, the small coastal village recovered quickly after the storm. **(AMAZE)**', ok: 'Amazingly', bad: ['Amazed', 'Amazing', 'Amazement'], tip: 'Đứng đầu câu trước dấu phẩy để bổ nghĩa cho cả mệnh đề → trạng từ (Amazingly)!' },
     { q: '**(Word Form Đề thật TS10 TP.HCM 2025)** Many ___ are researching clean energy alternatives for big cities. **(SCIENCE)**', ok: 'scientists', bad: ['scientific', 'scientifically', 'science'], tip: 'Sau “Many” + động từ số nhiều “are researching” → danh từ chỉ người số nhiều: scientists.' },
     { q: '**(Word Form Đề thật TS10 TP.HCM 2025)** Burning plastic waste has a ___ effect on air quality. **(DAMAGE)**', ok: 'damaging', bad: ['damaged', 'damage', 'damages'], tip: 'Tính từ chủ động mang nghĩa “gây hại” trước danh từ “effect” → damaging!' },
     { q: '**(Dictionary Entry — Dạng mới độc quyền TS10 TP.HCM 2025–2026)** Look at the dictionary entry for **“break”**: *• break down (v): stop working (machine/vehicle) • break into (v): enter illegally • break out (v): start suddenly*. Choose the best phrase: *Our school bus ___ on the way to Cu Chi Tunnels.*', ok: 'broke down', bad: ['broke into', 'broke out', 'broke up'], tip: 'Mẹo ăn trọn 0,5đ dạng Tra Từ Điển TP.HCM: đọc kỹ định nghĩa & chia đúng thì quá khứ (broke down)!' },
+    { q: '**(Dictionary Entry — CV 14084 TP.HCM)** Look at the dictionary entry for **“access” (noun)**: *• have access to sth • gain access to sth • easy/free access to public transport*. Choose the correct completion: *Students in Thu Duc now ___ clean and fast public transport via Metro Line 1.*', ok: 'have easy access to', bad: ['make easy access for', 'do access with', 'take access on'], tip: 'Soi cụm collocation in nghiêng ngay trong mục từ điển: `have (easy) access to sth`!' },
+    { q: '**(Public Sign — Đề TS10 TP.HCM)** What does the notice *“NO PEDESTRIANS BEYOND THIS POINT – CONSTRUCTION ZONE”* mean?', ok: 'People walking on foot are not allowed to enter this area for safety reasons.', bad: ['Cyclists and pedestrians can walk freely inside the zone.', 'Only schoolchildren are permitted to cross this bridge.', 'Cars must park here before entering the building.'], tip: 'Từ khóa vàng dạng Biển báo TP.HCM: `Pedestrians` = người đi bộ; `No ... beyond this point` = cấm đi qua điểm này.' },
+    { q: '**(Word Form 9–10đ TS10 TP.HCM)** Switching off unused lights helps reduce household electricity ___ significantly. **(CONSUME)**', ok: 'consumption', bad: ['consumer', 'consuming', 'consumptive'], tip: 'Cụm danh từ ghép `electricity consumption` (mức tiêu thụ điện năng), không nhầm với `consumer` (người tiêu dùng)!' },
+    { q: '**(Word Form Bẫy phủ định TS10 TP.HCM)** Leaving young children near deep swimming pools ___ is extremely dangerous. **(ATTEND)**', ok: 'unattended', bad: ['attentive', 'attendance', 'attendant'], tip: 'Bẫy phân loại 9,5–10đ TP.HCM: phải dùng tính từ mang tiền tố phủ định `unattended` (không có người trông coi)!' },
+    { q: '**(Sentence Transformation CV 14084)** Choose the sentence closest in meaning to: *“The last time Minh rode his bike along Nguyen Hue Walking Street was three months ago.”*', ok: 'Minh hasn’t ridden his bike along Nguyen Hue Walking Street for three months.', bad: ['Minh didn’t ride his bike along Nguyen Hue Walking Street since three months.', 'Minh has ridden his bike along Nguyen Hue Walking Street for three months.', 'It is three months since Minh hasn’t ridden his bike.'], tip: '`The last time + S + V2 + was + time + ago` ⇔ `S + haven’t/hasn’t + V3 + for + khoảng thời gian` (cẩn thận V3 của `ride` là `ridden`!).' },
+    { q: '**(Sentence Transformation · Wish)** Choose the sentence closest in meaning to: *“It’s a pity that my cousin can’t join our trip to Can Gio Biosphere Reserve tomorrow.”*', ok: 'I wish my cousin could join our trip to Can Gio Biosphere Reserve tomorrow.', bad: ['I wish my cousin can join our trip to Can Gio Biosphere Reserve tomorrow.', 'I wish my cousin joined our trip yesterday.', 'If only my cousin will join our trip tomorrow.'], tip: '`It’s a pity + S + can’t + V` → Câu ước `S + wish + S + could + V` (lùi `can → could`).' },
+    { q: '**(Sentence Transformation · Suggest)** *“Why don’t we use reusable bamboo cups for our school fair?”* Lan said to her classmates.', ok: 'Lan suggested using reusable bamboo cups for their school fair.', bad: ['Lan suggested to use reusable bamboo cups for their school fair.', 'Lan suggested her classmates using reusable bamboo cups.', 'Lan advised to using reusable bamboo cups.'], tip: 'Cấu trúc tủ TS10 TP.HCM: `suggest + V-ing` hoặc `suggest (that) + S + (should) + V nguyên mẫu` (TUYỆT ĐỐI không có `suggest sb to V`!).' },
+    { q: '**(Phrasal Verb TS10 TP.HCM)** Because of the sudden downpour in District 1, the outdoor book festival had to be ___ until Sunday.', ok: 'put off', bad: ['put on', 'turned up', 'looked after'], tip: '`put off` = `postpone` (trì hoãn); `put on` = mặc vào; `turn up` = xuất hiện; `look after` = chăm sóc.' },
+    { q: '**(Relative Clause & Preposition)** Landmark 81, from the top of ___ visitors can admire the whole Saigon River, is a symbol of modern HCMC.', ok: 'which', bad: ['that', 'where', 'whom'], tip: 'Sau giới từ (`of ___`) chỉ vật BẮT BUỘC dùng `which` (tuyệt đối không dùng `that` hay `where` sau giới từ `of`)!' },
+    { q: '**(Stress Pattern CV 14084)** Choose the word whose main stress is placed differently from the others:', ok: 'volunteer (âm 3)', bad: ['environment (âm 2)', 'tradition (âm 2)', 'pollution (âm 2)'], tip: 'Đuôi `-eer` (volunTEER, engiNEER, pioNEER) nhận chính trọng âm ở âm tiết cuối (âm 3), còn `-tion` và `enVIronment` nhấn âm 2!' },
   ]
   for (let i = 0; i < 15; i++) {
-    const s = en9Seeds[i % en9Seeds.length]
-    const round = Math.floor(i / en9Seeds.length) + 1
+    const s = en9Seeds[i]
     const { options, answer } = makeOpts(s.ok, s.bad as [string, string, string], i + 17)
     out.push({
       id: `vdc9-en-${pad3(i + 1)}`,
@@ -358,12 +376,12 @@ function buildGrade9RealVdc(): MasterProblem[] {
       subject: 'tieng_anh',
       topicId: 'vdc-l9-en-hcm',
       topicTitle: 'Tiếng Anh TS10 TP.HCM 2024–2026 (CV 14084)',
-      difficulty: round === 1 ? 'VAN_DUNG' : 'VAN_DUNG_CAO',
+      difficulty: i < 5 ? 'VAN_DUNG' : 'VAN_DUNG_CAO',
       format: 'MCQ',
       isRealExam: true,
-      sourceTag: 'Đề chính thức Tiếng Anh TS10 TP.HCM 2025 (CV 14084)',
+      sourceTag: 'Đề chính thức & Chuẩn CV 14084 Tiếng Anh TS10 TP.HCM',
       title: `Chinh phục 9–10đ Tiếng Anh TS10 TP.HCM #${i + 1}`,
-      prompt: round === 1 ? s.q : `[Luyện đề thật TP.HCM · Lượt ${round}] ${s.q}`,
+      prompt: s.q,
       options,
       answer,
       hint: s.tip,
@@ -550,13 +568,13 @@ function buildGrade12RealVdc(): MasterProblem[] {
     })
   }
 
-  // --- 20 VẬT LÍ 12 TN THPT 2025–2026 VDC 9–10đ ---
+  // --- 20 VẬT LÍ 12 TN THPT 2025–2026 VDC 9–10đ · 100% UNIQUE ---
   for (let i = 0; i < 20; i++) {
     const mode = i % 4
+    const t = Math.floor(i / 4) // 0..4
     if (mode === 0) {
-      // Nguyên lí I Nhiệt động lực học: ΔU = Q + A
-      const Q = 150 + i * 25 // nhận nhiệt +Q (J)
-      const A = -(60 + i * 10) // sinh công -A (J)
+      const Q = 150 + t * 80
+      const A = -(60 + t * 35)
       const dU = Q + A
       out.push({
         id: `vdc12-ly-${pad3(i + 1)}`,
@@ -585,9 +603,8 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Mẹo dấu không bao giờ nhầm: Nhận (+) · Tỏa/Sinh (−)!',
       })
     } else if (mode === 1) {
-      // Hiệu suất động cơ nhiệt Carnot H = 1 - T2/T1 (%)
-      const t1C = 227 + (i % 5) * 50 // K = 500 + ...
-      const t2C = 27 + (i % 3) * 25 // K = 300 + ...
+      const t1C = [227, 277, 327, 377, 427][t]
+      const t2C = [27, 37, 47, 57, 77][t]
       const T1 = t1C + 273
       const T2 = t2C + 273
       const H = +(((1 - T2 / T1) * 100)).toFixed(1)
@@ -619,12 +636,11 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Bẫy chết người: Quên đổi °C sang K (+273) là sai ngay lập tức!',
       })
     } else if (mode === 2) {
-      // Từ trường & Suất điện động cảm ứng E0 = w*N*B*S
-      const N = 100 + (i % 5) * 50
-      const B = 0.2
-      const S_cm2 = 50 + (i % 4) * 25
-      const w = 100 // rad/s
-      const E0 = +(w * N * B * (S_cm2 * 1e-4)).toFixed(1)
+      const N = 100 + t * 50
+      const B = [0.2, 0.25, 0.3, 0.4, 0.5][t]
+      const S_cm2 = 50 + t * 25
+      const w = 100
+      const E0 = +(w * N * B * (S_cm2 * 1e-4)).toFixed(2)
       out.push({
         id: `vdc12-ly-${pad3(i + 1)}`,
         code: `QG12-LY-VDC-${pad3(i + 1)}`,
@@ -646,9 +662,8 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Cứ thấy cm² trong bài Từ thông → nhân ngay 10⁻⁴ để đổi sang m²!',
       })
     } else {
-      // Phóng xạ C-14 xác định tuổi cổ vật t = T * log2(N0/N)
       const T = 5730
-      const ratio = i < 10 ? 4 : 8
+      const ratio = [2, 4, 8, 16, 32][t]
       const age = T * Math.log2(ratio)
       out.push({
         id: `vdc12-ly-${pad3(i + 1)}`,
@@ -679,15 +694,14 @@ function buildGrade12RealVdc(): MasterProblem[] {
     }
   }
 
-  // --- 20 HÓA HỌC 12 TN THPT 2025–2026 VDC 9–10đ ---
+  // --- 20 HÓA HỌC 12 TN THPT 2025–2026 VDC 9–10đ · 100% UNIQUE ---
   for (let i = 0; i < 20; i++) {
     const mode = i % 4
+    const t = Math.floor(i / 4) // 0..4
     if (mode === 0) {
-      // Chuẩn độ KMnO4 / FeSO4: 5 Fe2+ + MnO4- + 8H+ -> 5Fe3+ + Mn2+ + 4H2O
-      const vKmno4 = 10 + (i % 5) * 4 // mL
-      const cKmno4 = 0.02 // M
-      const vFe = 20 // mL
-      // n_Fe = 5 * n_KMnO4 => C_Fe = (5 * cKmno4 * vKmno4) / vFe
+      const vKmno4 = 10 + t * 4
+      const cKmno4 = 0.02
+      const vFe = 20
       const cFe = +((5 * cKmno4 * vKmno4) / vFe).toFixed(3)
       out.push({
         id: `vdc12-hoa-${pad3(i + 1)}`,
@@ -713,11 +727,9 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Mẹo chuẩn độ thuốc tím 5 giây: C_Fe · V_Fe = 5 · C_KMnO4 · V_KMnO4!',
       })
     } else if (mode === 1) {
-      // Sản xuất gang/thép từ quặng hematit Fe2O3 (M=160 -> 2 Fe = 112)
-      const tonsOre = 100 + (i % 5) * 50 // tấn quặng
-      const purity = 80 // % Fe2O3
-      const eff = 90 // % hiệu suất
-      // m_Fe = tonsOre * 0.8 * (112/160) * 0.9
+      const tonsOre = 100 + t * 50
+      const purity = [75, 80, 80, 85, 90][t]
+      const eff = [85, 90, 92, 88, 95][t]
       const mFe = +(tonsOre * (purity / 100) * (112 / 160) * (eff / 100)).toFixed(1)
       out.push({
         id: `vdc12-hoa-${pad3(i + 1)}`,
@@ -740,9 +752,8 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Không cần đổi tấn ra gam! Cứ dùng tỉ lệ khối lượng 112/160 rồi nhân thẳng hiệu suất!',
       })
     } else if (mode === 2) {
-      // Điện phân dung dịch CuSO4 thu Cu ở cathode: m = (A·I·t)/(n·F)
-      const I = 5 + (i % 4) * 5 // A
-      const tSec = 1930 // s -> n_e = I*t / 96500 = I * 0.02
+      const I = 4 + t * 3
+      const tSec = 1930
       const nCu = (I * tSec) / (2 * 96500)
       const mCu = +(nCu * 64).toFixed(2)
       out.push({
@@ -766,9 +777,8 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Thấy t = 1930s hoặc 965s → nhớ ngay 1930 / 96500 = 0,02 để tính nhẩm trong 3 giây!',
       })
     } else {
-      // Thủy phân chất béo (Triglyceride + 3 NaOH -> Muối + Glycerol C3H5(OH)3 M=92)
-      const molFat = +(0.1 + (i % 5) * 0.05).toFixed(2)
-      const mFat = +(molFat * 890).toFixed(1) // Tristearin C57H110O6 (M = 890)
+      const molFat = +(0.1 + t * 0.05).toFixed(2)
+      const mFat = +(molFat * 890).toFixed(1)
       const mSoap = +(mFat + molFat * 3 * 40 - molFat * 92).toFixed(1)
       out.push({
         id: `vdc12-hoa-${pad3(i + 1)}`,
@@ -796,13 +806,39 @@ function buildGrade12RealVdc(): MasterProblem[] {
     }
   }
 
-  // --- 15 SINH HỌC 12 TN THPT 2025–2026 VDC 9–10đ ---
+  // --- 15 SINH HỌC 12 TN THPT 2025–2026 VDC 9–10đ · 100% UNIQUE ---
+  const pedigreeCases = [
+    {
+      prompt: 'Một bệnh di truyền do gen lặn trên NST thường quy định. Người chồng bình thường có em gái bị bệnh; người vợ bình thường có anh trai bị bệnh (bố mẹ hai bên đều bình thường). Tính xác suất cặp vợ chồng này sinh đứa con đầu lòng **bị bệnh** (đơn vị: **%**, làm tròn 1 chữ số thập phân).',
+      ans: '11.1',
+      steps: ['Cả chồng và vợ đều có bố mẹ $Aa \\times Aa$ nên xác suất mỗi người mang kiểu gen $Aa$ là $\\dfrac{2}{3}$.', 'Xác suất sinh con bị bệnh ($aa$): $\\dfrac{2}{3} \\cdot \\dfrac{2}{3} \\cdot \\dfrac{1}{4} = \\dfrac{1}{9} \\approx 11{,}1\\%$.'],
+    },
+    {
+      prompt: 'Một bệnh do gen lặn trên NST thường quy định. Người chồng bình thường có em trai bị bệnh (bố mẹ chồng bình thường) kết hôn với người vợ có kiểu gen dị hợp ($Aa$). Tính xác suất cặp vợ chồng sinh con đầu lòng **bị bệnh** (đơn vị: **%**, làm tròn 1 chữ số thập phân).',
+      ans: '16.7',
+      steps: ['Chồng bình thường có em bệnh (bố mẹ $Aa\\times Aa$) nên xác suất chồng là $Aa$ bằng $\\dfrac{2}{3}$; vợ là $Aa$ ($100\\%$).', 'Xác suất sinh con $aa$: $\\dfrac{2}{3} \\cdot 1 \\cdot \\dfrac{1}{4} = \\dfrac{1}{6} \\approx 16{,}7\\%$.'],
+    },
+    {
+      prompt: 'Bệnh bạch tạng do gen lặn $a$ trên NST thường quy định. Chồng bình thường có em gái bạch tạng (bố mẹ chồng bình thường); vợ bình thường nhưng có mẹ bị bạch tạng ($aa$). Tính xác suất họ sinh đứa con đầu lòng là **con trai bị bạch tạng** (đơn vị: **%**, làm tròn 1 chữ số thập phân).',
+      ans: '8.3',
+      steps: ['Chồng có xác suất $\\dfrac{2}{3}Aa$; vợ bình thường nhận $a$ từ mẹ $aa$ nên chắc chắn là $Aa$ ($1$).', 'Xác suất sinh con trai ($\\frac{1}{2}$) bị bạch tạng ($aa$): $\\dfrac{1}{2} \\cdot \\dfrac{2}{3} \\cdot 1 \\cdot \\dfrac{1}{4} = \\dfrac{1}{12} \\approx 8{,}3\\%$.'],
+    },
+    {
+      prompt: 'Bệnh PKU do gen lặn trên NST thường quy định. Hai vợ chồng đều bình thường và mỗi người đều có một người em ruột mắc bệnh (bố mẹ hai bên đều bình thường). Tính xác suất họ sinh đứa con đầu lòng **KHÔNG bị bệnh** (đơn vị: **%**, làm tròn 1 chữ số thập phân).',
+      ans: '88.9',
+      steps: ['Xác suất sinh con bị bệnh ($aa$) là $\\dfrac{2}{3} \\cdot \\dfrac{2}{3} \\cdot \\dfrac{1}{4} = \\dfrac{1}{9}$.', 'Dùng biến cố đối: Xác suất con đầu lòng không bị bệnh là $1 - \\dfrac{1}{9} = \\dfrac{8}{9} \\approx 88{,}9\\%$.'],
+    },
+    {
+      prompt: 'Bệnh mù màu do gen lặn $X^a$ nằm trên vùng không tương đồng của NST giới tính X quy định. Mẹ nhìn màu bình thường nhưng mang gen bệnh ($X^A X^a$) kết hôn với bố nhìn màu bình thường ($X^A Y$). Tính xác suất đứa con đầu lòng của họ **bị bệnh mù màu** (đơn vị: **%**).',
+      ans: '25',
+      steps: ['Phép lai $X^A X^a \\times X^A Y \\to \\frac{1}{4}X^A X^A : \\frac{1}{4}X^A X^a : \\frac{1}{4}X^A Y : \\frac{1}{4}X^a Y$.', 'Chỉ có kiểu gen $X^a Y$ biểu hiện bệnh mù màu, chiếm tỉ lệ $\\dfrac{1}{4} = 25\\%$.'],
+    },
+  ]
   for (let i = 0; i < 15; i++) {
     const mode = i % 3
+    const t = Math.floor(i / 3) // 0..4
     if (mode === 0) {
-      // Hoán vị gene: P: AB/ab x AB/ab (f giống nhau 2 bên) -> aabb = ((1-f)/2)^2
-      const fList = [20, 30, 40, 20, 40]
-      const f = fList[i % fList.length]
+      const f = [16, 20, 24, 30, 40][t]
       const ab = (100 - f) / 200
       const aabbPct = +(ab * ab * 100).toFixed(2)
       out.push({
@@ -834,12 +870,7 @@ function buildGrade12RealVdc(): MasterProblem[] {
         quickTrick: 'Kiểu gen dị hợp đều (AB/ab) có ab là giao tử liên kết = (1−f)/2; dị hợp chéo (Ab/aB) có ab là giao tử hoán vị = f/2!',
       })
     } else if (mode === 1) {
-      // Phả hệ tính xác suất sinh con mang bệnh (Aa × Aa -> con bình thường có 2/3 Aa; 2 người bình thường có em bệnh lấy nhau -> xác suất sinh con bệnh = (2/3)*(2/3)*(1/4) = 1/9 = 11.1%)
-      const probPct = i % 2 === 0 ? '11.1' : '16.7'
-      const prompt =
-        i % 2 === 0
-          ? 'Một bệnh di truyền do gen lặn trên NST thường quy định. Người chồng bình thường có em gái bị bệnh; người vợ bình thường có anh trai bị bệnh (bố mẹ hai bên đều bình thường). Tính xác suất cặp vợ chồng này sinh đứa con đầu lòng **bị bệnh** (đơn vị: **%**, làm tròn 1 chữ số thập phân).'
-          : 'Một bệnh do gen lặn trên NST thường quy định. Người chồng bình thường có em trai bị bệnh (bố mẹ bình thường) kết hôn với người vợ dị hợp ($Aa$). Tính xác suất cặp vợ chồng sinh con đầu lòng **bị bệnh** (đơn vị: **%**, làm tròn 1 chữ số thập phân).'
+      const pc = pedigreeCases[t]
       out.push({
         id: `vdc12-sinh-${pad3(i + 1)}`,
         code: `QG12-SH-VDC-${pad3(i + 1)}`,
@@ -852,21 +883,17 @@ function buildGrade12RealVdc(): MasterProblem[] {
         isRealExam: true,
         sourceTag: 'Phần III VDC · Phả hệ TN THPT 2025–2026',
         title: `Xác suất sinh con mắc bệnh di truyền từ Phả hệ #${i + 1}`,
-        prompt,
-        answer: probPct,
-        acceptedAnswers: [probPct.replace('.', ',')],
+        prompt: pc.prompt,
+        answer: pc.ans,
+        acceptedAnswers: [pc.ans.replace('.', ',')],
         unit: '%',
         hint: 'Con bình thường của cặp Aa × Aa có xác suất mang gen dị hợp Aa là 2/3 (không phải 1/2)!',
-        solutionSteps:
-          i % 2 === 0
-            ? ['Cả chồng và vợ đều có bố mẹ $Aa \\times Aa$ nên xác suất mỗi người có kiểu gen $Aa$ là $\\dfrac{2}{3}$.', 'Xác suất sinh con bị bệnh ($aa$): $\\dfrac{2}{3} \\cdot \\dfrac{2}{3} \\cdot \\dfrac{1}{4} = \\dfrac{1}{9} \\approx 11{,}1\\%$.']
-            : ['Chồng có xác suất $Aa$ bằng $\\dfrac{2}{3}$, vợ chắc chắn $Aa$ ($1$).', 'Xác suất sinh con $aa$: $\\dfrac{2}{3} \\cdot 1 \\cdot \\dfrac{1}{4} = \\dfrac{1}{6} \\approx 16{,}7\\%$.'],
+        solutionSteps: pc.steps,
         quickTrick: 'Tỉ lệ 2/3 là chìa khóa vàng của mọi bài phả hệ 9–10 điểm THPT!',
       })
     } else {
-      // Hiệu suất sinh thái (%)
-      const e1 = 200000
-      const e2 = 20000 + (i % 3) * 4000
+      const e1 = [150000, 200000, 250000, 300000, 400000][t]
+      const e2 = [15000, 22000, 30000, 27000, 48000][t]
       const eff = +((e2 / e1) * 100).toFixed(1)
       out.push({
         id: `vdc12-sinh-${pad3(i + 1)}`,
@@ -891,17 +918,26 @@ function buildGrade12RealVdc(): MasterProblem[] {
     }
   }
 
-  // --- 15 TIẾNG ANH 12 TN THPT 2025–2026 FORM MỚI (9–10đ) ---
+  // --- 15 TIẾNG ANH 12 TN THPT 2025–2026 FORM MỚI (9–10đ) · 100% UNIQUE ---
   const en12Vdc = [
     { q: '**(Rearrangement Form 2025–2026)** Arrange the utterances into a natural dialogue: (a) Minh: Sure! Let’s try the new 3D Physics Lab together. (b) Lan: Are you free this afternoon to revise for the national exam? (c) Lan: Awesome, see you at 3 p.m.!', ok: 'b – a – c', bad: ['a – b – c', 'b – c – a', 'c – a – b'], tip: 'Mở đầu bằng câu hỏi rủ rê (b) → đồng ý + đề xuất (a) → chốt giờ hẹn (c).' },
     { q: '**(C1 Inversion 9–10đ)** Little ___ that AI would transform education so rapidly within five years.', ok: 'did experts realize', bad: ['experts realized', 'experts did realize', 'realized experts'], tip: 'Trạng từ phủ định *Little* đứng đầu câu → BẮT BUỘC đảo trợ động từ lên trước chủ ngữ (*did experts realize*)!' },
     { q: '**(C1 Inversion 9–10đ)** Only after checking all three sections ___ the final answer sheet.', ok: 'should candidates submit', bad: ['candidates should submit', 'submit candidates', 'did candidates submitted'], tip: '*Only after + V-ing/mệnh đề* đứng đầu câu → đảo ngữ ở MỆNH ĐỀ CHÍNH phía sau!' },
     { q: '**(C1 Collocation 9–10đ)** Switching to electric buses and Metro Line 1 will ___ a profound impact on air quality in HCMC.', ok: 'have', bad: ['do', 'make', 'take'], tip: 'Collocation chuẩn C1: **have a profound impact on** (tạo ra tác động sâu sắc lên).' },
     { q: '**(Participle Clause 9–10đ)** ___ for months using mock exams, Nam walked into the test room with total confidence.', ok: 'Having prepared', bad: ['Preparing to', 'Prepared by', 'Have prepared'], tip: 'Nhấn mạnh hành động hoàn thành TRƯỚC hành động chính ở quá khứ → Phân từ hoàn thành (*Having + V3/ed*)!' },
+    { q: '**(C1 Inversion · Hardly ... when)** Hardly ___ the exam hall when heavy rain began to pour outside.', ok: 'had the students entered', bad: ['the students had entered', 'did the students entered', 'have the students entered'], tip: 'Cấu trúc đảo ngữ C1: `Hardly/Scarcely + had + S + V3 + when + S + V2` (Vừa mới ... thì ...).' },
+    { q: '**(Paragraph Rearrangement Form 2025–2026)** Arrange the sentences into a coherent paragraph on green living: (a) First, carrying a reusable bottle cuts single-use plastic waste dramatically. (b) In conclusion, small daily habits can protect our urban environment. (c) Second, taking public transport like Metro Line 1 lowers carbon emissions. (d) Living sustainably in a megacity starts with simple personal choices.', ok: 'd – a – c – b', bad: ['a – c – d – b', 'd – c – a – b', 'b – d – a – c'], tip: 'Khung đoạn văn chuẩn: Câu chủ đề (d) → Luận điểm 1 `First` (a) → Luận điểm 2 `Second` (c) → Câu kết `In conclusion` (b)!' },
+    { q: '**(Leaflet Cloze · Quantifiers)** *“Save Energy Today! Turn off lights when leaving a room — even ___ small action makes a real difference, while wasting ___ electricity harms our planet.”*', ok: 'every / much', bad: ['many / few', 'a few / many', 'other / a number of'], tip: '`action` số ít đếm được đi với `every`; `electricity` không đếm được đi với `much`!' },
+    { q: '**(Cleft Sentence 9–10đ)** It was thanks to daily Mistake-Notebook reviews ___ Bin achieved 9.75 in Mathematics.', ok: 'that', bad: ['which', 'who', 'when'], tip: 'Câu chẻ nhấn mạnh trạng ngữ: `It is/was + cụm trạng ngữ + THAT + S + V` (luôn dùng `that`, không dùng `which/when`)!' },
+    { q: '**(C1 Idiom 9–10đ)** With only two weeks left before the national graduation exam, Grade 12 students are burning the midnight ___ to master difficult questions.', ok: 'oil', bad: ['lamp', 'candle', 'fire'], tip: 'Thành ngữ C1 hay ra đề Bộ: `burn the midnight oil` = thức khuya học tập/làm việc chăm chỉ.' },
+    { q: '**(Passive Participle Clause)** ___ in 2024, Ho Chi Minh City’s Metro Line 1 has eased traffic congestion along Hanoi Highway.', ok: 'Inaugurated', bad: ['Inaugurating', 'Having inaugurating', 'To inaugurate'], tip: 'Mệnh đề rút gọn đồng chủ ngữ mang nghĩa BỊ ĐỘNG (`Metro Line 1 was inaugurated`) → bắt đầu bằng V3/ed `Inaugurated`!' },
+    { q: '**(Subjunctive Mood C1)** Environmentalists urge that industrial zones ___ wastewater strictly before discharging it into rivers.', ok: 'treat', bad: ['treats', 'treated', 'are treating'], tip: 'Thức giả định sau `urge / insist / demand / recommend that + S + (should) + V nguyên mẫu` → `treat`!' },
+    { q: '**(C1 Phrasal Verb 9–10đ)** Good learners always ___ unfamiliar collocations in a notebook so they can review them before tests.', ok: 'jot down', bad: ['turn down', 'break down', 'look down'], tip: '`jot down` = ghi chép nhanh; `turn down` = từ chối/vặn nhỏ; `break down` = hỏng máy.' },
+    { q: '**(Confusing Adjective Pair 9,5–10đ)** The university awards scholarships to ___ students from all provinces, regardless of their economic background.', ok: 'deserving', bad: ['deserved', 'observant', 'reserved'], tip: 'Cặp từ dễ nhầm C1: `deserving` (xứng đáng được nhận hỗ trợ/khen thưởng, đi trước danh từ chỉ người) vs `observant` (tinh ý) vs `reserved` (dè dặt).' },
+    { q: '**(Formal Letter Rearrangement Form 2025–2026)** Arrange the sentences of an enquiry email: (a) Could you please send me the schedule and tuition fee details? (b) I am writing to enquire about your intensive V-ACT preparation course this summer. (c) I look forward to hearing from you soon.', ok: 'b – a – c', bad: ['a – b – c', 'c – b – a', 'b – c – a'], tip: 'Email trang trọng chuẩn Bộ GD: Nêu lý do viết thư `I am writing to...` (b) → Đặt câu hỏi chi tiết `Could you please...` (a) → Kết thư `I look forward to...` (c).' },
   ]
   for (let i = 0; i < 15; i++) {
-    const s = en12Vdc[i % en12Vdc.length]
-    const round = Math.floor(i / en12Vdc.length) + 1
+    const s = en12Vdc[i]
     const { options, answer } = makeOpts(s.ok, s.bad as [string, string, string], i + 23)
     out.push({
       id: `vdc12-en-${pad3(i + 1)}`,
@@ -915,7 +951,7 @@ function buildGrade12RealVdc(): MasterProblem[] {
       isRealExam: true,
       sourceTag: 'Chuẩn Form Bộ GD-ĐT 2025–2026 (9–10đ)',
       title: `Câu phân loại 9–10đ Tiếng Anh TN THPT #${i + 1}`,
-      prompt: round === 1 ? s.q : `[Bộ luyện 9–10đ · Lượt ${round}] ${s.q}`,
+      prompt: s.q,
       options,
       answer,
       hint: s.tip,

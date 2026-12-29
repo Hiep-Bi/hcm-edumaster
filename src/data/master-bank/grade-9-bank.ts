@@ -552,19 +552,23 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 2: BÀI 1 · PARABOL y = ax² & TƯƠNG GIAO (d) (110 bài)
+  // TOPIC 2: BÀI 1 · PARABOL y = ax² & TƯƠNG GIAO (d) (110 bài · 100% unique)
   // =========================================================================
-  const pAs = [0.25, 0.5, 1, -0.25, -0.5, -1, 2, -2]
+  const parabolaX12Pairs: Array<[number, number]> = [
+    [-1, 2], [-1, 3], [-1, 4], [-2, 3], [-2, 4], [-3, 2], [-3, 4],
+  ]
   for (let i = 0; i < 110; i++) {
-    const a = pAs[i % pAs.length]
-    const tier = Math.floor(i / pAs.length)
     const variant = i % 4
+    const vTier = Math.floor(i / 4) // 0..27
+    const p = vTier % 7 // 0..6
+    const q = Math.floor(vTier / 7) // 0..3
+    const aPool = [0.5, 1, -0.5, -1]
+    const a = aPool[q]
     const aStr =
       a === 1 ? '' : a === -1 ? '-' : a === 0.5 ? '\\frac{1}{2}' : a === -0.5 ? '-\\frac{1}{2}' : a === 0.25 ? '\\frac{1}{4}' : a === -0.25 ? '-\\frac{1}{4}' : String(a)
 
     if (variant === 0) {
-      const x1 = -1 - ((tier + i) % 4) // -1..-4
-      const x2 = 1 + ((tier * 2 + 1) % 4) // 1..4
+      const [x1, x2] = parabolaX12Pairs[p]
       const y1 = a * x1 * x1
       const y2 = a * x2 * x2
       const m = a * (x1 + x2)
@@ -603,7 +607,7 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Thay lại $x_1, x_2$ vào $(d)$ để kiểm tra chéo 100% không sai dấu!',
       })
     } else if (variant === 1) {
-      const k = (a > 0 ? 1 : -1) * (1 + (tier % 5))
+      const k = (a > 0 ? 1 : -1) * (1 + p)
       const xVal = k / a
       const yVal = a * xVal * xVal
       push({
@@ -636,10 +640,11 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Nhớ loại nghiệm $x_0 = 0$ khi đề yêu cầu khác gốc tọa độ $O$!',
       })
     } else if (variant === 2) {
-      const x0 = 2 + (tier % 4)
-      const y0 = a * x0 * x0
-      const xAsk = -(x0 + 1 + (tier % 2))
-      const yAsk = a * xAsk * xAsk
+      const a2 = [0.25, 0.5, 1, -0.5][q]
+      const x0 = 2 + p
+      const y0 = a2 * x0 * x0
+      const xAsk = -(x0 + 1 + q)
+      const yAsk = a2 * xAsk * xAsk
       push({
         topicId: 'g9-parabola',
         topicTitle: GRADE_9_TOPICS[1].title,
@@ -650,23 +655,20 @@ function buildGrade9Bank(): MasterProblem[] {
         prompt: `Biết Parabol $(P): y = ax^2$ đi qua điểm $A(${x0}; ${vnNum(y0)})$. Tính tung độ điểm $B \\in (P)$ có hoành độ $x_B = ${xAsk}$.`,
         answer: vnNum(yAsk),
         acceptedAnswers: accNum(yAsk),
-        hint: `Tìm $a = \\frac{y_0}{x_0^2} = ${vnNum(a)}$, rồi thay $x_B = ${xAsk}$.`,
+        hint: `Tìm $a = \\frac{y_0}{x_0^2} = ${vnNum(a2)}$, rồi thay $x_B = ${xAsk}$.`,
         solutionSteps: [
-          `Thay $A(${x0}; ${vnNum(y0)})$ vào $(P)$: $a = \\frac{${vnNum(y0)}}{${x0 * x0}} = ${vnNum(a)}$.`,
-          `Tung độ $y_B = ${vnNum(a)} \\cdot (${xAsk})^2 = \\mathbf{${vnNum(yAsk)}}$.`,
+          `Thay $A(${x0}; ${vnNum(y0)})$ vào $(P)$: $a = \\frac{${vnNum(y0)}}{${x0 * x0}} = ${vnNum(a2)}$.`,
+          `Tung độ $y_B = ${vnNum(a2)} \\cdot (${xAsk})^2 = \\mathbf{${vnNum(yAsk)}}$.`,
         ],
         quickTrick: 'Tung độ trên $(P)$ luôn CÙNG dấu với hệ số $a$!',
       })
     } else {
-      // Vận dụng cao Bài 1: Diện tích tam giác OAB với A, B = (P) ∩ (d): y = mx + n (n != 0)
-      // S_OAB = 1/2 * |n| * |x2 - x1|!
-      const x1 = -1 - (tier % 3) // -1, -2, -3
-      const x2 = 2 + (tier % 3) // 2, 3, 4
-      const aPos = tier % 2 === 0 ? 1 : 0.5
+      const [x1, x2] = parabolaX12Pairs[p]
+      const aPos = [0.25, 0.5, 1, 2][q]
       const m = aPos * (x1 + x2)
-      const n = -aPos * x1 * x2 // > 0 since x1 < 0 < x2
+      const n = -aPos * x1 * x2
       const areaOAB = 0.5 * Math.abs(n) * Math.abs(x2 - x1)
-      const aPosStr = aPos === 1 ? '' : '\\frac{1}{2}'
+      const aPosStr = aPos === 1 ? '' : aPos === 0.5 ? '\\frac{1}{2}' : aPos === 0.25 ? '\\frac{1}{4}' : '2'
       push({
         topicId: 'g9-parabola',
         topicTitle: GRADE_9_TOPICS[1].title,
@@ -674,7 +676,7 @@ function buildGrade9Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Vận dụng cao Bài 1 · Diện tích ΔOAB',
         title: `Tính diện tích ΔOAB tạo bởi gốc O và 2 giao điểm (P) với (d)`,
-        prompt: `Cho Parabol $(P): y = ${aPosStr}x^2$ và đường thẳng $(d): y = ${m === 0 ? '' : `${vnNum(m)}x `}${signExpr(n)}$ cắt nhau tại $A$ và $B$. Tính **diện tích tam giác $OAB$** (đơn vị diện tích).`,
+        prompt: `Cho Parabol $(P): y = ${aPosStr}x^2$ và đường thẳng $(d): y = ${m === 0 ? '' : `${m === 1 ? '' : m === -1 ? '-' : vnNum(m)}x `}${signExpr(n)}$ cắt nhau tại $A$ và $B$. Tính **diện tích tam giác $OAB$** (đơn vị diện tích).`,
         diagram: {
           type: 'parabola_line',
           a: aPos,
@@ -688,13 +690,13 @@ function buildGrade9Bank(): MasterProblem[] {
           ],
           caption: 'Mẹo: Gọi C(0; n) = (d) ∩ Oy ⇒ S_OAB = 1/2 · OC · |x₂ − x₁|',
         },
-        answer: vnNum(areaOAB, 2),
-        acceptedAnswers: accNum(areaOAB, 2),
+        answer: vnNum(areaOAB, 3),
+        acceptedAnswers: accNum(areaOAB, 3),
         hint: `Đường $(d)$ cắt $Oy$ tại $C(0; ${vnNum(n)})$ nằm giữa 2 nhánh $A, B$. Tách $S_{OAB} = S_{OAC} + S_{OBC} = \\frac{1}{2}OC \\cdot (|x_1| + |x_2|)$!`,
         solutionSteps: [
           `Giải PT hoành độ giao điểm tìm được $x_1 = ${x1}$ và $x_2 = ${x2}$ (nằm 2 phía trục $Oy$).`,
           `Đường thẳng $(d)$ cắt trục tung $Oy$ tại $C(0; ${vnNum(n)}) \\Rightarrow OC = ${vnNum(n)}$.`,
-          `Diện tích tam giác $OAB$: $S_{OAB} = \\frac{1}{2}OC \\cdot |x_2 - x_1| = \\frac{1}{2} \\cdot ${vnNum(n)} \\cdot ${x2 - x1} = \\mathbf{${vnNum(areaOAB, 2)}}$.`,
+          `Diện tích tam giác $OAB$: $S_{OAB} = \\frac{1}{2}OC \\cdot |x_2 - x_1| = \\frac{1}{2} \\cdot ${vnNum(n)} \\cdot ${x2 - x1} = \\mathbf{${vnNum(areaOAB, 3)}}$.`,
         ],
         quickTrick: 'CÔNG THỨC 5 GIÂY: Khi $A, B$ nằm 2 phía $Oy$, $S_{OAB} = \\frac{1}{2}|n| \\cdot |x_2 - x_1|$ — không cần tính công thức Heron rườm rà!',
       })
@@ -840,17 +842,20 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 4: BÀI 3 · THỐNG KÊ & XÁC SUẤT THỰC TẾ (100 bài)
+  // TOPIC 4: BÀI 3 · THỐNG KÊ & XÁC SUẤT THỰC TẾ (100 bài · 100% unique)
   // =========================================================================
+  const statRanges: Array<[number, number]> = [[10, 99], [10, 59], [20, 99], [10, 79], [15, 94]]
   for (let i = 0; i < 100; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..24
+    const p = tier % 5 // 0..4
+    const q = Math.floor(tier / 5) // 0..4
     if (mode === 0) {
-      const red = 3 + (tier % 7)
-      const blue = 4 + ((tier * 2) % 7)
-      const yellow = 2 + ((tier * 3) % 6)
+      const red = 3 + p * 2
+      const blue = 4 + q * 2
+      const yellow = 2 + p + q
       const total = red + blue + yellow
-      const askNotRed = tier % 2 === 0
+      const askNotRed = (p + q) % 2 === 0
       const fav = askNotRed ? blue + yellow : red
       const prob = fav / total
       push({
@@ -870,10 +875,10 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Biến cố đối: $P(\\bar{A}) = 1 - P(A)$!',
       })
     } else if (mode === 1) {
-      const f1 = 3 + (tier % 6)
-      const f2 = 7 + (tier % 7)
-      const f3 = 11 + (tier % 6)
-      const f4 = 5 + ((tier * 2) % 6)
+      const f1 = 2 + p
+      const f2 = 6 + q * 2
+      const f3 = 10 + p * 2
+      const f4 = 4 + q
       const n = f1 + f2 + f3 + f4
       const pct = ((f3 + f4) / n) * 100
       push({
@@ -883,7 +888,7 @@ function buildGrade9Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Bài 3 TS10 TP.HCM · Biểu đồ tần số',
         title: `Tỉ lệ % học sinh đạt ≥ 7 điểm từ biểu đồ (n = ${n})`,
-        prompt: `Biểu đồ dưới đây thống kê điểm kiểm tra của $${n}$ học sinh. Tính **tỉ lệ phần trăm** học sinh đạt từ **$7$ điểm trở lên** (làm tròn hàng phần mười, bỏ dấu %).`,
+        prompt: `Biểu đồ dưới đây thống kê điểm kiểm tra của $${n}$ học sinh (gồm các mức $[3;5): ${f1}$, $[5;7): ${f2}$, $[7;8{,}5): ${f3}$, $[8{,}5;10]: ${f4}$). Tính **tỉ lệ phần trăm** học sinh đạt từ **$7$ điểm trở lên** (làm tròn hàng phần mười, bỏ dấu %).`,
         diagram: {
           type: 'bar_chart_grouped',
           title: `Phổ điểm Toán của ${n} học sinh lớp 9`,
@@ -906,33 +911,54 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Kiểm tra tổng 4 cột bằng đúng $n$ trước khi tính!',
       })
     } else if (mode === 2) {
-      const divisor = [3, 4, 5, 6, 9][tier % 5]
-      const count = Math.floor(99 / divisor) - Math.floor(9 / divisor)
-      const prob = count / 90
+      const divisor = [3, 4, 5, 6, 9][p]
+      const [lo, hi] = statRanges[q]
+      const totalNums = hi - lo + 1
+      const count = Math.floor(hi / divisor) - Math.floor((lo - 1) / divisor)
+      const prob = count / totalNums
       push({
         topicId: 'g9-stat-prob',
         topicTitle: GRADE_9_TOPICS[3].title,
         difficulty: 'VAN_DUNG',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Bài 3 TS10 TP.HCM · Xác suất số học',
-        title: `Xác suất chọn số có 2 chữ số chia hết cho ${divisor}`,
-        prompt: `Chọn ngẫu nhiên 1 số tự nhiên có **hai chữ số** (từ $10$ đến $99$). Tính xác suất (làm tròn hàng phần trăm) để số đó **chia hết cho $${divisor}$**.`,
+        title: `Xác suất chọn số từ ${lo} đến ${hi} chia hết cho ${divisor}`,
+        prompt: `Chọn ngẫu nhiên $1$ số tự nhiên từ **$${lo}$ đến $${hi}$**. Tính xác suất (làm tròn hàng phần trăm) để số đó **chia hết cho $${divisor}$**.`,
         answer: vnNum(prob, 2),
-        acceptedAnswers: [...accNum(prob, 2), `${count}/90`],
-        hint: `Có $90$ số có 2 chữ số và $${count}$ số chia hết cho $${divisor}$.`,
+        acceptedAnswers: [...accNum(prob, 2), `${count}/${totalNums}`],
+        hint: `Có $${totalNums}$ số từ $${lo}$ đến $${hi}$ và $${count}$ số chia hết cho $${divisor}$.`,
         solutionSteps: [
-          `$n(\\Omega) = 99 - 10 + 1 = 90$. Số bội của $${divisor}$ từ 10 đến 99 là $${count}$.`,
-          `Xác suất: $P = \\frac{${count}}{90} \\approx \\mathbf{${vnNum(prob, 2)}}$.`,
+          `$n(\\Omega) = ${hi} - ${lo} + 1 = ${totalNums}$. Số bội của $${divisor}$ trong đoạn $[${lo}; ${hi}]$ là $${count}$.`,
+          `Xác suất: $P = \\frac{${count}}{${totalNums}} \\approx \\mathbf{${vnNum(prob, 2)}}$.`,
         ],
         quickTrick: 'Số lượng từ $a$ đến $b$ luôn là $b - a + 1$ (nhiều bạn quên $+1$)!',
       })
     } else {
-      // Gieo 2 xúc xắc cân đối tính xác suất tổng 2 mặt bằng S hoặc >= S
-      const targetSum = 6 + (tier % 6) // 6..11
+      let condDesc = ''
       let fav = 0
+      const targetEq = 5 + p // 5..9
+      const targetGe = 7 + p // 7..11
+      const targetLe = 4 + p // 4..8
+      const divProd = [2, 3, 4, 5, 6][p]
+      const diffVal = p // 0..4
+      if (q === 0) condDesc = `tổng số chấm trên hai mặt **bằng $${targetEq}$**`
+      else if (q === 1) condDesc = `tổng số chấm trên hai mặt **lớn hơn hoặc bằng $${targetGe}$**`
+      else if (q === 2) condDesc = `tổng số chấm trên hai mặt **nhỏ hơn hoặc bằng $${targetLe}$**`
+      else if (q === 3) condDesc = `tích số chấm trên hai mặt **chia hết cho $${divProd}$**`
+      else condDesc = `hiệu độ lớn số chấm giữa hai mặt $|a - b|$ **bằng $${diffVal}$**`
       for (let d1 = 1; d1 <= 6; d1++) {
         for (let d2 = 1; d2 <= 6; d2++) {
-          if (tier % 2 === 0 ? d1 + d2 === targetSum : d1 + d2 >= targetSum) fav++
+          const ok =
+            q === 0
+              ? d1 + d2 === targetEq
+              : q === 1
+                ? d1 + d2 >= targetGe
+                : q === 2
+                  ? d1 + d2 <= targetLe
+                  : q === 3
+                    ? (d1 * d2) % divProd === 0
+                    : Math.abs(d1 - d2) === diffVal
+          if (ok) fav++
         }
       }
       const prob = fav / 36
@@ -942,8 +968,8 @@ function buildGrade9Bank(): MasterProblem[] {
         difficulty: 'VAN_DUNG',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Bài 3 TS10 TP.HCM · Gieo 2 xúc xắc',
-        title: `Gieo 2 xúc xắc: Xác suất tổng số chấm ${tier % 2 === 0 ? `bằng ${targetSum}` : `từ ${targetSum} trở lên`}`,
-        prompt: `Gieo đồng thời $2$ con xúc xắc cân đối, đồng chất. Tính **xác suất** (làm tròn hàng phần trăm) để tổng số chấm trên hai mặt **${tier % 2 === 0 ? `bằng ${targetSum}` : `lớn hơn hoặc bằng ${targetSum}`}**.`,
+        title: `Gieo 2 xúc xắc cân đối · Câu ${tier + 1}`,
+        prompt: `Gieo đồng thời $2$ con xúc xắc cân đối, đồng chất. Tính **xác suất** (làm tròn hàng phần trăm) để ${condDesc}.`,
         answer: vnNum(prob, 2),
         acceptedAnswers: [...accNum(prob, 2), `${fav}/36`],
         hint: `Không gian mẫu có $6 \\times 6 = 36$ kết quả đồng khả năng. Đếm cặp $(a; b)$ thỏa điều kiện ($n(A) = ${fav}$).`,
@@ -1073,14 +1099,17 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 6: BÀI 5 · HÌNH HỌC THỰC TẾ (120 bài)
+  // TOPIC 6: BÀI 5 · HÌNH HỌC THỰC TẾ (120 bài · 100% unique)
   // =========================================================================
+  const coneTriples: Array<[number, number, number]> = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]
   for (let i = 0; i < 120; i++) {
     const mode = i % 5
     const tier = Math.floor(i / 5) // 0..23
+    const p = tier % 6 // 0..5
+    const q = Math.floor(tier / 6) // 0..3
     if (mode === 0) {
       const angles: Array<[number, number]> = [[28, 42], [30, 45], [30, 60], [32, 50], [35, 55], [40, 60]]
-      const [alpha, beta] = angles[tier % angles.length]
+      const [alpha, beta] = angles[p]
       const d = 15 + tier * 5
       const h = d / (1 / Math.tan((alpha * Math.PI) / 180) - 1 / Math.tan((beta * Math.PI) / 180))
       push({
@@ -1108,8 +1137,8 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: '2 điểm cùng phía trừ $\\cot$, khác phía cộng $\\cot$! Nhớ để Casio chế độ Độ (`D`)!',
       })
     } else if (mode === 1) {
-      const k = 2 + (tier % 4)
-      const R = 2.5 + (tier % 8) * 0.5
+      const k = 2 + q // 2..5
+      const R = 2.5 + p * 0.5 // 2.5..5.0
       const vEmpty = ((2 * k) / 3) * Math.PI * R ** 3
       push({
         topicId: 'g9-solid-trig',
@@ -1135,9 +1164,9 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Khoảng trống luôn đúng bằng $\\frac{1}{3}$ thể tích ống trụ!',
       })
     } else if (mode === 2) {
-      const R = 10 + (tier % 8) * 2
-      const r = R - (4 + (tier % 3) * 2)
-      const deg = [45, 60, 90, 120, 135, 150][tier % 6]
+      const deg = [45, 60, 90, 120, 135, 150][p]
+      const R = 14 + q * 4
+      const r = 4 + q * 2
       const area = ((Math.PI * (R * R - r * r)) * deg) / 360
       push({
         topicId: 'g9-solid-trig',
@@ -1162,10 +1191,11 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Nhớ công thức quạt tròn $S = \\frac{\\pi R^2 n}{360}$!',
       })
     } else if (mode === 3) {
-      const scale = 1 + (tier % 6)
-      const r = 3 * scale
-      const h = 4 * scale
-      const l = 5 * scale
+      const [bR, bH, bL] = coneTriples[q]
+      const scale = 1 + p // 1..6
+      const r = bR * scale
+      const h = bH * scale
+      const l = bL * scale
       const sxq = Math.PI * r * l
       push({
         topicId: 'g9-solid-trig',
@@ -1187,11 +1217,9 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Không thay chiều cao $h$ vào công thức $S_{xq} = \\pi r l$!',
       })
     } else {
-      // Thả k viên bi cầu bán kính r vào cốc trụ bán kính R làm mực nước dâng Δh (Cực hot TP.HCM!)
-      const rBall = 1.5 + (tier % 4) * 0.5 // 1.5, 2, 2.5, 3
-      const kBalls = 3 + (tier % 5) // 3..7 viên
-      const RTube = Math.ceil(rBall * 2) + 2 + (tier % 3)
-      // pi * RTube^2 * dh = k * (4/3) * pi * rBall^3 => dh = (4*k*rBall^3) / (3*RTube^2)
+      const rBall = 1.5 + q * 0.5 // 1.5..3.0
+      const kBalls = 2 + p // 2..7
+      const RTube = 6 + q * 2
       const dh = (4 * kBalls * rBall ** 3) / (3 * RTube * RTube)
       push({
         topicId: 'g9-solid-trig',
@@ -1217,16 +1245,19 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 7: BÀI 6 · HỆ PHƯƠNG TRÌNH & BPT THỰC TẾ (110 bài)
+  // TOPIC 7: BÀI 6 · HỆ PHƯƠNG TRÌNH & BPT THỰC TẾ (110 bài · 100% unique)
   // =========================================================================
+  const workBaseFamilies: Array<[number, number, number]> = [[3, 6, 2], [10, 15, 6], [5, 20, 4], [14, 35, 10]]
   for (let i = 0; i < 110; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..27
+    const p = tier % 7 // 0..6
+    const q = Math.floor(tier / 7) // 0..3
     if (mode === 0) {
-      const vBoat = 16 + (tier % 10) * 2
-      const vWater = 2 + (tier % 4)
-      const tDown = 2 + (tier % 2)
-      const tUp = 3 + (tier % 2)
+      const vBoat = 16 + p * 2
+      const vWater = 2 + q
+      const tDown = 2 + (p % 2)
+      const tUp = 3 + (q % 2)
       const dDown = (vBoat + vWater) * tDown
       const dUp = (vBoat - vWater) * tUp
       const tTotal = tDown + tUp
@@ -1249,10 +1280,11 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Luôn ghi điều kiện $x > v_{\\text{nước}}$!',
       })
     } else if (mode === 1) {
-      const pairs: Array<[number, number, number]> = [
-        [6, 12, 4], [10, 15, 6], [12, 24, 8], [15, 30, 10], [20, 30, 12], [14, 35, 10], [18, 36, 12], [24, 40, 15],
-      ]
-      const [t1, t2, tTog] = pairs[tier % pairs.length]
+      const [b1, b2, bTog] = workBaseFamilies[q]
+      const scale = 1 + p // 1..7
+      const t1 = b1 * scale
+      const t2 = b2 * scale
+      const tTog = bTog * scale
       const diff = t2 - t1
       push({
         topicId: 'g9-system-ineq',
@@ -1273,11 +1305,11 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Thời gian làm riêng luôn lớn hơn thời gian làm chung ($x > t_{\\text{chung}}$)!',
       })
     } else if (mode === 2) {
-      const planA = 100 + tier * 20
-      const planB = 160 + (tier % 7) * 20
+      const planA = 100 + p * 20
+      const planB = 140 + q * 60
       const totalPlan = planA + planB
-      const upA = 10 + (tier % 3) * 5
-      const upB = 15 + (tier % 2) * 5
+      const upA = 10 + (p % 3) * 5
+      const upB = 15 + (q % 2) * 5
       const totalActual = Math.round(planA * (1 + upA / 100) + planB * (1 + upB / 100))
       push({
         topicId: 'g9-system-ineq',
@@ -1297,10 +1329,10 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Dùng phương trình phần VƯỢT MỨC để số gọn và không bị nhầm!',
       })
     } else {
-      // Hai xe đi ngược chiều gặp nhau trên quãng đường TP.HCM -> Vũng Tàu
-      const v1 = 40 + (tier % 6) * 5
-      const v2 = v1 + 10 + (tier % 3) * 5
-      const tMeet = 1.5 + (tier % 4) * 0.5 // 1.5, 2, 2.5, 3h
+      const v1 = 35 + p * 5
+      const diffV = 8 + q * 4
+      const v2 = v1 + diffV
+      const tMeet = 1.5 + (q % 2) * 0.5
       const dist = (v1 + v2) * tMeet
       push({
         topicId: 'g9-system-ineq',
@@ -1309,14 +1341,14 @@ function buildGrade9Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Bài 6 TS10 TP.HCM · Chuyển động ngược chiều',
         title: `Hai xe đi ngược chiều trên đoạn ${vnNum(dist, 1)} km gặp nhau sau ${vnNum(tMeet, 1)}h`,
-        prompt: `Hai ô tô xuất phát cùng lúc từ TP.HCM và Vũng Tàu (cách nhau $${vnNum(dist, 1)}\\text{ km}$) đi ngược chiều nhau và gặp nhau sau $${vnNum(tMeet, 1)}$ giờ. Biết vận tốc xe thứ hai lớn hơn xe thứ nhất $${v2 - v1}\\text{ km/h}$. Tính **vận tốc xe thứ nhất** (km/h).`,
+        prompt: `Hai ô tô xuất phát cùng lúc từ TP.HCM và Vũng Tàu (cách nhau $${vnNum(dist, 1)}\\text{ km}$) đi ngược chiều nhau và gặp nhau sau $${vnNum(tMeet, 1)}$ giờ. Biết vận tốc xe thứ hai lớn hơn xe thứ nhất $${diffV}\\text{ km/h}$. Tính **vận tốc xe thứ nhất** (km/h).`,
         answer: String(v1),
         acceptedAnswers: [String(v1)],
         unit: 'km/h',
-        hint: `Tổng vận tốc $v_1 + v_2 = \\frac{S}{t} = ${v1 + v2}$ và $v_2 - v_1 = ${v2 - v1}$.`,
+        hint: `Tổng vận tốc $v_1 + v_2 = \\frac{S}{t} = ${v1 + v2}$ và $v_2 - v_1 = ${diffV}$.`,
         solutionSteps: [
           `Tổng vận tốc hai xe: $v_1 + v_2 = \\frac{${vnNum(dist, 1)}}{${vnNum(tMeet, 1)}} = ${v1 + v2}\\text{ km/h}$.`,
-          `Kết hợp $v_2 - v_1 = ${v2 - v1} \\Rightarrow v_1 = \\frac{${v1 + v2} - ${v2 - v1}}{2} = \\mathbf{${v1}}\\text{ km/h}$.`,
+          `Kết hợp $v_2 - v_1 = ${diffV} \\Rightarrow v_1 = \\frac{${v1 + v2} - ${diffV}}{2} = \\mathbf{${v1}}\\text{ km/h}$.`,
         ],
         quickTrick: 'Đi ngược chiều: tổng vận tốc $= S / t$; đi đuổi nhau: hiệu vận tốc $= S / t$!',
       })
@@ -1324,38 +1356,43 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 8: BÀI 7 · HÌNH HỌC PHẲNG ĐƯỜNG TRÒN (110 bài)
+  // TOPIC 8: BÀI 7 · HÌNH HỌC PHẲNG ĐƯỜNG TRÒN (110 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 110; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..27
+    const p = tier % 7 // 0..6
+    const q = Math.floor(tier / 7) // 0..3
     if (mode === 0) {
-      const R = 3 + (tier % 9) * 2
-      const MO = R * 2
-      const askMH = tier % 2 === 0
-      const ans = askMH ? (3 * R) / 2 : R / 2
+      const R = 3 + p * 2
+      const kMult = [2, 2.5, 4, 5][q]
+      const MO = R * kMult
+      const OH = (R * R) / MO
+      const MH = MO - OH
+      const askMH = (p + q) % 2 === 0
+      const ans = askMH ? MH : OH
       push({
         topicId: 'g9-circle-geom',
         topicTitle: GRADE_9_TOPICS[7].title,
         difficulty: 'VAN_DUNG',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Bài 7 TS10 TP.HCM · 2 tiếp tuyến MA, MB',
-        title: `Mô hình 2 tiếp tuyến (R = ${R} cm, MO = ${MO} cm) — tính ${askMH ? 'MH' : 'OH'}`,
-        prompt: `Từ $M$ ngoài $(O; R = ${R}\\text{ cm})$ với $OM = ${MO}\\text{ cm}$, kẻ 2 tiếp tuyến $MA, MB$. Gọi $H = OM \\cap AB$. Tính độ dài **$${askMH ? 'MH' : 'OH'}$** (cm).`,
+        title: `Mô hình 2 tiếp tuyến (R = ${R} cm, MO = ${vnNum(MO, 1)} cm) — tính ${askMH ? 'MH' : 'OH'}`,
+        prompt: `Từ $M$ ngoài $(O; R = ${R}\\text{ cm})$ với $OM = ${vnNum(MO, 1)}\\text{ cm}$, kẻ 2 tiếp tuyến $MA, MB$. Gọi $H = OM \\cap AB$. Tính độ dài **$${askMH ? 'MH' : 'OH'}$** (cm, làm tròn hàng phần trăm).`,
         diagram: { type: 'geometry_circle_orthocenter', variant: 'tangent_secant' },
         answer: vnNum(ans, 2),
         acceptedAnswers: accNum(ans, 2),
         unit: 'cm',
         hint: 'Trong $\\triangle OAM$ vuông tại $A$: $OH \\cdot OM = R^2$ và $MH = OM - OH$.',
         solutionSteps: [
-          `$OH = \\frac{R^2}{OM} = \\frac{${R * R}}{${MO}} = ${vnNum(R / 2, 2)}\\text{ cm}$, $MH = ${MO} - ${vnNum(R / 2, 2)} = ${vnNum((3 * R) / 2, 2)}\\text{ cm}$.`,
+          `$OH = \\frac{R^2}{OM} = \\frac{${R * R}}{${vnNum(MO, 1)}} = ${vnNum(OH, 2)}\\text{ cm}$, $MH = ${vnNum(MO, 1)} - ${vnNum(OH, 2)} = ${vnNum(MH, 2)}\\text{ cm}$.`,
           `Đáp số: **$${vnNum(ans, 2)}\\text{ cm}$**.`,
         ],
         quickTrick: 'Luôn nhớ $OM \\perp AB$ tại trung điểm $H$ của $AB$!',
       })
     } else if (mode === 1) {
-      const MC = 3 + (tier % 8)
-      const CD = 4 + ((tier * 2) % 9)
+      const MC = 2 + p * 2
+      const CD = 3 + q * 3
       const MA = Math.sqrt(MC * (MC + CD))
       push({
         topicId: 'g9-circle-geom',
@@ -1377,8 +1414,8 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Bẫy: Đừng quên cộng $MD = MC + CD$!',
       })
     } else if (mode === 2) {
-      const R = 4 + (tier % 9)
-      const angleA = [30, 45, 60][tier % 3]
+      const R = 4 + p * 2
+      const angleA = [30, 45, 60, 75][q]
       const AH = 2 * R * Math.cos((angleA * Math.PI) / 180)
       push({
         topicId: 'g9-circle-geom',
@@ -1400,8 +1437,8 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Công thức tủ Bài 7c: $AH = 2OM = 2R\\cos A$ và $BC = 2R\\sin A$!',
       })
     } else {
-      const R = 5 + (tier % 10)
-      const angleA = [30, 45, 60][tier % 3]
+      const R = 5 + p * 2
+      const angleA = [30, 45, 60, 72][q]
       const BC = 2 * R * Math.sin((angleA * Math.PI) / 180)
       push({
         topicId: 'g9-circle-geom',
@@ -1426,15 +1463,18 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 9: CĂN BẬC HAI – CĂN BẬC BA & RÚT GỌN NÂNG CAO (80 bài)
+  // TOPIC 9: CĂN BẬC HAI – CĂN BẬC BA & RÚT GỌN NÂNG CAO (80 bài · 100% unique)
   // =========================================================================
+  const sqList9 = [9, 16, 25, 36, 49, 64, 81, 100, 121]
+  const remList9 = [4, 5, 6, 7, 8, 9, 10, 12, 15]
   for (let i = 0; i < 80; i++) {
     const mode = i % 3
     const tier = Math.floor(i / 3) // 0..26
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..2
     if (mode === 0) {
-      const sqList = [4, 9, 16, 25, 36]
-      const B = sqList[tier % sqList.length]
-      const A = 2 + (tier % 5) === B ? 3 : 2 + (tier % 5)
+      const B = sqList9[p]
+      const A = [2, 3, 5][q]
       const sum = B + A
       const prod = B * A
       const ans = 2 * Math.sqrt(B)
@@ -1455,9 +1495,9 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Tách căn kép bằng Casio `MENU 9 → 2 → 2` cho $X^2 - SX + P = 0$!',
       })
     } else if (mode === 1) {
-      const d = 1 + (tier % 4)
-      const k = 2 + (tier % 4)
-      const rem = [4, 6, 8, 9, 12, 16, 18][tier % 7]
+      const d = 1 + q
+      const k = 2 + (p % 3)
+      const rem = remList9[p]
       const r = k * d + rem
       let count = 0
       const xs: number[] = []
@@ -1485,10 +1525,9 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Không lấy các ước nhỏ hơn $d$ vì $\\sqrt{x} \\ge 0$!',
       })
     } else {
-      // Giải PT chứa căn: sqrt(a*x + b) = c
-      const a = 2 + (tier % 4)
-      const xSol = 2 + (tier % 8)
-      const cVal = 3 + (tier % 5)
+      const a = 2 + q
+      const cVal = 3 + p
+      const xSol = 2 + p + q
       const b = cVal * cVal - a * xSol
       push({
         topicId: 'g9-radicals',
@@ -1510,15 +1549,16 @@ function buildGrade9Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 10: BĐT AM-GM, BPT BẬC NHẤT & HỆ THỨC LƯỢNG (80 bài)
+  // TOPIC 10: BĐT AM-GM, BPT BẬC NHẤT & HỆ THỨC LƯỢNG (80 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 80; i++) {
     const mode = i % 3
     const tier = Math.floor(i / 3) // 0..26
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..2
     if (mode === 0) {
-      // Tìm GTNN bằng Cauchy: P = x + k^2/(x - a) với x > a -> (x - a) + k^2/(x - a) + a >= 2k + a
-      const a = 1 + (tier % 5)
-      const k = 2 + (tier % 6)
+      const a = 1 + q * 2
+      const k = 2 + p
       const minVal = 2 * k + a
       push({
         topicId: 'g9-ineq-func',
@@ -1539,10 +1579,9 @@ function buildGrade9Bank(): MasterProblem[] {
         quickTrick: 'Kỹ thuật thêm–bớt để triệt tiêu $(x - a)$ dưới mẫu trước khi áp dụng AM-GM!',
       })
     } else if (mode === 1) {
-      // BPT bậc nhất thực tế: cần đạt tối thiểu điểm tb / số câu đúng
-      const targetAvg = 8
-      const s1 = 7 + (tier % 2) * 0.5
-      const s2 = 7.5 + (tier % 2) * 0.5
+      const targetAvg = [7.5, 8, 8.5][q]
+      const s1 = 5.5 + p * 0.25
+      const s2 = 7 + q * 0.5
       const needS3 = targetAvg * 3 - s1 - s2
       push({
         topicId: 'g9-ineq-func',
@@ -1550,20 +1589,19 @@ function buildGrade9Bank(): MasterProblem[] {
         difficulty: 'THONG_HIEU',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Chương 2 Toán 9 · Bất phương trình thực tế',
-        title: `Tính điểm tối thiểu môn thứ 3 để đạt trung bình ≥ ${targetAvg}`,
-        prompt: `Bạn An có điểm 2 bài kiểm tra đầu là $${vnNum(s1, 1)}$ và $${vnNum(s2, 1)}$. Hỏi bài kiểm tra thứ ba bạn An cần đạt **ít nhất bao nhiêu điểm** để điểm trung bình 3 bài đạt từ $${targetAvg}$ điểm trở lên?`,
-        answer: vnNum(needS3, 1),
-        acceptedAnswers: accNum(needS3, 1),
-        hint: `Giải $\\frac{${vnNum(s1, 1)} + ${vnNum(s2, 1)} + x}{3} \\ge ${targetAvg}$.`,
+        title: `Tính điểm tối thiểu môn thứ 3 để đạt trung bình ≥ ${vnNum(targetAvg, 1)}`,
+        prompt: `Bạn An có điểm 2 bài kiểm tra đầu là $${vnNum(s1, 2)}$ và $${vnNum(s2, 1)}$. Hỏi bài kiểm tra thứ ba bạn An cần đạt **ít nhất bao nhiêu điểm** để điểm trung bình 3 bài đạt từ $${vnNum(targetAvg, 1)}$ điểm trở lên?`,
+        answer: vnNum(needS3, 2),
+        acceptedAnswers: accNum(needS3, 2),
+        hint: `Giải $\\frac{${vnNum(s1, 2)} + ${vnNum(s2, 1)} + x}{3} \\ge ${vnNum(targetAvg, 1)}$.`,
         solutionSteps: [
-          `$${vnNum(s1, 1)} + ${vnNum(s2, 1)} + x \\ge ${targetAvg * 3} \\Leftrightarrow x \\ge \\mathbf{${vnNum(needS3, 1)}}$.`,
+          `$${vnNum(s1, 2)} + ${vnNum(s2, 1)} + x \\ge ${vnNum(targetAvg * 3, 1)} \\Leftrightarrow x \\ge \\mathbf{${vnNum(needS3, 2)}}$.`,
         ],
         quickTrick: 'Nhân ngay số môn với điểm trung bình mục tiêu rồi trừ các môn đã biết!',
       })
     } else {
-      // Tam giác vuông biết cạnh huyền & góc nhọn tính đường cao/cạnh góc vuông
-      const hyp = 10 + (tier % 12) * 2
-      const angle = [30, 45, 60][tier % 3]
+      const hyp = 8 + p * 4
+      const angle = [30, 45, 60][q]
       const opp = hyp * Math.sin((angle * Math.PI) / 180)
       push({
         topicId: 'g9-ineq-func',

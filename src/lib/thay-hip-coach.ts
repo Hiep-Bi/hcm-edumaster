@@ -426,14 +426,19 @@ function findMatchingChemCards(haystack: string): ChemCompoundCard[] {
 function detectSubjectGroup(
   subject: MasterSubject | string | undefined,
   haystack: string,
+  topicId = '',
 ): ThayHipCoachGuide['subjectGroup'] {
   const s = haystack.toLowerCase()
+  if (topicId.includes('oxyz')) return 'toan_hinh'
   if (subject === 'vat_li') return 'vat_li'
   if (subject === 'hoa_hoc') return 'hoa_hoc'
   if (subject === 'sinh_hoc') return 'sinh_hoc'
   if (subject === 'ngu_van' || subject === 'tieng_viet') return 'van'
   if (subject === 'tieng_anh') return 'anh'
   if (subject === 'khtn') {
+    if (topicId.includes('khtn-ly')) return 'vat_li'
+    if (topicId.includes('khtn-hoa')) return 'hoa_hoc'
+    if (topicId.includes('khtn-sinh')) return 'sinh_hoc'
     if (
       s.includes('mol') ||
       s.includes('acid') ||
@@ -469,6 +474,25 @@ function detectSubjectGroup(
   }
 
   // Fallback for exams or Math: split Math into Geometry vs Algebra/Analysis
+  // IMPORTANT: Check Calculus Integrals (tròn xoay / diện tích hình phẳng / \int) FIRST so they stay in toan_dai instead of matching "thể tích" / "diện tích"!
+  if (
+    s.includes('\\int') ||
+    s.includes('tích phân') ||
+    s.includes('nguyên hàm') ||
+    s.includes('tròn xoay') ||
+    s.includes('diện tích hình phẳng')
+  ) {
+    return 'toan_dai'
+  }
+  // Check Trigonometry unit circle & Derivative tangent lines BEFORE geometry keywords "đường tròn" / "tiếp tuyến"
+  if (
+    s.includes('đường tròn lượng giác') ||
+    s.includes('đường tròn đơn vị') ||
+    s.includes('hệ số góc tiếp tuyến') ||
+    (s.includes('tiếp tuyến') && (s.includes('đồ thị hàm số') || s.includes("y'") || s.includes("f'")))
+  ) {
+    return 'toan_dai'
+  }
   if (
     s.includes('điện trở') ||
     s.includes('cường độ dòng điện') ||
@@ -773,8 +797,11 @@ function annotateStep(
 export function buildThayHipCoachForProblem(problem: MasterProblem): ThayHipCoachGuide {
   const haystack = `${problem.title} ${problem.prompt} ${problem.solutionSteps.join(' ')} ${problem.quickTrick}`
   return buildThayHipCoachCore({
+    grade: problem.grade,
+    topicId: problem.topicId,
     subject: problem.subject,
     topicLabel: problem.topicTitle,
+    hint: problem.hint,
     prompt: problem.prompt,
     steps: problem.solutionSteps,
     haystack,
@@ -797,18 +824,649 @@ export function buildThayHipCoachForExamQuestion(question: ExamQuestion): ThayHi
   })
 }
 
+function buildPrimaryMathCoach(
+  grade: number,
+  topicId: string,
+  topicLabel: string | undefined,
+  s: string,
+  hint?: string,
+): {
+  painPoint: string
+  methodLabel: string
+  coreRule: string
+  foundationCard: { formula: string; why: string }
+} {
+  if (topicId === 'g1-addsub' || topicId === 'g2-addsub') {
+    return {
+      painPoint: 'Học sinh Tiểu học hay đặt lệch cột hàng đơn vị – hàng chục hoặc quên cộng/trừ số nhớ.',
+      methodLabel: grade === 1 ? 'Cộng – Trừ nhẩm theo hàng Chục & Đơn vị' : 'Đặt tính thẳng cột & Cộng – Trừ có nhớ',
+      coreRule: 'Đặt thẳng cột Đơn vị dưới Đơn vị, Chục dưới Chục, Trăm dưới Trăm rồi tính lần lượt từ phải sang trái.',
+      foundationCard: {
+        formula: 'Tính từ **phải sang trái**: Hàng đơn vị $\\to$ Hàng chục $\\to$ Hàng trăm (quá $10$ thì **nhớ $1$** sang hàng bên trái).',
+        why: 'Cứ đủ $10$ đơn vị gộp lại thành $1$ chục, đủ $10$ chục gộp thành $1$ trăm — nên phần vượt quá $10$ được chuyển sang cột bên trái!',
+      },
+    }
+  }
+  if (topicId === 'g1-word') {
+    return {
+      painPoint: 'Đọc đề có lời văn nhưng không biết chọn phép Cộng (+) hay phép Trừ (−).',
+      methodLabel: 'Toán Có Lời Văn · Gạch Chân Từ Khóa (+ / −)',
+      coreRule: 'Tìm từ khóa trong đề: **"thêm, tặng thêm, cả hai, tất cả"** $\\to$ làm phép **Cộng (+)**; **"bay đi, cho đi, bớt đi, còn lại"** $\\to$ làm phép **Trừ (−)**.',
+      foundationCard: {
+        formula: 'Thêm vào / Tất cả: $\\text{Số đầu} + \\text{Số thêm}$ · Bớt đi / Còn lại: $\\text{Số đầu} - \\text{Số bớt}$.',
+        why: 'Khi được thêm thì số lượng nhiều lên nên dùng phép cộng; khi bay đi hoặc cho bớt thì số lượng ít đi nên dùng phép trừ.',
+      },
+    }
+  }
+  if (topicId === 'g2-muldiv') {
+    return {
+      painPoint: 'Nhầm giữa phép Nhân (tìm tổng nhiều phần bằng nhau) và phép Chia (chia đều vào các nhóm).',
+      methodLabel: 'Bảng Nhân – Bảng Chia & Chia Đều',
+      coreRule: 'Biết **1 khay/1 hộp** hỏi **nhiều khay** $\\to$ làm phép **Nhân ($\\times$)**; đem **chia đều** tổng số quả vào mỗi đĩa $\\to$ làm phép **Chia ($:$)**.',
+      foundationCard: {
+        formula: 'Tổng nhiều nhóm $= (\\text{Số trong 1 nhóm}) \\times (\\text{Số nhóm})$ · Số nhóm $= (\\text{Tổng số}) : (\\text{Số trong 1 nhóm})$.',
+        why: 'Phép nhân là cộng lặp lại nhiều nhóm bằng nhau; phép chia là thao tác ngược lại để tách tổng thành các phần đều nhau.',
+      },
+    }
+  }
+  if (topicId === 'g3-calc') {
+    return {
+      painPoint: 'Hay tính từ trái sang phải theo thói quen mà quên ưu tiên ngoặc tròn và nhân – chia trước.',
+      methodLabel: 'Thứ Tự Thực Hiện Phép Tính',
+      coreRule: 'Quy tắc 3 bước: **(1) Trong ngoặc `(...)` trước** $\\to$ **(2) Nhân, chia trước** $\\to$ **(3) Cộng, trừ sau**.',
+      foundationCard: {
+        formula: 'Có ngoặc: tính `(...)` trước · Không ngoặc: **Nhân ($\\times$), Chia ($:$) trước $\\to$ Cộng ($+$), Trừ ($-$) sau**.',
+        why: 'Phép nhân là gộp nhiều nhóm bằng nhau nên phải tính gọn cụm nhân/chia thành một số trước rồi mới cộng trừ với số lẻ bên ngoài.',
+      },
+    }
+  }
+  if (topicId === 'g3-unit') {
+    return {
+      painPoint: 'Lấy thẳng các số trong đề nhân/chia lộn xộn mà không tìm giá trị của **1 đơn vị (1 hộp / 1 túi)** trước.',
+      methodLabel: 'Bài Toán Rút Về Đơn Vị (2 Bước)',
+      coreRule: '**Bước 1 (Rút về đơn vị):** Làm phép chia tìm số đồ vật trong **1 hộp**. **Bước 2:** Nhân số đồ vật của 1 hộp với số hộp đề hỏi.',
+      foundationCard: {
+        formula: 'Bước 1: $\\text{1 hộp} = \\text{Tổng ban đầu} : \\text{Số hộp đầu}$ · Bước 2: $\\text{Kết quả} = (\\text{1 hộp}) \\times (\\text{Số hộp hỏi})$.',
+        why: 'Vì các hộp đựng đều như nhau, chỉ cần biết 1 hộp đựng bao nhiêu là nhân lên tìm được bất kỳ số hộp nào!',
+      },
+    }
+  }
+  if (topicId === 'g4-sumdiff') {
+    if (s.includes('trung bình cộng')) {
+      return {
+        painPoint: 'Cộng các số xong quên chia cho số lượng các số hạng, hoặc chia sai số lượng.',
+        methodLabel: 'Tìm Số Trung Bình Cộng',
+        coreRule: 'Đếm xem có bao nhiêu số hạng, tính tổng tất cả các số đó rồi chia cho số các số hạng.',
+        foundationCard: {
+          formula: '$\\text{Trung bình cộng} = (\\text{Tổng các số}) : (\\text{Số các số hạng})$.',
+          why: 'Trung bình cộng là cách san đều tổng chung thành các phần bằng nhau cho mỗi số hạng.',
+        },
+      }
+    }
+    return {
+      painPoint: 'Hay nhầm dấu cộng/trừ giữa công thức tìm Số lớn và Số bé.',
+      methodLabel: 'Tìm Hai Số Khi Biết Tổng Và Hiệu',
+      coreRule: '**Số lớn** $= (\\text{Tổng} + \\text{Hiệu}) : 2$ · **Số bé** $= (\\text{Tổng} - \\text{Hiệu}) : 2$.',
+      foundationCard: {
+        formula: '$\\text{Số lớn} = (\\text{Tổng} + \\text{Hiệu}) : 2 \\quad ; \\quad \\text{Số bé} = (\\text{Tổng} - \\text{Hiệu}) : 2$.',
+        why: 'Trên sơ đồ đoạn thẳng, nếu bù thêm phần Hiệu cho Số bé thì hai số dài bằng nhau và bằng $2$ lần Số lớn — chia $2$ ra ngay Số lớn!',
+      },
+    }
+  }
+  if (topicId === 'g4-frac') {
+    return {
+      painPoint: 'Nhầm giữa nhân với tử số và chia cho mẫu số khi tìm phân số của một số.',
+      methodLabel: 'Tìm Phân Số Của Một Số',
+      coreRule: 'Muốn tìm $\\dfrac{a}{b}$ của số $N$, ta lấy $N$ chia cho mẫu số $b$ (tìm 1 phần) rồi nhân với tử số $a$.',
+      foundationCard: {
+        formula: '$\\dfrac{a}{b} \\text{ của } N = N \\times \\dfrac{a}{b} = (N : b) \\times a$.',
+        why: 'Mẫu số $b$ cho biết tổng $N$ được chia đều làm $b$ phần bằng nhau, còn tử số $a$ là số phần ta lấy ra!',
+      },
+    }
+  }
+  if (topicId === 'g5-decimal') {
+    if (s.includes('%')) {
+      return {
+        painPoint: 'Nhầm giữa bài toán xuôi (tìm $a\\%$ của một số: nhân $a$ chia $100$) và bài toán ngược (biết $a\\%$ tìm tổng $100\\%$: chia $a$ nhân $100$).',
+        methodLabel: 'Ba Dạng Toán Tỉ Số Phần Trăm Lớp 5',
+        coreRule: '**Dạng xuôi** (biết tổng $N$, tìm $a\\%$ của $N$): lấy $N \\times a : 100$. **Dạng ngược** (biết $a\\%$ bằng $M$, tìm cả $100\\%$): lấy $M : a \\times 100$.',
+        foundationCard: {
+          formula: 'Tìm $a\\%$ của $N$: $N : 100 \\times a$ · Tìm tổng $100\\%$ khi biết $a\\%$ bằng $M$: $M : a \\times 100$.',
+          why: 'Tỉ số phần trăm nghĩa là chia tổng thể thành $100$ phần bằng nhau: tìm $1\\%$ (1 phần) trước rồi nhân số phần cần tìm!',
+        },
+      }
+    }
+    return {
+      painPoint: 'Đặt lệch dấu phẩy khi cộng trừ hoặc đếm sai chữ số phần thập phân khi nhân chia.',
+      methodLabel: 'Phép Tính Số Thập Phân Lớp 5',
+      coreRule: 'Cộng/trừ phải đặt các dấu phẩy thẳng cột; nhân hai số thập phân thì đếm tổng chữ số sau dấu phẩy ở cả hai thừa số để tách ở tích.',
+      foundationCard: {
+        formula: 'Cộng – Trừ: đặt **dấu phẩy thẳng cột** · Nhân với $10; 100; 1000$: dịch dấu phẩy sang phải $1; 2; 3$ chữ số.',
+        why: 'Dấu phẩy ngăn cách phần nguyên và phần mười, phần trăm — đặt thẳng dấu phẩy giúp các hàng cùng giá trị nằm đúng cột với nhau.',
+      },
+    }
+  }
+  if (topicId === 'g5-motion') {
+    return {
+      painPoint: 'Quên đổi thời gian về cùng đơn vị giờ (VD: 30 phút = 0,5 giờ) hoặc nhầm cộng vận tốc (ngược chiều) với trừ vận tốc (cùng chiều đuổi kịp).',
+      methodLabel: 'Toán Chuyển Động Đều Lớp 5 ($s, v, t$)',
+      coreRule: 'Một xe: $s = v \\times t,\\; v = s : t,\\; t = s : v$. Hai xe **ngược chiều** gặp nhau: $t = S : (v_1 + v_2)$; hai xe **cùng chiều** đuổi nhau: $t = S : (v_1 - v_2)$.',
+      foundationCard: {
+        formula: '$s = v \\times t \\;\\Rightarrow\\; t = s : v$ · Ngược chiều: $t = S : (v_1 + v_2)$ · Cùng chiều: $t = S : (v_1 - v_2)$.',
+        why: 'Khi hai xe đi ngược chiều lại gần nhau, cứ sau $1$ giờ khoảng cách giữa hai xe rút ngắn đúng bằng tổng quãng đường cả hai xe đi được ($v_1 + v_2$).',
+      },
+    }
+  }
+  if (topicId === 'g5-solid') {
+    return {
+      painPoint: 'Nhầm diện tích xung quanh (4 mặt bên) với diện tích toàn phần (cộng thêm 2 mặt đáy), hoặc ghi nhầm đơn vị $\\text{cm}^2$ với $\\text{cm}^3$.',
+      methodLabel: 'Hình Hộp Chữ Nhật & Hình Lập Phương Lớp 5',
+      coreRule: 'Hình hộp chữ nhật $(a, b, c)$: $S_{xq} = (a + b) \\times 2 \\times c$, $S_{tp} = S_{xq} + 2 \\times a \\times b$, Thể tích $V = a \\times b \\times c$. Hình lập phương cạnh $a$: $S_{xq} = a\\times a\\times 4$, $S_{tp} = a\\times a\\times 6$, $V = a\\times a\\times a$.',
+      foundationCard: {
+        formula: 'Hình hộp chữ nhật: $V = a \\times b \\times c$ · $S_{xq} = (a + b) \\times 2 \\times c$ · $S_{tp} = S_{xq} + 2 \\times a \\times b$.',
+        why: 'Xếp các khối lập phương $1\\,\\text{cm}^3$ vào hộp: mỗi lớp đáy xếp được $a \\times b$ khối, chồng lên $c$ lớp cao nên tổng thể tích là $a \\times b \\times c$!',
+      },
+    }
+  }
+  // Primary Geometry (g1-geom, g2-geom, g3-geom, g4-geom, g5-plane)
+  return {
+    painPoint: 'Hay nhầm giữa công thức Chu vi (cộng các cạnh bao quanh) với Diện tích (bề mặt bên trong), hoặc quên chia 2 ở hình tam giác, hình thang, hình thoi.',
+    methodLabel: topicLabel || `Hình Học Trực Quan Lớp ${grade}`,
+    coreRule: 'Chu vi là tổng độ dài đường viền bao quanh; Diện tích HCN $= a\\times b$, Hình vuông $= a\\times a$, Bình hành $= a\\times h$, Thoi $= (d_1\\times d_2):2$, Tam giác $= (a\\times h):2$, Hình thang $= (a+b)\\times h : 2$, Hình tròn $= r\\times r\\times 3{,}14$.',
+    foundationCard: {
+      formula:
+        grade <= 2
+          ? 'Chu vi hình phẳng $=$ Tổng độ dài tất cả các cạnh bao quanh hình.'
+          : grade === 3
+            ? 'HCN: $P = (a + b) \\times 2,\\; S = a \\times b$ · Hình vuông: $P = a \\times 4,\\; S = a \\times a$ · Hình tròn: $d = 2 \\times R$.'
+            : grade === 4
+              ? 'Hình bình hành: $S = a \\times h$ · Hình thoi: $S = (d_1 \\times d_2) : 2$.'
+              : 'Hình thang: $S = \\dfrac{(a + b) \\times h}{2}$ · Tam giác: $S = \\dfrac{a \\times h}{2}$ · Hình tròn: $C = 2\\times r\\times 3{,}14,\\; S = r\\times r\\times 3{,}14$.',
+      why:
+        hint ||
+        'Ghép hai hình tam giác (hoặc hai hình thang) bằng nhau sẽ tạo thành đúng một hình bình hành có diện tích Đáy × Cao, nên diện tích 1 hình phải chia cho 2!',
+    },
+  }
+}
+
 function buildThayHipCoachCore(input: {
+  grade?: number
+  topicId?: string
   subject?: MasterSubject | string
   topicLabel?: string
+  hint?: string
   prompt: string
   steps: string[]
   haystack: string
 }): ThayHipCoachGuide {
-  const subjectGroup = detectSubjectGroup(input.subject, input.haystack)
+  const grade = input.grade ?? 12
+  const topicId = input.topicId ?? ''
+  const subjectGroup = detectSubjectGroup(input.subject, input.haystack, topicId)
   const s = input.haystack.toLowerCase()
   const solText = input.steps.join(' ').toLowerCase()
   const { summaryItems, unitTrap } = extractSummaryAndUnitTrap(input.prompt, subjectGroup)
   const chemCards = subjectGroup === 'hoa_hoc' ? findMatchingChemCards(input.haystack) : []
+
+  // STRICT PRIMARY SCHOOL GUARD (Grades 1–5): Never show high-school Calculus, Set Theory, Vectors, or Secondary Rubrics!
+  if (grade <= 5 && (subjectGroup === 'toan_dai' || subjectGroup === 'toan_hinh')) {
+    const prim = buildPrimaryMathCoach(grade, topicId, input.topicLabel, s, input.hint)
+    const stepNotes = input.steps.map((st, idx) =>
+      annotateStep(st, idx, input.steps.length, subjectGroup),
+    )
+    return {
+      subjectGroup,
+      summaryItems,
+      unitTrap,
+      painPoint: prim.painPoint,
+      methodLabel: prim.methodLabel,
+      coreRule: prim.coreRule,
+      foundationCard: prim.foundationCard,
+      chemCards: [],
+      stepNotes,
+    }
+  }
+
+  if (grade <= 5 && subjectGroup === 'van') {
+    const stepNotes = input.steps.map((st, idx) =>
+      annotateStep(st, idx, input.steps.length, subjectGroup),
+    )
+    let pLabel = `Tiếng Việt Lớp ${grade} · Chính tả & Từ vựng`
+    let pPain = 'Hay viết lẫn lộn âm đầu (s/x, tr/ch, l/n, d/gi/r) hoặc dấu hỏi – dấu ngã.'
+    let pRule = 'Đọc kỹ câu văn, áp dụng quy tắc chính tả (`gh/ngh/k` đứng trước `i, e, ê`) và nghĩa của từ trong ngữ cảnh.'
+    let pCard = {
+      formula: 'Quy tắc vàng Tiểu học: **`k, gh, ngh`** chỉ đứng trước **`i, e, ê`**; **`c, g, ng`** đứng trước các nguyên âm còn lại.',
+      why: 'Nhớ đúng quy tắc ghép vần và phân biệt nghĩa từ giúp các con không bao giờ viết sai chính tả khi làm bài!',
+    }
+    if (s.includes('danh từ') || s.includes('động từ') || s.includes('tính từ')) {
+      pLabel = `Phân biệt Danh từ – Động từ – Tính từ Lớp ${grade}`
+      pPain = 'Hay nhầm giữa Động từ (chỉ hoạt động) và Tính từ (chỉ đặc điểm/màu sắc).'
+      pRule = 'Thử ghép từ kiểm tra trước từ cần xét: **"những / các"** → Danh từ; **"đang / hãy"** → Động từ; **"rất / quá"** → Tính từ.'
+      pCard = {
+        formula: '`những / các + ...` → **Danh từ** · `đang / hãy + ...` → **Động từ** · `rất / quá + ...` → **Tính từ**.',
+        why: 'Chỉ cần thử ghép một từ khóa ngắn vào đằng trước, nghe xuôi tai là chốt chắc 100% từ loại!',
+      }
+    } else if (s.includes('đồng nghĩa') || s.includes('trái nghĩa')) {
+      pLabel = `Từ Đồng nghĩa & Từ Trái nghĩa Lớp ${grade}`
+      pPain = 'Đọc lướt đề nên chọn nhầm từ đồng nghĩa khi đề hỏi từ trái nghĩa (và ngược lại).'
+      pRule = 'Gạch chân yêu cầu đề: **Đồng nghĩa** = nghĩa giống/gần giống nhau; **Trái nghĩa** = nghĩa đối lập ngược hẳn nhau.'
+      pCard = {
+        formula: '**Đồng nghĩa**: nghĩa giống nhau (siêng năng = chăm chỉ) · **Trái nghĩa**: nghĩa ngược nhau (siêng năng >< lười biếng).',
+        why: 'Đặt từ vào đúng cụm từ của câu để hiểu rõ sắc thái nghĩa rồi đối chiếu với 4 lựa chọn.',
+      }
+    } else if (s.includes('trạng ngữ') || s.includes('chủ ngữ') || s.includes('vị ngữ')) {
+      pLabel = `Xác định Chủ ngữ – Vị ngữ – Trạng ngữ Lớp ${grade}`
+      pPain = 'Hay nhận nhầm Trạng ngữ đứng đầu câu thành Chủ ngữ.'
+      pRule = 'Tách phần đứng trước dấu phẩy (chỉ thời gian/nơi chốn) là **Trạng ngữ**; phần sau đó hỏi *"Ai / Cái gì?"* ra **Chủ ngữ**, *"Làm gì / Thế nào?"* ra **Vị ngữ**.'
+      pCard = {
+        formula: '`[Trạng ngữ], [Chủ ngữ: Ai/Cái gì?] + [Vị ngữ: Làm gì/Thế nào?].`',
+        why: 'Trạng ngữ chỉ bổ sung hoàn cảnh thời gian/nơi chốn và luôn tách bằng dấu phẩy; Chủ – Vị mới là nòng cốt chính của câu!',
+      }
+    } else if (s.includes('nhân hóa') || s.includes('so sánh') || s.includes('tục ngữ') || s.includes('thành ngữ') || s.includes('đa nghĩa')) {
+      pLabel = `Biện pháp So sánh – Nhân hóa & Tục ngữ Lớp ${grade}`
+      pPain = 'Hay nhầm lẫn giữa So sánh (có từ "như, tựa như") và Nhân hóa (gọi/tả vật như người).'
+      pRule = '**So sánh** luôn đối chiếu 2 sự vật qua từ `như / tựa như`; **Nhân hóa** gọi con vật/đồ vật bằng `Ông, Bác, Chị, Chú` hoặc gán hành động của con người.'
+      pCard = {
+        formula: '**So sánh**: `A như B` · **Nhân hóa**: gọi/tả cây cối, con vật có suy nghĩ, hành động như **con người**.',
+        why: 'Nhìn nhanh có từ "như" nối 2 sự vật → So sánh; thấy vật biết "mỉm cười, hát, dặn dò" → Nhân hóa ngay!',
+      }
+    }
+    return {
+      subjectGroup,
+      summaryItems,
+      unitTrap,
+      painPoint: pPain,
+      methodLabel: pLabel,
+      coreRule: pRule,
+      foundationCard: pCard,
+      chemCards: [],
+      stepNotes,
+    }
+  }
+
+  if (grade <= 5 && subjectGroup === 'anh') {
+    const stepNotes = input.steps.map((st, idx) =>
+      annotateStep(st, idx, input.steps.length, subjectGroup),
+    )
+    let eLabel = `Tiếng Anh Lớp ${grade} · Ngữ pháp & Từ vựng Tiểu học`
+    let ePain = 'Hay chọn theo cảm tính mà quên nhìn từ khóa dấu hiệu (giờ/thứ/tháng, chủ ngữ số ít/số nhiều).'
+    let eRule = 'Khoanh từ đứng ngay trước/sau chỗ trống (giờ, thứ, tháng, `now`, `yesterday`, `than`, `the`) để chọn đáp án chuẩn.'
+    let eCard = {
+      formula: '`He / She / It` → **is / has / V-s(es)** · `I` → **am / have** · `You / We / They` → **are / have / V**.',
+      why: 'Trong Tiếng Anh Tiểu học, động từ luôn phải hòa hợp đúng với chủ ngữ số ít hay số nhiều!',
+    }
+    if (s.includes('preposition of time') || (s.includes('in') && s.includes('on') && s.includes('at') && s.includes('giới từ'))) {
+      eLabel = `Giới từ Thời gian IN – ON – AT Lớp ${grade}`
+      ePain = 'Hay nhầm giữa `in` (tháng/mùa/năm) và `on` (thứ/ngày cụ thể như November 20th).'
+      eRule = 'Quy tắc tam giác ngược: **`AT`** + giờ (`6:45 a.m., noon, night`) · **`ON`** + thứ/ngày (`Monday, June 1st`) · **`IN`** + tháng/mùa/năm (`September, summer, 2018`).'
+      eCard = {
+        formula: '**AT** + giờ cụ thể (`at 7:00`) · **ON** + thứ / ngày (`on Monday, on June 1st`) · **IN** + tháng / mùa / năm (`in May, in summer`).',
+        why: 'Nhớ mẹo: cứ thấy **Ngày hoặc Thứ** là chốt **`ON`**; thấy **Giờ** chốt **`AT`**; còn **Tháng/Mùa/Năm** chốt **`IN`**!',
+      }
+    } else if (s.includes('odd one out') || s.includes('belongs to the topic')) {
+      eLabel = `Từ vựng theo Chủ đề Tiếng Anh Lớp ${grade}`
+      ePain = 'Đọc vội không dịch đủ 4 từ nên chọn nhầm từ cùng nhóm.'
+      eRule = 'Dịch nghĩa cả 4 từ để gom 3 từ cùng 1 chủ đề (Trái cây, Động vật, Màu sắc, Đồ dùng học tập...) và khoanh từ còn lại.'
+      eCard = {
+        formula: 'Dịch nhanh 4 từ → Gom **3 từ cùng nhóm chủ đề** → Chốt 1 từ khác loại (Odd one out).',
+        why: 'Học từ vựng theo nhóm chủ đề giúp các con nhớ sâu và phản xạ nhanh gấp đôi khi làm bài!',
+      }
+    } else if (s.includes('than') || s.includes('the ___') || s.includes('so sánh')) {
+      eLabel = `So sánh Hơn (-er than) & So sánh Nhất (the -est) Lớp ${grade}`
+      ePain = 'Quên gấp đôi phụ âm (`big → bigger`, `hot → hotter`) hoặc viết sai `gooder` thay vì `better / best`.'
+      eRule = 'Thấy **`than`** → So sánh hơn (`adj-er + than`); thấy **`the`** đứng trước → So sánh nhất (`the + adj-est`); riêng `good → better → best`.'
+      eCard = {
+        formula: 'Có **`than`** → `adj-er` (`taller, bigger, better`) · Có **`the`** → `adj-est` (`the tallest, the best`).',
+        why: 'So sánh giữa 2 vật dùng `-er + than`; so sánh nhất trong cả nhóm/thành phố dùng `the + -est`!',
+      }
+    } else if (s.includes('yesterday') || s.includes('look!') || s.includes('every day') || s.includes('tomorrow') || s.includes('now')) {
+      eLabel = `Chia Thì Động Từ Tiểu Học (Hiện tại – Quá khứ – Tương lai)`
+      ePain = 'Quên chia `V-ing` khi thấy `Look! / now`, hoặc quên đổi động từ bất quy tắc ở quá khứ (`go → went`).'
+      eRule = '`every day` → Hiện tại đơn (`V/V-s`); `Look! / now` → Hiện tại tiếp diễn (`am/is/are + V-ing`); `yesterday / last` → Quá khứ đơn (`V-ed/V2`); `tomorrow` → `will + V`.'
+      eCard = {
+        formula: '`every day` → `V/V-s` · `Look!/now` → `is/are + V-ing` · `yesterday` → `V-ed / V2` · `tomorrow` → `will + V`.',
+        why: 'Mỗi mốc thời gian trong câu luôn đi kèm đúng một công thức chia động từ cố định!',
+      }
+    } else if (s.includes('what') || s.includes('where') || s.includes('when') || s.includes('how many') || s.includes('how often') || s.includes('whose')) {
+      eLabel = `Từ Để Hỏi (Wh-questions) & Giao tiếp Lớp ${grade}`
+      ePain = 'Nhầm `How many` (đếm được) với `How much` (giá tiền/không đếm được), hoặc `Where` (ở đâu) với `When` (khi nào).'
+      eRule = 'Đọc **câu trả lời phía sau dấu gạch ngang** để chốt ngược từ để hỏi: nơi chốn → `Where`, ngày giờ → `When`, tần suất → `How often`, giá tiền → `How much`.'
+      eCard = {
+        formula: '`What` (cái gì) · `Where` (ở đâu) · `When` (khi nào) · `Who` (ai) · `How many` (bao nhiêu + N số nhiều) · `How often` (bao lâu 1 lần).',
+        why: 'Câu trả lời luôn tiết lộ chính xác thông tin bị hỏi (địa điểm, thời gian, con người hay số lượng)!',
+      }
+    }
+    return {
+      subjectGroup,
+      summaryItems,
+      unitTrap,
+      painPoint: ePain,
+      methodLabel: eLabel,
+      coreRule: eRule,
+      foundationCard: eCard,
+      chemCards: [],
+      stepNotes,
+    }
+  }
+
+  // PINPOINT TOPIC-ID ROUTING FOR GRADES 6–11 MATH (Eliminates 100% cross-grade regex collisions!)
+  if (grade >= 6 && grade <= 11 && (subjectGroup === 'toan_dai' || subjectGroup === 'toan_hinh')) {
+    const byTopic: Record<
+      string,
+      { painPoint: string; methodLabel: string; coreRule: string; foundationCard: { formula: string; why: string } }
+    > = {
+      'g6-num': {
+        painPoint: 'Nhầm thứ tự lũy thừa với phép nhân, hoặc nhầm giữa ƯCLN (chia đều nhiều nhóm nhất) và BCNN (ít nhất cùng gặp lại).',
+        methodLabel: 'Lũy thừa, Thứ tự phép tính & ƯCLN – BCNN',
+        coreRule: 'Biểu thức: tính **Lũy thừa $\\to$ Nhân chia $\\to$ Cộng trừ**. Bài toán chia đều thành **nhiều phần nhất** $\\to \\text{ƯCLN}$; tìm số nhỏ nhất cùng chia hết / gặp lại $\\to \\text{BCNN}$.',
+        foundationCard: {
+          formula: '$a^m \\cdot a^n = a^{m+n},\\; a^m : a^n = a^{m-n}$ · Chia đều nhiều phần nhất $= \\text{ƯCLN}(a, b)$ · Lặp lại đồng thời sớm nhất $= \\text{BCNN}(a, b)$.',
+          why: 'Muốn chia hết cả $a$ và $b$ vào $x$ phần đều nhau thì $x$ phải là ước chung của $a$ và $b$; nhiều phần nhất chính là Ước chung lớn nhất!',
+        },
+      },
+      'g6-int': {
+        painPoint: 'Cực dễ sai dấu khi bỏ ngoặc đằng trước có dấu trừ `-(a - b)` hoặc nhầm dấu khi nhân hai số nguyên âm.',
+        methodLabel: 'Quy Tắc Dấu Ngoặc & Phép Tính Số Nguyên',
+        coreRule: 'Trước ngoặc là dấu **`-`** thì đổi dấu tất cả số hạng trong ngoặc (`-(-a) = +a`). Nhân/chia **cùng dấu ra Dương (+)**, **trái dấu ra Âm (−)**.',
+        foundationCard: {
+          formula: '$a - (-b) = a + b$ · $-(a - b + c) = -a + b - c$ · $(- ) \\times (- ) = (+ )$, $(- ) \\times (+ ) = (- )$.',
+          why: 'Trừ đi một khoản nợ $(-b)$ tương đương với được cộng thêm tài sản $(+b)$, nên hai dấu trừ đứng liền nhau luôn biến thành dấu cộng!',
+        },
+      },
+      'g6-frac': {
+        painPoint: 'Nhầm giữa tìm giá trị phân số/phần trăm của một số (nhân) với tìm một số biết giá trị phân số của nó (chia).',
+        methodLabel: 'Phân Số & Bài Toán Tỉ Số Phần Trăm Thực Tế',
+        coreRule: 'Giảm giá $x\\%$ thì giá phải trả bằng $\\text{Giá gốc} \\times (100\\% - x\\%)$; tăng $x\\%$ thì nhân $(100\\% + x\\%)$.',
+        foundationCard: {
+          formula: 'Tìm $\\dfrac{m}{n}$ của $A$: $A \\cdot \\dfrac{m}{n}$ · Sau khi giảm $x\\%$: $\\text{Giá mới} = \\text{Giá gốc} \\cdot (1 - x\\%)$.',
+          why: 'Bớt đi $x\\%$ từ $100\\%$ ban đầu thì phần thực trả còn lại đúng $(100 - x)\\%$ giá niêm yết.',
+        },
+      },
+      'g6-geom': {
+        painPoint: 'Quên đổi kích thước gạch ($\\text{cm}$) và kích thước sân ($\\text{m}$) về cùng đơn vị trước khi chia diện tích.',
+        methodLabel: 'Chu Vi & Diện Tích Tứ Giác Đặc Biệt Lớp 6',
+        coreRule: 'Đổi mọi kích thước về cùng đơn vị đo trước khi tính: Hình thang $S = \\dfrac{(a+b)h}{2}$, Hình thoi $S = \\dfrac{d_1 d_2}{2}$, Hình bình hành $S = a\\cdot h$, Số viên gạch $= S_{\\text{sân}} : S_{\\text{1 viên}}$.',
+        foundationCard: {
+          formula: '$S_{\\text{thang}} = \\dfrac{(a+b)h}{2}$ · $S_{\\text{thoi}} = \\dfrac{d_1 d_2}{2}$ · $S_{\\text{bình hành}} = a\\cdot h$ · $\\text{Số gạch} = \\dfrac{S_{\\text{sân}}}{S_{\\text{1 viên}}}$.',
+          why: 'Tổng diện tích các viên gạch lát kín đúng bằng diện tích mặt sân (khi đã quy đổi về cùng một đơn vị diện tích như $\\text{m}^2$ hoặc $\\text{cm}^2$).',
+        },
+      },
+      'g7-rat': {
+        painPoint: 'Khi áp dụng dãy tỉ số bằng nhau hay cộng tử nhưng lại trừ mẫu (phải tương ứng dấu giữa tử và mẫu!).',
+        methodLabel: 'Tỉ Lệ Thức & Tính Chất Dãy Tỉ Số Bằng Nhau',
+        coreRule: 'Đặt hệ số tỉ lệ $k = \\dfrac{x}{a} = \\dfrac{y}{b} = \\dfrac{x + y}{a + b}$ (hoặc $\\dfrac{x - y}{a - b}$), tính $k$ trước rồi suy ra $x = a\\cdot k,\\; y = b\\cdot k$.',
+        foundationCard: {
+          formula: '$\\dfrac{x}{a} = \\dfrac{y}{b} = \\dfrac{z}{c} = \\dfrac{x + y + z}{a + b + c} = k \\implies x = ak,\\; y = bk,\\; z = ck$.',
+          why: 'Vì $x = ak$ và $y = bk$ nên $x + y = k(a + b)$, chia hai vế cho $(a + b)$ ta luôn thu lại đúng hệ số tỉ lệ $k$ ban đầu!',
+        },
+      },
+      'g7-poly': {
+        painPoint: 'Quên đổi dấu khi chuyển vế tìm nghiệm đa thức hoặc cộng nhầm hai đơn thức không cùng bậc.',
+        methodLabel: 'Đa Thức Một Biến & Tìm Nghiệm Đa Thức',
+        coreRule: 'Thu gọn các hạng tử cùng bậc $x^k$ trước; muốn tìm nghiệm của đa thức $P(x)$, ta đặt $P(x) = 0$ rồi giải tìm $x$.',
+        foundationCard: {
+          formula: '$x_0$ là nghiệm của $P(x) \\iff P(x_0) = 0$ · Với $P(x) = ax + b \\;(a \\ne 0) \\implies x = -\\dfrac{b}{a}$.',
+          why: 'Theo định nghĩa, nghiệm của đa thức chính là giá trị của biến $x$ làm cho giá trị đa thức bằng $0$.',
+        },
+      },
+      'g7-plane': {
+        painPoint: 'Nhầm góc ở đỉnh với góc ở đáy trong tam giác cân, hoặc quên tính chất hai góc so le trong / đồng vị khi có đường song song.',
+        methodLabel: 'Tổng Ba Góc Tam Giác & Tam Giác Cân Lớp 7',
+        coreRule: 'Trong mọi tam giác: $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180^\\circ$. Tam giác $ABC$ cân tại $A$ có $\\widehat{B} = \\widehat{C} = \\dfrac{180^\\circ - \\widehat{A}}{2}$.',
+        foundationCard: {
+          formula: '$\\widehat{A} + \\widehat{B} + \\widehat{C} = 180^\\circ$ · Tam giác cân tại $A$: $\\widehat{B} = \\widehat{C} = \\dfrac{180^\\circ - \\widehat{A}}{2}$, $\\widehat{A} = 180^\\circ - 2\\widehat{B}$.',
+          why: 'Hai góc ở đáy tam giác cân bằng nhau nên phần góc còn lại $180^\\circ - \\widehat{A}$ được chia đôi đều cho $\\widehat{B}$ và $\\widehat{C}$.',
+        },
+      },
+      'g7-solid': {
+        painPoint: 'Nhầm công thức diện tích xung quanh ($C_{\\text{đáy}} \\cdot h$) với thể tích ($S_{\\text{đáy}} \\cdot h$) của hình lăng trụ đứng.',
+        methodLabel: 'Hình Hộp & Lăng Trụ Đứng Tam Giác – Tứ Giác Lớp 7',
+        coreRule: 'Mọi hình lăng trụ đứng (kể cả hình hộp chữ nhật) đều có $S_{xq} = C_{\\text{đáy}} \\cdot h$ và Thể tích $V = S_{\\text{đáy}} \\cdot h$.',
+        foundationCard: {
+          formula: '$S_{xq} = C_{\\text{đáy}} \\cdot h \\quad ; \\quad V_{\\text{lăng trụ đứng}} = S_{\\text{đáy}} \\cdot h$.',
+          why: 'Khi trải phẳng các mặt bên của lăng trụ đứng sẽ được một hình chữ nhật có chiều dài bằng chu vi đáy $C_{\\text{đáy}}$ và chiều rộng bằng chiều cao $h$.',
+        },
+      },
+      'g8-ident': {
+        painPoint: 'Thiếu hệ số $2$ ở số hạng giữa $2ab$ trong $(a \\pm b)^2 = a^2 \\pm 2ab + b^2$ hoặc quên điều kiện mẫu thức khác $0$.',
+        methodLabel: '7 Hằng Đẳng Thức Đáng Nhớ & Phân Thức Đại Số',
+        coreRule: 'Đưa biểu thức về dạng hằng đẳng thức $(a \\pm b)^2$ hoặc $(a - b)(a + b)$ để rút gọn/tính nhẩm số tròn chục trước khi thay số.',
+        foundationCard: {
+          formula: '$(a \\pm b)^2 = a^2 \\pm 2ab + b^2 \\quad ; \\quad a^2 - b^2 = (a - b)(a + b) \\quad ; \\quad a^3 \\pm b^3 = (a \\pm b)(a^2 \\mp ab + b^2)$.',
+          why: 'Khai triển $(a - b)(a + b) = a^2 + ab - ab - b^2 = a^2 - b^2$: hai tích chéo trái dấu tự triệt tiêu giúp biến hiệu hai bình phương thành tích hai số tròn chục!',
+        },
+      },
+      'g8-linear': {
+        painPoint: 'Chuyển vế quên đổi dấu hoặc nhầm giữa hoành độ $x$ và tung độ $y$ của điểm thuộc đường thẳng $y = ax + b$.',
+        methodLabel: 'Phương Trình Bậc Nhất & Đồ Thị Hàm Số $y = ax + b$',
+        coreRule: 'Điểm $M(x_0; y_0)$ thuộc đường thẳng $y = ax + b \\iff y_0 = ax_0 + b$. Hai đường thẳng song song khi $a = a\'$ và $b \\ne b\'$.',
+        foundationCard: {
+          formula: '$M(x_0; y_0) \\in (d): y = ax + b \\iff y_0 = ax_0 + b \\implies x_0 = \\dfrac{y_0 - b}{a}\\;(a \\ne 0)$.',
+          why: 'Mỗi điểm nằm trên đường thẳng đều có tung độ $y$ và hoành độ $x$ ràng buộc đúng bởi công thức của hàm số bậc nhất đó.',
+        },
+      },
+      'g8-thales': {
+        painPoint: 'Bẫy mất điểm số 1 Toán 8: tính cạnh song song $DE$ nhưng lại lập nhầm tỉ số $\\dfrac{DE}{BC} = \\dfrac{AD}{DB}$ thay vì $\\dfrac{AD}{AB}$!',
+        methodLabel: 'Định Lí Thalès & Tam Giác Đồng Dạng Lớp 8',
+        coreRule: 'Khi $DE \\parallel BC$: nếu chỉ xét đoạn trên 2 cạnh bên thì dùng $\\dfrac{AD}{DB} = \\dfrac{AE}{EC}$; hễ đụng tới **cạnh đáy song song $DE, BC$** thì BẮT BUỘC dùng cạnh lớn $\\dfrac{DE}{BC} = \\dfrac{AD}{AB} = \\dfrac{AE}{AC}$!',
+        foundationCard: {
+          formula: '$DE \\parallel BC \\implies \\dfrac{AD}{DB} = \\dfrac{AE}{EC}$ và Hệ quả: $\\dfrac{DE}{BC} = \\dfrac{AD}{AB} = \\dfrac{AE}{AC}$ (với $AB = AD + DB$).',
+          why: 'Vì $\\triangle ADE \\sim \\triangle ABC$ (g.g), nên cạnh đáy $DE$ của tam giác nhỏ phải chia cho cạnh đáy $BC$ của tam giác lớn tương ứng tỉ lệ cạnh $\\dfrac{AD}{AB}$!',
+        },
+      },
+      'g8-pyth-pyr': {
+        painPoint: 'Quên nhân hệ số $\\dfrac{1}{3}$ khi tính thể tích hình chóp đều, hoặc nhầm chiều cao $SO$ của hình chóp với trung đoạn $SI$ ở mặt bên.',
+        methodLabel: 'Định Lí Pytago & Hình Chóp Đều Lớp 8',
+        coreRule: 'Tam giác vuông cạnh huyền $c$: $c^2 = a^2 + b^2$. Hình chóp đều: $S_{xq} = p \\cdot d$ (nửa chu vi đáy nhân trung đoạn), Thể tích $V = \\dfrac{1}{3} S_{\\text{đáy}} \\cdot h$.',
+        foundationCard: {
+          formula: 'Pytago: $a^2 + b^2 = c^2$ · Hình chóp đều: $S_{xq} = \\dfrac{1}{2} C_{\\text{đáy}} \\cdot d_{\\text{trung đoạn}},\\; V = \\dfrac{1}{3} S_{\\text{đáy}} \\cdot h$.',
+          why: 'Ba khối chóp đều có cùng đáy và chiều cao ghép lại vừa khít một khối lăng trụ đứng, nên thể tích khối chóp luôn có hệ số $\\dfrac{1}{3}$.',
+        },
+      },
+      'g9-parabola': {
+        painPoint: 'Quên đổi dấu khi lập phương trình hoành độ giao điểm $ax^2 = mx + n \\iff ax^2 - mx - n = 0$ hoặc quên điều kiện $\\Delta > 0$ để cắt tại 2 điểm phân biệt.',
+        methodLabel: 'Parabol $(P): y = ax^2$ & Tương Giao Đường Thẳng $(d)$',
+        coreRule: 'Hoành độ giao điểm của $(P)$ và $(d)$ là nghiệm của phương trình $ax^2 - mx - n = 0$: cắt tại 2 điểm phân biệt $\\iff \\Delta > 0$; tiếp xúc $\\iff \\Delta = 0$.',
+        foundationCard: {
+          formula: 'PT hoành độ giao điểm: $ax^2 = mx + n \\iff ax^2 - mx - n = 0$ ($\\Delta > 0$: cắt 2 điểm · $\\Delta = 0$: tiếp xúc).',
+          why: 'Giao điểm vừa nằm trên Parabol $(P)$ vừa nằm trên đường thẳng $(d)$ nên tại hoành độ $x$ đó hai tung độ $y$ phải bằng nhau!',
+        },
+      },
+      'g9-viete': {
+        painPoint: 'Hay cố giải nghiệm căn lẻ thay vì dùng hệ thức Viète, hoặc quên kiểm tra điều kiện có 2 nghiệm ($\\Delta \\ge 0$ hoặc $ac < 0$).',
+        methodLabel: 'Bài 2 TS10 · Hệ Thức Viète & Biến Đổi $S, P$',
+        coreRule: 'Bước 1 kiểm tra $\\Delta \\ge 0$ (hoặc $a\\cdot c < 0$); Bước 2 viết $S = x_1 + x_2 = -\\dfrac{b}{a},\\; P = x_1 x_2 = \\dfrac{c}{a}$; Bước 3 biến đổi biểu thức về $S, P$ rồi thay số.',
+        foundationCard: {
+          formula: '$S = x_1 + x_2 = -\\dfrac{b}{a},\\; P = x_1 x_2 = \\dfrac{c}{a} \\quad ; \\quad x_1^2 + x_2^2 = S^2 - 2P \\quad ; \\quad (x_1 - x_2)^2 = S^2 - 4P$.',
+          why: 'Tổng $S$ và tích $P$ đọc thẳng từ hệ số $a, b, c$ của phương trình bậc hai mà không cần tính nghiệm căn phức tạp!',
+        },
+      },
+      'g9-expr-opt': {
+        painPoint: 'Không biết biểu diễn ẩn giá bán/số lượng theo $x$ hoặc nhầm dấu khi tách hằng đẳng thức $-a(x - x_0)^2 + M$ để tìm GTLN (Lớp 9 chưa học đạo hàm!).',
+        methodLabel: 'Bài 4 TS10 · Biểu Thức Thực Tế & Tối Ưu Bậc Hai Lớp 9',
+        coreRule: 'Lập biểu thức bậc hai theo $x$: $f(x) = ax^2 + bx + c$ (với $a < 0$), tách bình phương về dạng $a\\left(x + \\dfrac{b}{2a}\\right)^2 + M \\le M$ để chốt cực đại tại $x = -\\dfrac{b}{2a}$!',
+        foundationCard: {
+          formula: 'Với $a < 0$: $f(x) = a(x - x_0)^2 + M \\le M$ (đạt GTLN $= M$ khi $x = x_0 = -\\dfrac{b}{2a}$).',
+          why: 'Vì $(x - x_0)^2 \\ge 0$ nên khi nhân với $a < 0$ ta luôn có $a(x - x_0)^2 \\le 0 \\implies f(x) \\le M$ — đạt lớn nhất ngay tại $x = x_0$!',
+        },
+      },
+      'g9-solid-trig': {
+        painPoint: 'Nhầm đường kính $d$ với bán kính $R$, nhầm đường sinh $l$ với chiều cao $h$, hoặc quên hệ số $\\dfrac{1}{3}$ ở thể tích hình nón và $\\dfrac{4}{3}$ ở hình cầu.',
+        methodLabel: 'Bài 5 TS10 · Hình Trụ – Nón – Cầu & Lượng Giác Thực Tế',
+        coreRule: 'Trụ: $V = \\pi R^2 h,\\; S_{xq} = 2\\pi R h$ · Nón: $V = \\dfrac{1}{3}\\pi R^2 h,\\; S_{xq} = \\pi R l$ ($l^2 = h^2 + R^2$) · Cầu: $V = \\dfrac{4}{3}\\pi R^3,\\; S = 4\\pi R^2$.',
+        foundationCard: {
+          formula: 'Trụ: $V = \\pi R^2 h$ · Nón: $V = \\dfrac{1}{3}\\pi R^2 h$ · Cầu: $V = \\dfrac{4}{3}\\pi R^3$ · Góc nâng: $h = d\\cdot\\tan\\alpha$.',
+          why: 'Khối trụ có 2 đáy song song nên $V = S_{\\text{đáy}}\\cdot h$; khối nón nhọn đỉnh bằng đúng $\\frac{1}{3}$ khối trụ cùng đáy và chiều cao!',
+        },
+      },
+      'g9-system-ineq': {
+        painPoint: 'Quên đặt điều kiện cho ẩn ($x, y > 0$ hoặc nguyên dương) khi lập hệ phương trình từ bài toán thực tế, hoặc quên đổi chiều BPT khi chia số âm.',
+        methodLabel: 'Bài 6 TS10 · Lập Hệ Phương Trình & BPT Thực Tế Lớp 9',
+        coreRule: 'Gọi 2 ẩn ngắn gọn ($x, y$) kèm đơn vị & điều kiện; chuyển đúng 2 câu dữ kiện trong đề thành 2 phương trình bậc nhất hai ẩn rồi giải bằng phương pháp cộng/thế.',
+        foundationCard: {
+          formula: '$\\begin{cases} a_1 x + b_1 y = c_1 \\\\ a_2 x + b_2 y = c_2 \\end{cases}$ · BPT bậc nhất: chia cho số **âm** phải **đảo chiều dấu BPT**!',
+          why: 'Mỗi dữ kiện thực tế (tổng số lượng, tổng số tiền, chênh lệch) tương ứng đúng 1 phương trình ràng buộc — đủ 2 phương trình là khóa duy nhất $(x; y)$!',
+        },
+      },
+      'g9-hcm-real': {
+        painPoint: 'Đọc bài toán thực tế nhiều dòng (giá điện bậc thang, cước taxi, lãi suất, hàm bậc nhất $y = ax + b$) dễ tính nhầm mốc vượt định mức.',
+        methodLabel: 'Toán Thực Tế Tuyển Sinh 10 TP.HCM (Hàm Số, Giá Bậc Thang & Lãi Suất)',
+        coreRule: 'Tách rõ từng bậc định mức (cước mở cửa + phần vượt km; bậc 1 + bậc 2...) hoặc thay 2 cặp $(x_1; y_1), (x_2; y_2)$ vào hàm bậc nhất $y = ax + b$ để tìm $a, b$.',
+        foundationCard: {
+          formula: 'Hàm bậc nhất: $y = ax + b$ · Giảm $p\\%$: nhân $(1 - p\\%)$ · Lãi kép $n$ kỳ: $T = P(1 + r)^n$.',
+          why: 'Chia bài toán thực tế thành các khoản riêng biệt (phí cố định + phí biến đổi theo từng mức) giúp tính chính xác từng đồng không bao giờ sót bậc!',
+        },
+      },
+      'g9-stat-prob': {
+        painPoint: 'Đếm thiếu hoặc đếm trùng số phần tử của không gian mẫu $n(\\Omega)$ (như gieo 2 xúc xắc có $6\\times 6 = 36$ kết quả chứ không phải $12$!).',
+        methodLabel: 'Thống Kê Tần Số Tương Đối & Xác Suất Cổ Điển Lớp 9',
+        coreRule: 'Tần số tương đối $f_i = \\dfrac{m_i}{N}\\cdot 100\\%$. Xác suất đồng khả năng: $P(A) = \\dfrac{n(A)}{n(\\Omega)}$ (hoặc dùng biến cố đối $P(A) = 1 - P(\\overline{A})$ khi đếm trực tiếp quá dài).',
+        foundationCard: {
+          formula: '$f_i = \\dfrac{m_i}{N} \\cdot 100\\% \\quad ; \\quad P(A) = \\dfrac{n(A)}{n(\\Omega)} = 1 - P(\\overline{A})$.',
+          why: 'Khi mọi kết quả trong $\\Omega$ đều có cơ hội xảy ra ngang nhau, tỉ lệ số kết quả thuận lợi chia cho tổng số kết quả có thể chính là xác suất của biến cố!',
+        },
+      },
+      'g9-radicals': {
+        painPoint: 'Phá căn $\\sqrt{A^2} = A$ mà quên dấu giá trị tuyệt đối $|A|$ (sai dấu khi $A < 0$), hoặc quên đặt ĐKXĐ dưới căn $\\ge 0$.',
+        methodLabel: 'Biến Đổi Căn Thức Bậc Hai & Trục Căn Ở Mẫu',
+        coreRule: 'Luôn nhớ $\\sqrt{A^2} = |A|$; trục căn ở mẫu bằng lượng liên hợp $(\\sqrt{a} - \\sqrt{b})(\\sqrt{a} + \\sqrt{b}) = a - b$.',
+        foundationCard: {
+          formula: '$\\sqrt{A^2} = |A| = \\begin{cases} A & (A \\ge 0) \\\\ -A & (A < 0) \\end{cases} \\quad ; \\quad \\dfrac{1}{\\sqrt{a} \\pm \\sqrt{b}} = \\dfrac{\\sqrt{a} \\mp \\sqrt{b}}{a - b}$.',
+          why: 'Căn bậc hai số học $\\sqrt{\\cdot}$ luôn không âm, nên phải bọc dấu giá trị tuyệt đối $|A|$ để kết quả không bị âm khi $A < 0$!',
+        },
+      },
+      'g9-ineq-func': {
+        painPoint: 'Quên đảo chiều bất phương trình khi chia cho số âm, hoặc áp dụng BĐT Cauchy (AM-GM) mà quên kiểm tra dấu `"="` xảy ra tại đâu.',
+        methodLabel: 'BĐT Cauchy (AM-GM), BPT Bậc Nhất & Hệ Thức Lượng Vuông',
+        coreRule: 'BPT bậc nhất: chia số âm phải **đảo chiều**. BĐT Cauchy cho $a, b > 0$: $a + b \\ge 2\\sqrt{ab}$ (dấu `"="` khi $a = b$). Tam giác vuông: cạnh góc vuông $= \\text{huyền}\\cdot\\sin(\\text{đối}) = \\text{huyền}\\cdot\\cos(\\text{kề})$.',
+        foundationCard: {
+          formula: 'Cauchy ($a,b > 0$): $a + b \\ge 2\\sqrt{ab}$ (dấu $=$ khi $a = b$) · Tam giác vuông: $\\sin\\alpha = \\dfrac{\\text{đối}}{\\text{huyền}},\\; \\cos\\alpha = \\dfrac{\\text{kề}}{\\text{huyền}},\\; \\tan\\alpha = \\dfrac{\\text{đối}}{\\text{kề}}$.',
+          why: 'Vì $(\\sqrt{a} - \\sqrt{b})^2 \\ge 0 \\iff a + b - 2\\sqrt{ab} \\ge 0$, nên tổng hai số dương luôn lớn hơn hoặc bằng $2\\sqrt{ab}$ mà không cần dùng đạo hàm cấp 3!',
+        },
+      },
+      'g10-sets': {
+        painPoint: s.includes('venn') || s.includes('cả hai') || s.includes('môn')
+          ? 'Cộng thẳng hai tập hợp mà quên trừ phần giao bị đếm lặp 2 lần.'
+          : 'Quên quy tắc xét dấu tam thức bậc hai "Trong trái – Ngoài cùng" hoặc đếm thiếu 1 đầu mút đoạn $[x_1; x_2]$.',
+        methodLabel: s.includes('venn') || s.includes('cả hai') || s.includes('môn')
+          ? 'Sơ Đồ Venn & Phép Toán Tập Hợp Lớp 10'
+          : 'Xét Dấu Tam Thức Bậc Hai (Trong Trái – Ngoài Cùng)',
+        coreRule: s.includes('venn') || s.includes('cả hai') || s.includes('môn')
+          ? 'Số phần tử thuộc ít nhất 1 tập hợp là $|A \\cup B| = N - \\text{ngoài}$, suy ra phần giao $|A \\cap B| = |A| + |B| - |A \\cup B|$.'
+          : 'Tìm 2 nghiệm $x_1 < x_2$ của $ax^2 + bx + c = 0$: trong khoảng $(x_1; x_2)$ trái dấu hệ số $a$, ngoài khoảng cùng dấu $a$. Số số nguyên trên $[m; n]$ là $n - m + 1$.',
+        foundationCard: s.includes('venn') || s.includes('cả hai') || s.includes('môn')
+          ? {
+              formula: '$|A \\cup B| = |A| + |B| - |A \\cap B| \\implies |A \\cap B| = |A| + |B| - (N - \\text{ngoài})$.',
+              why: 'Khi cộng $|A| + |B|$, phần chung $|A \\cap B|$ được đếm tới 2 lần nên phải trừ đi 1 lần.',
+            }
+          : {
+              formula: '$a > 0,\\; x_1 < x_2$: $ax^2 + bx + c \\le 0 \\iff x \\in [x_1; x_2]$ · Số nguyên trên $[m; n]$ là $n - m + 1$.',
+              why: 'Khi $a > 0$, Parabol mở bề lõm lên trên nên phần đồ thị nằm dưới trục hoành ($\\le 0$) chính là đoạn kẹp giữa hai nghiệm $[x_1; x_2]$.',
+            },
+      },
+      'g10-quad': {
+        painPoint: 'Quên dấu trừ trong công thức hoành độ đỉnh $x_I = -\\dfrac{b}{2a}$ hoặc nhầm GTLN ($a < 0$) với GTNN ($a > 0$).',
+        methodLabel: 'Đỉnh Parabol & Tối Ưu Hàm Số Bậc Hai Lớp 10',
+        coreRule: 'Hoành độ đỉnh Parabol $y = ax^2 + bx + c$ là $x_I = -\\dfrac{b}{2a}$, thay $x_I$ vào hàm số tìm tung độ đỉnh $y_I$.',
+        foundationCard: {
+          formula: 'Đỉnh Parabol $I\\left(-\\dfrac{b}{2a};\\; -\\dfrac{\\Delta}{4a}\\right)$ (nhanh nhất: tính $x_I = -\\dfrac{b}{2a}$ rồi thay vào $y(x_I)$).',
+          why: 'Viết $ax^2 + bx + c = a\\left(x + \\dfrac{b}{2a}\\right)^2 - \\dfrac{\\Delta}{4a}$: bình phương luôn $\\ge 0$ nên đỉnh đối xứng rơi đúng tại $x = -\\dfrac{b}{2a}$!',
+        },
+      },
+      'g10-trig': {
+        painPoint: 'Viết thiếu dấu trừ trước $2bc\\cos A$ trong định lí Cosin hoặc quên $\\cos 120^\\circ = -\\dfrac{1}{2}$ (làm đổi dấu thành cộng!).',
+        methodLabel: 'Định Lí Cosin, Định Lí Sin & Diện Tích Tam Giác Lớp 10',
+        coreRule: 'Biết 2 cạnh và góc xen giữa dùng Định lí Cosin: $a^2 = b^2 + c^2 - 2bc\\cos A$; diện tích $S = \\dfrac{1}{2}bc\\sin A$ hoặc công thức Heron.',
+        foundationCard: {
+          formula: 'Cosin: $a^2 = b^2 + c^2 - 2bc\\cos A$ · Sin: $\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B} = \\dfrac{c}{\\sin C} = 2R$ · $S = \\dfrac{1}{2}bc\\sin A$.',
+          why: 'Định lí Cosin chính là định lí Pytago tổng quát cho mọi tam giác (khi $A = 90^\\circ$ thì $\\cos 90^\\circ = 0$, thu về đúng $a^2 = b^2 + c^2$!).',
+        },
+      },
+      'g10-vec': {
+        painPoint: 'Nhầm công thức mặt phẳng $Oxy$ (2 tọa độ) với không gian, hoặc quên chia cho $\\sqrt{a^2 + b^2}$ khi tính khoảng cách từ điểm đến đường thẳng.',
+        methodLabel: 'Tích Vô Hướng Vectơ & Phương Trình Đường Thẳng Oxy Lớp 10',
+        coreRule: 'Trong mặt phẳng $Oxy$: $\\vec{u}\\cdot\\vec{v} = x_1 x_2 + y_1 y_2$; khoảng cách từ $M(x_0; y_0)$ đến $\\Delta: ax + by + c = 0$ là $d(M, \\Delta) = \\dfrac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$.',
+        foundationCard: {
+          formula: '$\\vec{u}\\cdot\\vec{v} = x_1 x_2 + y_1 y_2$ · $d(M, \\Delta) = \\dfrac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$ · Đường tròn $(x-a)^2 + (y-b)^2 = R^2$.',
+          why: 'Trong hệ trục vuông góc $Oxy$, các vectơ đơn vị $\\vec{i} \\perp \\vec{j}$ nên phần tích chéo triệt tiêu, chỉ còn tổng tích hoành độ cộng tích tung độ.',
+        },
+      },
+      'g10-comb': {
+        painPoint: 'Nhầm giữa Chỉnh hợp $A_n^k$ (có sắp xếp thứ tự / phân công chức vụ khác nhau) và Tổ hợp $C_n^k$ (chọn nhóm bình đẳng không thứ tự).',
+        methodLabel: 'Quy Tắc Đếm, Hoán Vị – Chỉnh Hợp – Tổ Hợp Lớp 10',
+        coreRule: 'Phân biệt rõ: **Có thứ tự / chức vụ** $\\to A_n^k = \\dfrac{n!}{(n-k)!}$; **Không thứ tự** (chọn tập con $k$ người) $\\to C_n^k = \\dfrac{n!}{k!(n-k)!}$.',
+        foundationCard: {
+          formula: '$P_n = n!$ · $A_n^k = \\dfrac{n!}{(n-k)!}$ (có thứ tự) · $C_n^k = \\dfrac{n!}{k!(n-k)!}$ (không thứ tự).',
+          why: 'Mỗi tập con $k$ phần tử khi hoán đổi vị trí sinh ra $k!$ cách xếp thứ tự, nên số tổ hợp $C_n^k = A_n^k : k!$!',
+        },
+      },
+      'g11-trig': {
+        painPoint: 'Quên dấu âm của $\\cos\\alpha$ ở góc phần tư thứ II ($90^\\circ < \\alpha < 180^\\circ$) hoặc thiếu họ nghiệm $+ k2\\pi$ / $+ k\\pi$.',
+        methodLabel: 'Đường Tròn Lượng Giác & Công Thức Lượng Giác Lớp 11',
+        coreRule: 'Trên đường tròn lượng giác: trục tung là $\\sin$, trục hoành là $\\cos$ ("sin đứng – cos nằm"). Góc tù $(90^\\circ; 180^\\circ)$ có $\\sin > 0$ nhưng $\\cos < 0$!',
+        foundationCard: {
+          formula: '$\\sin^2\\alpha + \\cos^2\\alpha = 1$ · $\\sin(180^\\circ - \\alpha) = \\sin\\alpha,\\; \\cos(180^\\circ - \\alpha) = -\\cos\\alpha$ · $\\sin 2\\alpha = 2\\sin\\alpha\\cos\\alpha$.',
+          why: 'Điểm biểu diễn góc trên đường tròn đơn vị bán kính $R = 1$ có tọa độ $(x; y) = (\\cos\\alpha; \\sin\\alpha)$, nên theo Pytago luôn có $x^2 + y^2 = 1$!',
+        },
+      },
+      'g11-lim-der': {
+        painPoint: 'Thay số ra dạng vô định $\\dfrac{0}{0}$ mà không phân tích nhân tử $(x - x_0)$ để rút gọn, hoặc nhầm hệ số góc tiếp tuyến $f\'(x_0)$ với tung độ $f(x_0)$.',
+        methodLabel: 'Giới Hạn Hàm Số $\\frac{0}{0}$ & Hệ Số Góc Tiếp Tuyến $f\'(x_0)$ Lớp 11',
+        coreRule: 'Giới hạn $\\dfrac{0}{0}$: phân tích tử – mẫu chứa nhân tử $(x - x_0)$ (hoặc nhân liên hợp) để khử $(x - x_0)$. Hệ số góc tiếp tuyến tại $x_0$ là $k = f\'(x_0)$, phương trình tiếp tuyến $y = f\'(x_0)(x - x_0) + f(x_0)$.',
+        foundationCard: {
+          formula: '$\\lim_{x \\to x_0} \\dfrac{(x - x_0)\\cdot g(x)}{x - x_0} = g(x_0)$ · Hệ số góc tiếp tuyến: $k = f\'(x_0)$ · PTTT: $y = f\'(x_0)(x - x_0) + f(x_0)$.',
+          why: 'Khi $x \\to x_0$ thì $x \\ne x_0$ nên được phép chia cả tử và mẫu cho $(x - x_0) \\ne 0$ để khử nhân tử gây $0/0$; còn đạo hàm $f\'(x_0)$ chính là giới hạn hệ số góc dây cung khi tiến về tiếp tuyến!',
+        },
+      },
+      'g11-space': {
+        painPoint: 'Không xác định đúng hình chiếu vuông góc khi tìm góc giữa đường thẳng và mặt phẳng, hoặc quên công thức nghịch đảo bình phương ở tứ diện vuông.',
+        methodLabel: 'Hình Học Không Gian Lớp 11 (Thể Tích, Góc & Khoảng Cách)',
+        coreRule: 'Khối chóp: $V = \\dfrac{1}{3} S_{\\text{đáy}}\\cdot h$. Góc $(SB, (ABC))$ khi $SA \\perp (ABC)$ là $\\widehat{SBA}$ với $\\tan\\widehat{SBA} = \\dfrac{SA}{AB}$. Tứ diện đôi một vuông góc tại $A$: $\\dfrac{1}{d^2(A,(SBC))} = \\dfrac{1}{SA^2} + \\dfrac{1}{AB^2} + \\dfrac{1}{AC^2}$.',
+        foundationCard: {
+          formula: '$V_{\\text{chóp}} = \\dfrac{1}{3}S_{\\text{đáy}}\\cdot h$ · $SA \\perp (ABC) \\implies \\tan(SB,(ABC)) = \\dfrac{SA}{AB}$ · Tứ diện vuông: $\\dfrac{1}{d^2} = \\dfrac{1}{a^2} + \\dfrac{1}{b^2} + \\dfrac{1}{c^2}$.',
+          why: 'Vì $SA \\perp (ABC)$ nên $A$ là hình chiếu của $S$ xuống mặt đáy $\\implies AB$ là hình chiếu của $SB$, tạo ra tam giác vuông $SAB$ tại $A$!',
+        },
+      },
+    }
+
+    if (byTopic[topicId]) {
+      const hit = byTopic[topicId]
+      const stepNotes = input.steps.map((st, idx) =>
+        annotateStep(st, idx, input.steps.length, subjectGroup),
+      )
+      return {
+        subjectGroup,
+        summaryItems,
+        unitTrap,
+        painPoint: hit.painPoint,
+        methodLabel: hit.methodLabel,
+        coreRule: hit.coreRule,
+        foundationCard: hit.foundationCard,
+        chemCards: [],
+        stepNotes,
+      }
+    }
+
+    // Extra Grade 9 safeguards: Grade 9 compound interest uses P(1+r)^n (NO logarithms!), Grade 9 optimization uses Completing the Square / AM-GM (NO derivatives!)
+    if (grade === 9 && (s.includes('lãi kép') || s.includes('lãi suất'))) {
+      const stepNotes = input.steps.map((st, idx) =>
+        annotateStep(st, idx, input.steps.length, subjectGroup),
+      )
+      return {
+        subjectGroup,
+        summaryItems,
+        unitTrap,
+        painPoint: 'Cộng nhầm lãi đơn $P(1 + n\\cdot r)$ thay vì lãi nhập gốc sau mỗi kỳ $P(1 + r)^n$.',
+        methodLabel: 'Toán Thực Tế Lãi Kép Lớp 9 ($T = P(1 + r)^n$)',
+        coreRule: 'Sau mỗi kỳ hạn, tiền lãi gộp vào vốn gốc nên tổng tiền sau $n$ kỳ là $T = P(1 + r)^n$ (nếu hỏi vốn gốc $P$ thì lấy $P = \\dfrac{T}{(1+r)^n}$).',
+        foundationCard: {
+          formula: '$T = P \\cdot (1 + r)^n \\quad \\big(P:\\text{ vốn gốc},\\; r:\\text{ lãi suất mỗi kỳ},\\; n:\\text{ số kỳ}\\big)$.',
+          why: 'Hết kỳ 1 có $P(1+r)$; sang kỳ 2 toàn bộ số đó làm gốc mới nên nhân tiếp $(1+r)$ thành $P(1+r)^2$, cứ thế sau $n$ kỳ là $P(1+r)^n$!',
+        },
+        chemCards: [],
+        stepNotes,
+      }
+    }
+  }
 
   let painPoint = ''
   let methodLabel = ''
@@ -817,29 +1475,67 @@ function buildThayHipCoachCore(input: {
   let crossOrSubExample: ThayHipCoachGuide['crossOrSubExample']
 
   if (subjectGroup === 'toan_hinh') {
-    if (s.includes('trực tâm') || s.includes('tứ giác nội tiếp') || s.includes('tiếp tuyến') || s.includes('cát tuyến') || s.includes('đường tròn')) {
-      painPoint = 'Học sinh đọc đề Hình tròn xong bị "ngợp hình", không biết bắt đầu từ góc nào hoặc không biết kẻ thêm đường phụ nào.'
-      methodLabel = 'Hình học Đường tròn & Tứ giác nội tiếp'
-      coreRule = 'Thấy 2 góc $90^\\circ$ cùng nhìn 1 đoạn thẳng → chốt ngay **Tứ giác nội tiếp**; thấy tích 2 đoạn thẳng → lập tỉ số tìm **2 tam giác đồng dạng**; thấy trực tâm $H$ + trung điểm $M$ → kẻ đường kính $AK$.'
+    if (s.includes('quy hoạch tuyến tính') || s.includes('miền đa giác nghiệm')) {
+      painPoint = 'Hay chọn nhầm tọa độ giao điểm biên hoặc quên thử đủ tất cả các đỉnh của miền đa giác nghiệm vào hàm mục tiêu $F(x; y)$.'
+      methodLabel = 'Quy Hoạch Tuyến Tính · Cực Trị Tại Đỉnh Đa Giác Nghiệm'
+      coreRule = 'Xác định tọa độ tất cả các đỉnh của miền đa giác nghiệm, thay lần lượt vào hàm mục tiêu $F(x; y) = ax + by$ rồi lấy giá trị lớn nhất / nhỏ nhất.'
       foundationCard = {
-        formula: 'Tứ giác nội tiếp: tổng 2 góc đối $= 180^\\circ$ hoặc 2 đỉnh kề cùng nhìn 1 cạnh dưới góc $90^\\circ$; $\\triangle MAB \\sim \\triangle MCD \\Rightarrow MA\\cdot MB = MC\\cdot MD$.',
-        why: 'Khi 4 điểm cùng thuộc 1 đường tròn, các góc nội tiếp cùng chắn 1 cung tự động bằng nhau — đó là cầu nối mở ra tam giác đồng dạng và đẳng thức tích.',
+        formula: 'Hàm mục tiêu $F(x; y) = ax + by$ luôn đạt $\\max / \\min$ tại một trong các **đỉnh của miền đa giác nghiệm**.',
+        why: 'Định lí cơ bản Quy hoạch tuyến tính: đường thẳng mức $ax + by = F$ dịch chuyển song song chỉ chạm giá trị cực biên lần cuối cùng tại các đỉnh lồi của đa giác!',
+      }
+    } else if (s.includes('uốn hình vuông') || (s.includes('cắt dây') && s.includes('hình tròn'))) {
+      painPoint = 'Đặt nhầm chu vi và diện tích giữa hai phần dây (hình vuông cạnh $x/4$, hình tròn bán kính $(L-x)/(2\\pi)$).'
+      methodLabel = 'Tối ưu Hình Học Bằng Đạo Hàm (Cắt Dây Uốn Hình)'
+      coreRule = 'Đặt độ dài đoạn dây uốn hình vuông là $x$ (cạnh $x/4$) và đoạn uốn hình tròn là $L - x$ (bán kính $\\dfrac{L-x}{2\\pi}$), lập tổng diện tích $S(x)$ rồi giải $S\'(x) = 0$.'
+      foundationCard = {
+        formula: '$S(x) = \\left(\\dfrac{x}{4}\\right)^2 + \\pi\\left(\\dfrac{L - x}{2\\pi}\\right)^2 \\implies S\'(x) = 0 \\iff x = \\dfrac{4L}{4 + \\pi}$.',
+        why: 'Khi đạo hàm tổng diện tích bằng $0$, cạnh hình vuông đúng bằng đường kính hình tròn — đó là vị trí tổng diện tích nhỏ nhất!',
+      }
+    } else if (s.includes('flycam') || (s.includes('bay thẳng đều') && s.includes('oxyz'))) {
+      painPoint = 'Quên tính vectơ vận tốc $\\vec{v} = \\dfrac{\\overrightarrow{AB}}{t_1}$ trên mỗi đơn vị thời gian trước khi nhân cho thời gian mới $t_2$.'
+      methodLabel = 'Chuyển Động Thẳng Đều Trong Oxyz ($\\vec{v} = \\overrightarrow{AB}/t_1$)'
+      coreRule = 'Tính tọa độ vectơ vận tốc (độ dời sau 1 phút) $\\vec{v} = \\dfrac{\\overrightarrow{AB}}{t_1}$, sau đó tọa độ vị trí mới là $C = A + t_{\\text{tổng}}\\cdot\\vec{v}$ (hoặc $B + t_2\\cdot\\vec{v}$).'
+      foundationCard = {
+        formula: '$\\vec{v} = \\dfrac{B - A}{t_1} \\implies M(t) = A + t\\cdot\\vec{v} = B + (t - t_1)\\cdot\\vec{v}$.',
+        why: 'Chuyển động thẳng đều có vận tốc không đổi theo cả 3 trục $Ox, Oy, Oz$, nên mỗi phút tọa độ tăng đều đúng bằng 1 lần $\\vec{v}$!',
       }
     } else if (s.includes('phản xạ') || s.includes('gương') || s.includes('ma + mb')) {
-      painPoint = 'Không biết điểm $M$ nằm ở đâu trên mặt phẳng để tổng đường đi $MA + MB$ ngắn nhất.'
-      methodLabel = 'Bài toán Phản xạ Gương Oxyz ($\\min(MA + MB)$)'
-      coreRule = 'Kiểm tra $A, B$ cùng phía hay khác phía mặt phẳng $(P)$. Nếu cùng phía, lấy điểm $A\'$ đối xứng với $A$ qua $(P)$ rồi tính đoạn thẳng $A\'B$.'
+      const is3D = grade >= 12 || s.includes('oxyz') || s.includes('mặt phẳng')
+      painPoint = is3D
+        ? 'Không biết điểm $M$ nằm ở đâu trên mặt phẳng để tổng đường đi $MA + MB$ ngắn nhất.'
+        : 'Không biết chọn vị trí điểm $M$ trên đường thẳng (bờ sông / trục $Ox$) để tổng khoảng cách $MA + MB$ nhỏ nhất.'
+      methodLabel = is3D
+        ? 'Bài toán Phản xạ Gương Oxyz ($\\min(MA + MB)$)'
+        : 'Lấy Đối Xứng Trục & Bất Đẳng Thức Tam Giác ($MA + MB \\ge A\'B$)'
+      coreRule = is3D
+        ? 'Kiểm tra $A, B$ cùng phía hay khác phía mặt phẳng $(P)$. Nếu cùng phía, lấy điểm $A\'$ đối xứng với $A$ qua $(P)$ rồi tính đoạn thẳng $A\'B$.'
+        : 'Lấy điểm $A\'$ đối xứng với $A$ qua đường thẳng bờ sông $d$, khi đó $MA = MA\' \\implies MA + MB = MA\' + MB \\ge A\'B$ (tính bằng Pytago!).'
       foundationCard = {
-        formula: 'Lấy $A\'$ đối xứng $A$ qua $(P)$ $\\implies MA = MA\' \\implies MA + MB = MA\' + MB \\ge A\'B$.',
+        formula: is3D
+          ? 'Lấy $A\'$ đối xứng $A$ qua $(P)$ $\\implies MA = MA\' \\implies MA + MB = MA\' + MB \\ge A\'B$.'
+          : 'Lấy $A\'$ đối xứng $A$ qua đường thẳng $d$ $\\implies MA + MB = MA\' + MB \\ge A\'B = \\sqrt{L^2 + (h_1 + h_2)^2}$.',
         why: 'Đường gấp khúc $A\'MB$ luôn dài hơn hoặc bằng đường thẳng nối thẳng $A\'B$ (bất đẳng thức tam giác), nên ngắn nhất đúng bằng độ dài $A\'B$!',
       }
-    } else if (s.includes('mặt cầu') && (s.includes('giao tuyến') || s.includes('radar') || s.includes('cắt mặt phẳng'))) {
+    } else if (s.includes('mặt cầu') && (s.includes('giao tuyến') || s.includes('radar') || s.includes('cắt mặt phẳng') || s.includes('đường tròn'))) {
       painPoint = 'Hay nhầm giữa bán kính mặt cầu $R$, khoảng cách tâm đến mặt phẳng $d$ và bán kính đường tròn giao tuyến $r$.'
       methodLabel = 'Giao tuyến Mặt cầu & Mặt phẳng Oxyz'
       coreRule = 'Tính khoảng cách $d = d(I, (P))$ từ tâm $I$ đến mặt phẳng $(P)$, sau đó áp dụng Pytago $r = \\sqrt{R^2 - d^2}$.'
       foundationCard = {
         formula: '$d(I,(P)) = \\dfrac{|Ax_I + By_I + Cz_I + D|}{\\sqrt{A^2 + B^2 + C^2}}$ và $R^2 = d^2 + r^2 \\implies r = \\sqrt{R^2 - d^2}$.',
         why: 'Đoạn vuông góc $IH = d$ từ tâm $I$ xuống mặt phẳng cắt cùng bán kính đường tròn giao tuyến $r$ tạo thành tam giác vuông có cạnh huyền chính là bán kính mặt cầu $R$.',
+      }
+    } else if (
+      !s.includes('oxyz') &&
+      !s.includes('mặt cầu') &&
+      !s.includes('mặt phẳng') &&
+      (s.includes('trực tâm') || s.includes('tứ giác nội tiếp') || s.includes('tiếp tuyến') || s.includes('cát tuyến') || s.includes('đường tròn'))
+    ) {
+      painPoint = 'Học sinh đọc đề Hình tròn xong bị "ngợp hình", không biết bắt đầu từ góc nào hoặc không biết kẻ thêm đường phụ nào.'
+      methodLabel = 'Hình học Đường tròn & Tứ giác nội tiếp'
+      coreRule = 'Thấy 2 góc $90^\\circ$ cùng nhìn 1 đoạn thẳng → chốt ngay **Tứ giác nội tiếp**; thấy tích 2 đoạn thẳng → lập tỉ số tìm **2 tam giác đồng dạng**; thấy trực tâm $H$ + trung điểm $M$ → kẻ đường kính $AK$.'
+      foundationCard = {
+        formula: 'Tứ giác nội tiếp: tổng 2 góc đối $= 180^\\circ$ hoặc 2 đỉnh kề cùng nhìn 1 cạnh dưới góc $90^\\circ$; $\\triangle MAB \\sim \\triangle MCD \\Rightarrow MA\\cdot MB = MC\\cdot MD$.',
+        why: 'Khi 4 điểm cùng thuộc 1 đường tròn, các góc nội tiếp cùng chắn 1 cung tự động bằng nhau — đó là cầu nối mở ra tam giác đồng dạng và đẳng thức tích.',
       }
     } else if (s.includes('khoảng cách') && (s.includes('mặt phẳng') || s.includes('oxyz'))) {
       painPoint = 'Quên lấy trị tuyệt đối ở tử số hoặc quên chia cho độ dài vectơ pháp tuyến $\\sqrt{A^2+B^2+C^2}$.'
@@ -849,7 +1545,7 @@ function buildThayHipCoachCore(input: {
         formula: '$d\\big(M,(P)\\big) = \\dfrac{|A x_0 + B y_0 + C z_0 + D|}{\\sqrt{A^2 + B^2 + C^2}}$.',
         why: 'Tử số đo độ lệch của điểm $M$ khỏi mặt phẳng $(P)$, chia cho độ dài vectơ pháp tuyến $|\\vec{n}|$ để chuẩn hóa về đúng độ dài đoạn vuông góc.',
       }
-    } else if (s.includes('hình bình hành') && s.includes('oxyz')) {
+    } else if (s.includes('hình bình hành') && (s.includes('oxyz') || topicId.includes('oxyz'))) {
       painPoint = 'Hay trừ nhầm thứ tự đỉnh (lấy $A + B - C$ thay vì $A + C - B$).'
       methodLabel = 'Tọa độ đỉnh Hình bình hành Oxyz'
       coreRule = 'Viết đúng thứ tự vòng đỉnh $A\\to B\\to C\\to D$: hai đỉnh đối nhau là $(A, C)$ và $(B, D)$ nên $A + C = B + D \\implies D = A + C - B$.'
@@ -857,7 +1553,7 @@ function buildThayHipCoachCore(input: {
         formula: '$ABCD$ là hình bình hành $\\iff \\overrightarrow{AB} = \\overrightarrow{DC} \\iff D = A + C - B$.',
         why: 'Trong hình bình hành, hai đường chéo $AC$ và $BD$ cắt nhau tại trung điểm mỗi đường nên tổng tọa độ 2 đỉnh đối nhau luôn bằng nhau ($A + C = B + D$).',
       }
-    } else if (s.includes('trọng tâm') && s.includes('oxyz')) {
+    } else if (s.includes('trọng tâm') && (s.includes('oxyz') || topicId.includes('oxyz'))) {
       painPoint = 'Quên nhân 3 tọa độ trọng tâm $G$ khi rút ngược đỉnh $C$.'
       methodLabel = 'Công thức Trọng tâm Tam giác Oxyz'
       coreRule = 'Áp dụng công thức trọng tâm $G = \\dfrac{A + B + C}{3}$, nhân chéo 3 lên rồi rút $C = 3G - A - B$.'
@@ -915,8 +1611,12 @@ function buildThayHipCoachCore(input: {
           why: 'Điểm $H$ vừa nằm trên đường thẳng (theo tham số $t$) vừa nằm trên mặt phẳng $(P)$, nên tọa độ nó phải thỏa phương trình $(P)$.',
         }
       } else {
-        methodLabel = 'Hình học Không gian Oxyz'
-        coreRule = 'Đọc chuẩn hệ số vectơ pháp tuyến $\\vec{n} = (A; B; C)$, đổi dấu hằng số khi lấy tâm mặt cầu $I(a; b; c)$ hoặc điểm thuộc đường thẳng.'
+        methodLabel = 'Hình học Không gian Oxyz (Tọa độ & Vectơ)'
+        coreRule = 'Đọc chuẩn tọa độ điểm và vectơ trong không gian 3D ($\\overrightarrow{AB} = B - A$, quy tắc hình hộp $\\overrightarrow{AC\'} = \\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA\'}$).'
+        foundationCard = {
+          formula: '$\\overrightarrow{AB} = (x_B - x_A;\\, y_B - y_A;\\, z_B - z_A)$ · $AB = \\sqrt{\\Delta x^2 + \\Delta y^2 + \\Delta z^2}$ · Quy tắc hình hộp: $C\' = B + D + A\' - 2A$.',
+          why: 'Gắn hệ trục $Oxyz$ biến toàn bộ bài toán hình học không gian thành cộng trừ tọa độ 3 thành phần $(x; y; z)$ siêu rõ ràng!',
+        }
       }
     } else {
       painPoint = 'Đọc lướt đề Hình không vẽ hình minh họa, không tóm tắt giả thiết nên không thấy mối liên hệ giữa cạnh và góc.'
@@ -925,43 +1625,149 @@ function buildThayHipCoachCore(input: {
     }
   } else if (subjectGroup === 'vat_li') {
     painPoint = 'Hay nhầm phép nhân/chia khi rút ẩn từ công thức Vật lí và quên đổi đơn vị chuẩn SI (m, kg, s, K).'
-    if (s.includes('điện trở') || s.includes('cường độ') || s.includes('công suất') || s.includes('định luật ôm') || s.includes('mạch')) {
-      methodLabel = 'Định luật Ohm & Công suất Điện'
-      coreRule = 'Nắm 2 công thức gốc: $I = \\dfrac{U}{R}$ và $P = U\\cdot I$. Rút ẩn bằng nhân chéo – chia ngang; khi thiếu $I$ thì thế $I = \\dfrac{U}{R}$ vào $P$ được $P = \\dfrac{U^2}{R}$.'
+    if (s.includes('phóng xạ') || s.includes('bán rã') || s.includes('hạt nhân')) {
+      methodLabel = 'Định Luật Phóng Xạ & Chu Kì Bán Rã ($m = m_0 \\cdot 2^{-t/T}$)'
+      coreRule = 'Tính số chu kì bán rã $k = \\dfrac{t}{T}$, sau đó khối lượng/số hạt **còn lại** là $m = \\dfrac{m_0}{2^k}$ (còn lượng **đã phân rã** là $\\Delta m = m_0 - m$).'
       foundationCard = {
-        formula: '$I = \\dfrac{U}{R} \\implies U = I\\cdot R,\\; R = \\dfrac{U}{I} \\quad ; \\quad P = U\\cdot I = \\dfrac{U^2}{R} = I^2 R$.',
-        why: 'Chỉ cần nhớ đúng 2 công thức gốc $I = U/R$ và $P = UI$, mọi công thức còn lại đều suy trực tiếp bằng phép thế hoặc nhân chéo.',
+        formula: '$m = m_0 \\cdot 2^{-t/T} = \\dfrac{m_0}{2^k} \\quad \\Big(k = \\dfrac{t}{T}\\Big) \\quad ; \\quad \\Delta m_{\\text{phân rã}} = m_0\\left(1 - 2^{-t/T}\\right)$.',
+        why: 'Định nghĩa chu kì bán rã $T$: cứ sau đúng thời gian $T$, một nửa số hạt nhân phóng xạ bị phân rã nên lượng còn lại chia đôi ($:2$)!',
       }
-    } else if (s.includes('khí') || s.includes('boyle') || s.includes('piston') || s.includes('xilanh') || s.includes('carnot') || s.includes('nhiệt')) {
-      methodLabel = 'Nhiệt học & Phương trình Khí lí tưởng'
-      coreRule = 'Dùng phương trình trạng thái $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ (đẳng quá trình nào thì gạch đại lượng đó đi, luôn đổi $T(\\text{K}) = t(^\\circ\\text{C}) + 273$); với nhiệt lượng dùng $Q = m\\cdot c\\cdot \\Delta t$.'
+    } else if (s.includes('lực từ') || s.includes('từ thông') || s.includes('suất điện động cảm ứng') || s.includes('máy biến áp') || s.includes('faraday')) {
+      methodLabel = 'Từ Trường, Cảm Ứng Điện Từ & Máy Biến Áp'
+      coreRule = 'Lực từ $F = B I l \\sin\\alpha$; Từ thông $\\Phi = N B S \\cos\\alpha$; Suất điện động cảm ứng $|e_c| = \\left|\\dfrac{\\Delta\\Phi}{\\Delta t}\\right|$; Máy biến áp $\\dfrac{U_1}{U_2} = \\dfrac{N_1}{N_2}$.'
       foundationCard = {
-        formula: '$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2} \\;\\big(T(\\text{K}) = t^\\circ\\text{C} + 273\\big) \\quad ; \\quad Q = m\\cdot c\\cdot\\Delta t$.',
-        why: 'Với 1 lượng khí xác định, tỉ số $pV/T$ luôn không đổi — giữ đại lượng nào không đổi thì gạch đại lượng đó đi ở cả 2 vế!',
+        formula: '$F = B I l \\sin\\alpha$ · $\\Phi = N B S \\cos\\alpha$ · $|e_c| = \\left|\\dfrac{\\Delta\\Phi}{\\Delta t}\\right|$ · $\\dfrac{U_1}{U_2} = \\dfrac{N_1}{N_2}$.',
+        why: 'Nhớ đổi chiều dài $\\text{cm} \\to \\text{m}$ và diện tích $\\text{cm}^2 \\to \\text{m}^2$ ($10^{-4}$) trước khi thay số để ra chuẩn đơn vị SI!',
       }
-    } else if (s.includes('sóng') || s.includes('dao động') || s.includes('tần số') || s.includes('chu kì')) {
-      methodLabel = 'Dao động điều hòa & Sóng cơ'
-      coreRule = 'Liên kết 3 đại lượng qua $\\lambda = v\\cdot T = \\dfrac{v}{f}$ và $T = \\dfrac{1}{f} = \\dfrac{2\\pi}{\\omega}$, kiểm tra kỹ đơn vị $\\text{cm}$ / $\\text{m}$ và radian.'
+    } else if (s.includes('điện trường') || s.includes('tụ điện') || s.includes('coulomb') || s.includes('điện tích')) {
+      methodLabel = 'Tĩnh Điện, Điện Trường & Tụ Điện (Vật lí 11)'
+      coreRule = 'Lực Coulomb $F = k\\dfrac{|q_1 q_2|}{r^2}$; Điện trường đều $E = \\dfrac{U}{d}$; Tụ điện $Q = C\\cdot U$ (nhớ đổi $\\text{cm} \\to \\text{m}$ và $\\mu\\text{C} = 10^{-6}\\text{ C}$).'
       foundationCard = {
-        formula: '$\\lambda = v\\cdot T = \\dfrac{v}{f} \\quad ; \\quad T = \\dfrac{1}{f} = \\dfrac{2\\pi}{\\omega}$.',
-        why: 'Bước sóng $\\lambda$ chính là quãng đường sóng truyền đi được trong đúng 1 chu kì $T$ (giống công thức $s = v\\cdot t$).',
+        formula: '$F = k\\dfrac{|q_1 q_2|}{r^2}$ · $E = \\dfrac{U}{d}$ · $Q = C\\cdot U$ ($k = 9\\cdot 10^9\\text{ N}\\cdot\\text{m}^2/\\text{C}^2$).',
+        why: 'Lực tĩnh điện tỉ lệ nghịch bình phương khoảng cách $r^2$, còn điện tích tích trữ trên tụ tỉ lệ thuận trực tiếp với hiệu điện thế $U$!',
+      }
+    } else if (s.includes('điện trở') || s.includes('cường độ') || s.includes('công suất điện') || s.includes('định luật ôm') || s.includes('định luật ohm') || s.includes('joule') || s.includes('toàn mạch') || s.includes('nguồn điện')) {
+      methodLabel = 'Định Luật Ohm, Công Suất & Nhiệt Lượng Điện'
+      coreRule = 'Mạch đoạn: $I = \\dfrac{U}{R},\\; P = U I = \\dfrac{U^2}{R},\\; Q = I^2 R t$. Mạch kín có nguồn $(\\mathcal{E}, r)$: $I = \\dfrac{\\mathcal{E}}{R + r},\\; A_{\\text{ng}} = \\mathcal{E}It$.'
+      foundationCard = {
+        formula: '$I = \\dfrac{U}{R} \\;\\Big(\\text{toàn mạch: } I = \\dfrac{\\mathcal{E}}{R + r}\\Big) \\quad ; \\quad P = \\dfrac{U^2}{R} \\quad ; \\quad Q = I^2 R t$.',
+        why: 'Chỉ cần nhớ định luật Ohm và $P = UI$, mọi công thức công suất và nhiệt lượng đều rút trực tiếp bằng phép thế!',
+      }
+    } else if (
+      grade >= 12 &&
+      (s.includes('khí lí tưởng') || s.includes('boyle') || s.includes('charles') || s.includes('piston') || s.includes('xilanh') || s.includes('carnot') || s.includes('nhiệt lượng') || s.includes('nóng chảy') || s.includes('nội năng'))
+    ) {
+      methodLabel = 'Vật Lí Nhiệt & Khí Lí Tưởng (Vật lí 12)'
+      coreRule = 'Nhiệt lượng $Q = m c \\Delta t$, nóng chảy $Q = \\lambda m$, nội năng $\\Delta U = A + Q$. Khí lí tưởng $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ (BẮT BUỘC đổi $T(\\text{K}) = t(^\\circ\\text{C}) + 273$!).'
+      foundationCard = {
+        formula: '$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}\\;(T = t^\\circ\\text{C} + 273)$ · $Q = mc\\Delta t$ · $Q = \\lambda m$ · $\\Delta U = A + Q$.',
+        why: 'Trong phương trình khí lí tưởng, giữ đại lượng nào không đổi thì gạch đại lượng đó đi ở cả 2 vế (Boyle: $p_1V_1 = p_2V_2$, Charles: $V_1/T_1 = V_2/T_2$)!',
+      }
+    } else if (s.includes('sóng') || s.includes('dao động') || s.includes('tần số') || s.includes('chu kì') || s.includes('young') || s.includes('khoảng vân') || s.includes('con lắc')) {
+      methodLabel = grade <= 7 ? 'Tần Số Âm Thanh & Dao Động (KHTN 7)' : 'Dao Động Điều Hòa, Sóng Cơ & Giao Thoa Young'
+      coreRule = grade <= 7
+        ? 'Tần số là số dao động thực hiện trong $1$ giây: $f = \\dfrac{N}{t}$ (Hz). Tần số càng lớn âm nghe càng bổng (cao).'
+        : 'Dao động: $v_{\\max} = \\omega A,\\; \\omega = \\sqrt{k/m}$. Sóng: $\\lambda = \\dfrac{v}{f}$, sóng dừng $l = k\\dfrac{\\lambda}{2}$. Giao thoa Young: $i = \\dfrac{\\lambda D}{a}$.'
+      foundationCard = grade <= 7
+        ? {
+            formula: '$f = \\dfrac{N}{t}\\;(\\text{Hz})$ ($N$: số dao động toàn phần, $t$: thời gian tính bằng giây).',
+            why: 'Định nghĩa tần số âm: đếm số dao động thực hiện được trong đúng 1 giây!',
+          }
+        : {
+            formula: '$v_{\\max} = \\omega A$ · $\\lambda = \\dfrac{v}{f}$ · $i = \\dfrac{\\lambda D}{a}$ · Sóng dừng: $l = k\\dfrac{\\lambda}{2}$.',
+            why: 'Bước sóng $\\lambda$ là quãng đường sóng truyền đi trong 1 chu kì $T$; với giao thoa Young giữ đúng bộ đơn vị $\\mu\\text{m} \\cdot \\text{m} / \\text{mm} \\to \\text{mm}$!',
+          }
+    } else if (s.includes('áp suất') || s.includes('archimedes') || s.includes('khối lượng riêng') || s.includes('đòn bẩy') || s.includes('moment')) {
+      methodLabel = grade >= 10 ? 'Moment Lực & Quy Tắc Cân Bằng Vật Rắn (Vật lí 10)' : 'Khối Lượng Riêng, Áp Suất, Archimedes & Đòn Bẩy'
+      coreRule = grade >= 10
+        ? 'Moment lực đối với trục quay: $M = F\\cdot d$ (đổi cánh tay đòn $d$ từ $\\text{cm} \\to \\text{m}$ để ra đơn vị $\\text{N}\\cdot\\text{m}$).'
+        : 'Khối lượng riêng $D = \\dfrac{m}{V}$; Áp suất rắn $p = \\dfrac{F}{S}$; Áp suất lỏng $p = d\\cdot h$; Archimedes $F_A = d\\cdot V$; Đòn bẩy $F_1 d_1 = F_2 d_2$.'
+      foundationCard = grade >= 10
+        ? {
+            formula: '$M = F\\cdot d\\;(\\text{N}\\cdot\\text{m})$ · Điều kiện cân bằng vật quay: $\\sum M_{\\text{thuận}} = \\sum M_{\\text{ngược}}$.',
+            why: 'Cánh tay đòn $d$ càng dài thì tác dụng làm quay vật của lực $F$ càng mạnh!',
+          }
+        : {
+            formula: '$D = \\dfrac{m}{V}$ · $p_{\\text{rắn}} = \\dfrac{F}{S}$ · $p_{\\text{lỏng}} = d\\cdot h$ · $F_A = d\\cdot V$ · $F_1 d_1 = F_2 d_2$.',
+            why: 'Nhớ quy đổi thể tích $1\\text{ dm}^3 = 10^{-3}\\text{ m}^3$ và đổi $\\text{Pa} \\to \\text{kPa}$ (chia $1000$) trước khi chốt đáp số!',
+          }
+    } else if (grade <= 6 && (s.includes('trọng lượng') || s.includes('lò xo') || s.includes('hợp lực') || s.includes('vỏ hộp'))) {
+      methodLabel = 'Trọng Lượng $P = 10m$, Độ Dãn Lò Xo & Hợp Lực (KHTN 6)'
+      coreRule = 'Trọng lượng $P = 10\\cdot m$ ($m$ tính theo $\\text{kg}$); Độ dãn lò xo tỉ lệ thuận với khối lượng vật treo ($l = l_0 + \\Delta l$); Hợp lực cùng chiều cộng, ngược chiều trừ.'
+      foundationCard = {
+        formula: '$P = 10\\cdot m$ · Lò xo: $l = l_0 + \\Delta l$ · Cùng chiều: $F = F_1 + F_2$ · Ngược chiều: $F = |F_1 - F_2|$.',
+        why: 'Trái Đất hút mỗi $1\\text{ kg}$ vật bằng lực khoảng $10\\text{ N}$, nên trọng lượng (N) luôn bằng $10$ lần khối lượng (kg)!',
+      }
+    } else if (grade <= 9 && (s.includes('tiếng vang') || s.includes('siêu âm') || s.includes('gương phẳng') || s.includes('phản xạ ánh sáng') || s.includes('kính lúp') || (grade === 7 && s.includes('tốc độ')))) {
+      methodLabel = 'Tốc Độ, Siêu Âm & Quang Học (Phản Xạ – Kính Lúp)'
+      coreRule = 'Tốc độ $v = \\dfrac{s}{t}$ ($1\\text{ m/s} = 3{,}6\\text{ km/h}$); Siêu âm đo độ sâu $h = \\dfrac{v\\cdot t}{2}$; Phản xạ ánh sáng $i\' = i$ (góc với pháp tuyến); Kính lúp $G = \\dfrac{25}{f(\\text{cm})}$.'
+      foundationCard = {
+        formula: '$v = \\dfrac{s}{t}$ · Siêu âm: $h = \\dfrac{v\\cdot t}{2}$ · Gương phẳng: $i\' = i = 90^\\circ - \\alpha$ · Kính lúp: $G = \\dfrac{25}{f}$.',
+        why: 'Sóng siêu âm đi xuống đáy rồi dội ngược về tàu nên quãng đường bằng $2h \\implies h = vt/2$; còn góc tới $i$ luôn đo so với pháp tuyến vuông góc mặt gương!',
       }
     } else {
-      methodLabel = input.topicLabel || 'Bóc dữ kiện chuẩn SI & Công thức Vật lí'
-      coreRule = 'Đổi toàn bộ dữ kiện về đơn vị chuẩn SI trước khi thay vào công thức gốc; dùng nhân chéo – chia ngang khi cần rút ẩn.'
+      methodLabel = grade === 9 ? 'Động Năng ($W_đ = \\frac{1}{2}mv^2$) & Cơ Năng (KHTN 9)' : 'Động Học, Định Luật Newton, Công – Cơ Năng & Động Lượng'
+      coreRule = 'Biến đổi đều: $s = v_0 t + \\dfrac{1}{2}at^2$, Rơi tự do $h = \\dfrac{1}{2}gt^2$; Newton II: $a = \\dfrac{F}{m}$; Công $A = Fs\\cos\\alpha$; Cơ năng $W_đ = \\dfrac{1}{2}mv^2 = mgh$; Động lượng $m_1v_1 = (m_1+m_2)v$; Tròn đều $v = \\omega R$.'
+      foundationCard = {
+        formula: '$s = v_0 t + \\dfrac{1}{2}at^2$ · $F = ma$ · $W_đ = \\dfrac{1}{2}mv^2$ · $A = Fs\\cos\\alpha$ · $P = \\dfrac{A}{t}$ · $v = \\omega R$.',
+        why: 'Kiểm tra toàn bộ đơn vị về chuẩn SI ($\\text{m, kg, s, N, J}$) rồi thay thẳng vào công thức cơ học tương ứng!',
+      }
     }
   } else if (subjectGroup === 'hoa_hoc') {
     painPoint = 'Hay nhầm tên gọi IUPAC, viết sai CTPT/CTCT hoặc quên cân bằng hệ số phương trình trước khi tính mol.'
-    methodLabel = input.topicLabel || 'Quy về số mol & Bảo toàn Hóa học'
-    coreRule = 'Đổi dữ kiện ra số mol $n$, xác định đúng bản chất phản ứng / nhóm chức rồi áp dụng tỉ lệ phương trình hoặc định luật Bảo toàn (khối lượng, mol e, nguyên tố).'
-    if (s.includes('mol') || s.includes('gam') || s.includes('hiệu suất') || s.includes('chuẩn độ')) {
+    if (s.includes('pin galvani') || s.includes('suất điện động chuẩn') || s.includes('điện phân') || s.includes('faraday')) {
+      methodLabel = 'Pin Điện Hóa ($E^\\circ_{\\text{pin}}$) & Điện Phân Faraday (Hóa 12)'
+      coreRule = 'Pin Galvani: $E^\\circ_{\\text{pin}} = E^\\circ_{\\text{cathode (lớn)}} - E^\\circ_{\\text{anode (nhỏ)}}$. Điện phân: tính $n_e = \\dfrac{I\\cdot t}{96500}$, rồi chia cho số e trao đổi của ion kim loại.'
       foundationCard = {
-        formula: '$n = \\dfrac{m}{M} = C_M \\cdot V_{\\text{(L)}} = \\dfrac{V_{\\text{khí đkc}}}{24{,}79} \\quad ; \\quad aA + bB \\to cC \\implies \\dfrac{n_A}{a} = \\dfrac{n_B}{b} = \\dfrac{n_C}{c}$.',
-        why: 'Các chất phản ứng với nhau theo đúng tỉ lệ số hạt (tức số mol $n$), không theo tỉ lệ khối lượng — nên bước đầu tiên luôn là đổi về mol!',
+        formula: '$E^\\circ_{\\text{pin}} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}} > 0 \\quad ; \\quad n_e = \\dfrac{I\\cdot t}{96500}$.',
+        why: 'Cực dương (cathode) có thế điện cực lớn hơn hút electron về; còn công thức $n_e = It/96500$ quy thẳng điện lượng sang số mol electron!',
+      }
+    } else if (/(?:^|[\s(*$])(?:ph|poh)(?:$|[\s)*$.,:=?])/i.test(s) || s.includes('hằng số cân bằng') || s.includes('k_c') || s.includes('chuẩn độ')) {
+      methodLabel = 'Tính pH, Hằng Số Cân Bằng $K_c$ & Chuẩn Độ'
+      coreRule = 'Acid mạnh: $\\text{pH} = -\\log[\\text{H}^+]$ ($\\text{H}_2\\text{SO}_4$ nhân đôi!); Base mạnh: $\\text{pH} = 14 + \\log[\\text{OH}^-]$. Chuẩn độ $1:1$: $C_1V_1 = C_2V_2$ (thuốc tím $\\text{KMnO}_4$: $C_{\\text{Fe}}V_{\\text{Fe}} = 5\\,C_{\\text{Mn}}V_{\\text{Mn}}$).'
+      foundationCard = {
+        formula: '$\\text{pH} = -\\log[\\text{H}^+] = 14 - \\text{pOH}$ · $K_c = \\dfrac{[\\text{SP}]^c}{[\\text{CĐ}]^a}$ · Chuẩn độ: $n_{\\text{e nhường}} = n_{\\text{e nhận}}$.',
+        why: 'pH đo độ acid theo thang logarit cơ số $10$; với base nhớ đổi qua $\\text{pH} = 14 - \\text{pOH}$ để kết quả luôn lớn hơn $7$!',
+      }
+    } else if (s.includes('enthalpy') || s.includes('tốc độ phản ứng')) {
+      methodLabel = 'Biến Thiên Enthalpy ($\\Delta_r H^\\circ$) & Tốc Độ Phản Ứng (Hóa 10)'
+      coreRule = 'Enthalpy từ nhiệt tạo thành: $\\Delta_r H^\\circ = \\sum\\Delta_f H^\\circ(\\text{sản phẩm}) - \\sum\\Delta_f H^\\circ(\\text{chất đầu})$. Tốc độ trung bình: $\\bar{v} = \\dfrac{|\\Delta C|}{\\Delta t}$.'
+      foundationCard = {
+        formula: '$\\Delta_r H^\\circ = \\sum \\Delta_f H^\\circ(\\text{SP}) - \\sum \\Delta_f H^\\circ(\\text{CĐ}) \\quad ; \\quad \\bar{v} = \\dfrac{C_1 - C_2}{\\Delta t}$.',
+        why: 'Biến thiên luôn bằng Trạng thái SAU trừ Trạng thái TRƯỚC; nếu $\\Delta_r H^\\circ < 0$ phản ứng tỏa nhiệt, $> 0$ là thu nhiệt!',
+      }
+    } else if (grade <= 7 && (s.includes('21%') || s.includes('fahrenheit') || s.includes('cô cạn') || s.includes('tách') || s.includes('chất tan'))) {
+      methodLabel = 'Không Khí (21% O₂), Pha Dung Dịch & Thang Nhiệt Độ (KHTN 6)'
+      coreRule = 'Oxygen chiếm $21\\%$ thể tích không khí; $m_{\\text{dung dịch}} = m_{\\text{chất tan}} + m_{\\text{dung môi}}$; đổi nhiệt độ $t(^\\circ\\text{F}) = 1{,}8\\cdot t(^\\circ\\text{C}) + 32$.'
+      foundationCard = {
+        formula: '$V_{\\text{O}_2} = 21\\%\\cdot V_{\\text{kk}}$ · $m_{\\text{dd}} = m_{\\text{ct}} + m_{\\text{nước}}$ · $t(^\\circ\\text{F}) = 1{,}8\\cdot t(^\\circ\\text{C}) + 32$.',
+        why: 'Hòa tan hay cô cạn chỉ thay đổi lượng dung môi (nước), tổng khối lượng trước và sau luôn bảo toàn tuyệt đối!',
+      }
+    } else if (s.includes('số khối') || s.includes('đồng vị') || s.includes('hóa trị') || s.includes('khối lượng phân tử') || s.includes('tổng số hạt') || s.includes('nguyên tử trong')) {
+      methodLabel = 'Cấu Tạo Nguyên Tử, Đồng Vị, Phân Tử Khối & Hóa Trị'
+      coreRule = 'Nguyên tử trung hòa: $p = e$, Tổng hạt $= 2p + n$, Số khối $A = Z + N$. Đồng vị: $\\overline{A} = \\dfrac{A_1 x_1 + A_2 x_2}{100}$. Quy tắc hóa trị: $a\\cdot x = b\\cdot y$.'
+      foundationCard = {
+        formula: '$A = Z + N$ · $\\text{Tổng hạt} = 2Z + N$ · $\\overline{A} = \\dfrac{A_1 x_1 + A_2 x_2}{100}$ · Hóa trị: $a\\cdot x = b\\cdot y$.',
+        why: 'Nguyên tử trung hòa điện nên số hạt mang điện dương ($p$) luôn bằng số hạt mang điện âm ($e$)!',
+      }
+    } else {
+      methodLabel = input.topicLabel || 'Quy Về Số Mol & Bảo Toàn Hóa Học'
+      coreRule = 'Đổi dữ kiện ra số mol $n$ ($n = m/M = C_M V = V_{\\text{đkc}}/24{,}79$), rồi áp dụng tỉ lệ phương trình hoặc định luật Bảo toàn (Khối lượng, Nguyên tố, Electron).'
+      foundationCard = {
+        formula: '$n = \\dfrac{m}{M} = C_M \\cdot V_{\\text{(L)}} = \\dfrac{V_{\\text{khí đkc}}}{24{,}79} \\quad ; \\quad C\\% = \\dfrac{m_{\\text{ct}}}{m_{\\text{dd}}}\\cdot 100\\%$.',
+        why: 'Các chất phản ứng với nhau theo đúng tỉ lệ số hạt (tức số mol $n$) — bước mở khóa mọi bài Hóa luôn là đổi dữ kiện về mol!',
       }
     }
   } else if (subjectGroup === 'toan_dai') {
-    if (s.includes('tiệm cận xiên') || s.includes('tcx')) {
+    if (s.includes('tâm đối xứng') && (s.includes('y_{\\text{cđ}}') || s.includes('cực đại') || s.includes('bậc 2'))) {
+      painPoint = 'Đạo hàm giải tìm từng tọa độ cực đại, cực tiểu có căn lẻ mất 5 phút rồi mới cộng lại.'
+      methodLabel = 'Tâm Đối Xứng Hàm Phân Thức ($y_{\\text{CĐ}} + y_{\\text{CT}} = 2y_I$)'
+      coreRule = 'Tìm tâm đối xứng $I(x_I; y_I)$ là giao điểm của tiệm cận đứng ($x_I$) và tiệm cận xiên ($y_I = ax_I + b$). Vì 2 điểm cực trị đối xứng qua $I$ nên $y_{\\text{CĐ}} + y_{\\text{CT}} = 2y_I$!'
+      foundationCard = {
+        formula: 'Tâm đối xứng $I(x_I; y_I) = \\text{TCĐ} \\cap \\text{TCX} \\implies x_{\\text{CĐ}} + x_{\\text{CT}} = 2x_I,\\; y_{\\text{CĐ}} + y_{\\text{CT}} = 2y_I$.',
+        why: 'Đồ thị hàm bậc 2/bậc 1 nhận giao điểm 2 đường tiệm cận $I$ làm tâm đối xứng nên $I$ chính là trung điểm của đoạn nối 2 điểm cực trị!',
+      }
+    } else if (s.includes('tiệm cận xiên') || s.includes('tcx')) {
       painPoint = 'Học sinh thấy phân thức bậc 2 chia bậc 1 không biết tìm đường thẳng tiệm cận xiên $y = ax + b$ từ đâu ra.'
       methodLabel = 'Tìm Tiệm cận xiên ($y = ax + b$)'
       coreRule = 'Dùng định nghĩa $a = \\lim_{x\\to\\infty}\\dfrac{f(x)}{x}$, $b = \\lim_{x\\to\\infty}[f(x) - ax]$, hoặc nhanh nhất là **chia đa thức Tử cho Mẫu** để tách thành $y = (ax + b) + \\dfrac{r}{x - x_0}$.'
@@ -976,6 +1782,19 @@ function buildThayHipCoachCore(input: {
       foundationCard = {
         formula: 'TCĐ $x = x_0$: $\\text{Mẫu}(x_0) = 0$ và $\\text{Tử}(x_0) \\ne 0$ (không bị triệt tiêu) · TCN: $y = \\lim_{x\\to\\pm\\infty} f(x)$.',
         why: 'Nếu $x_0$ vừa là nghiệm mẫu vừa là nghiệm tử thì phân thức bị rút gọn mất $(x - x_0)$ nên giới hạn hữu hạn — KHÔNG tạo tiệm cận đứng!',
+      }
+    } else if (
+      s.includes('ghép trục') ||
+      s.includes('ẩn phụ') ||
+      s.includes('hàm hợp') ||
+      /\bđặt\s+[tu]\s*=/i.test(solText)
+    ) {
+      painPoint = 'Khi đặt ẩn phụ $t = u(x)$ rất dễ quên tìm miền giá trị (điều kiện kẹp) của $t$ hoặc đếm sót nghiệm khi đổi ngược về $x$.'
+      methodLabel = 'Đạo hàm Hàm hợp & Ghép trục ($t = u(x)$)'
+      coreRule = 'Tính $g\'(x) = u\'(x)\\cdot f\'(u(x)) = 0 \\iff u\'(x) = 0$ hoặc $f\'(u(x)) = 0$. Đếm tổng số nghiệm đơn của cả hai nhánh.'
+      foundationCard = {
+        formula: '$\\big[f(u(x))\\big]\' = u\'(x)\\cdot f\'(u(x)) = 0 \\iff \\left[\\begin{array}{l} u\'(x) = 0 \\\\ u(x) = u_i \\text{ (nghiệm đơn của } f\'\\text{)} \\end{array}\\right.$',
+        why: 'Mỗi nghiệm đơn $u_i > u_{\\min}$ cắt parabol $u(x)$ tại 2 điểm $x$ phân biệt, cộng thêm 1 đỉnh của $u(x)$ nên tổng cực trị $= 1 + 2 \\times (\\text{số } u_i > u_{\\min})$.',
       }
     } else if (s.includes('bội lẻ') || s.includes('mũ lẻ') || s.includes('mũ chẵn') || s.includes('bao nhiêu điểm cực trị')) {
       painPoint = 'Học sinh đếm luôn cả nghiệm bội chẵn (mũ 2, mũ 4) thành điểm cực trị.'
@@ -1009,20 +1828,15 @@ function buildThayHipCoachCore(input: {
         formula: '$S = x_1 + x_2 = -\\dfrac{b}{a},\\; P = x_1 x_2 = \\dfrac{c}{a} \\quad ; \\quad x_1^2 + x_2^2 = S^2 - 2P$.',
         why: 'Tổng và tích 2 nghiệm đọc thẳng từ hệ số $a, b, c$ của phương trình mà không cần giải ra nghiệm căn lẻ.',
       }
-    } else if (
-      s.includes('ghép trục') ||
-      s.includes('ẩn phụ') ||
-      s.includes('hàm hợp') ||
-      /\bđặt\s+[tu]\s*=/i.test(solText)
-    ) {
-      painPoint = 'Khi đặt ẩn phụ $t = u(x)$ rất dễ quên tìm miền giá trị (điều kiện kẹp) của $t$ hoặc đếm sót nghiệm khi đổi ngược về $x$.'
-      methodLabel = 'Đạo hàm Hàm hợp & Ghép trục ($t = u(x)$)'
-      coreRule = 'Tính $g\'(x) = u\'(x)\\cdot f\'(u(x)) = 0 \\iff u\'(x) = 0$ hoặc $f\'(u(x)) = 0$. Đếm tổng số nghiệm đơn của cả hai nhánh.'
+    } else if (s.includes('lợi nhuận') || s.includes('chi phí thấp nhất') || s.includes('diện tích lớn nhất') || s.includes('doanh thu lớn nhất') || s.includes('thể tích lớn nhất') || s.includes('góc nhìn lớn nhất')) {
+      painPoint = 'Đọc bài toán thực tế không biết biến đổi đề về hàm 1 ẩn $f(x)$ như thế nào trước khi đạo hàm.'
+      methodLabel = 'Tối Ưu Hóa Thực Tế & Lợi Nhuận ($f\'(x) = 0$)'
+      coreRule = 'Đặt ẩn $x$, lập hàm mục tiêu $L(x) = \\text{Doanh thu} - \\text{Chi phí}$ (hoặc $f(x)$), tính đạo hàm và giải $f\'(x) = 0$ để chốt điểm tối ưu.'
       foundationCard = {
-        formula: '$\\big[f(u(x))\\big]\' = u\'(x)\\cdot f\'(u(x)) = 0 \\iff \\left[\\begin{array}{l} u\'(x) = 0 \\\\ u(x) = u_i \\text{ (nghiệm đơn của } f\'\\text{)} \\end{array}\\right.$',
-        why: 'Mỗi nghiệm đơn $u_i > u_{\\min}$ cắt parabol $u(x)$ tại 2 điểm $x$ phân biệt, cộng thêm 1 đỉnh của $u(x)$ nên tổng cực trị $= 1 + 2 \\times (\\text{số } u_i > u_{\\min})$.',
+        formula: 'Bước 1: Lập hàm mục tiêu 1 ẩn $f(x)$ · Bước 2: Giải $f\'(x) = 0$ · Bước 3: Kiểm tra dấu $f\'$ & tính $f(x_0)$.',
+        why: 'Tại đỉnh cực đại lợi nhuận hoặc đáy cực tiểu chi phí, tiếp tuyến đồ thị nằm ngang nên đạo hàm luôn bằng $0$ ($f\'(x) = 0$)!',
       }
-    } else if (s.includes('gtln') || s.includes('gtnn') || s.includes('m + m') || (s.includes('trên đoạn') && s.includes('['))) {
+    } else if (grade >= 11 && (s.includes('gtln') || s.includes('gtnn') || s.includes('m + m') || (s.includes('trên đoạn') && s.includes('[')))) {
       painPoint = 'Quên kiểm tra nghiệm của $f\'(x) = 0$ có thuộc đoạn $[a; b]$ hay không, hoặc quên tính giá trị tại hai đầu mút $f(a), f(b)$.'
       methodLabel = 'Tìm GTLN – GTNN trên đoạn $[a; b]$'
       coreRule = 'Tính $f\'(x) = 0$, chỉ giữ các nghiệm $x_i \\in (a; b)$, rồi tính và so sánh tất cả $f(a), f(b), f(x_i)$ để chốt $\\max$ và $\\min$.'
@@ -1030,21 +1844,13 @@ function buildThayHipCoachCore(input: {
         formula: 'Bước 1: Giải $f\'(x) = 0$, chọn nghiệm $x_i \\in (a; b)$ · Bước 2: So sánh $f(a),\\; f(b),\\; f(x_i)$ để lấy số lớn nhất ($M$) và nhỏ nhất ($m$).',
         why: 'Trên một đoạn kín $[a; b]$, điểm cao nhất/thấp nhất của đồ thị chỉ có thể rơi vào 2 đầu mút hoặc đỉnh/đáy bên trong nơi $f\'(x) = 0$.',
       }
-    } else if (s.includes('cực trị') || s.includes('cực đại') || s.includes('cực tiểu') || s.includes('x_{\\text{cđ}}') || s.includes('y_{\\text{cđ}}')) {
+    } else if (grade >= 11 && (s.includes('cực trị') || s.includes('cực đại') || s.includes('cực tiểu') || s.includes('x_{\\text{cđ}}') || s.includes('y_{\\text{cđ}}'))) {
       painPoint = 'Hay nhầm giữa **điểm cực trị** ($x_{CĐ}, x_{CT}$) với **giá trị cực trị** ($y_{CĐ}, y_{CT}$), hoặc nhầm chiều dấu khi $a < 0$.'
       methodLabel = 'Khảo sát Đạo hàm $f\'(x) = 0$ & Cực trị bậc 3'
       coreRule = 'Tính đạo hàm $f\'(x) = 3ax^2 + 2bx + c$, giải $f\'(x) = 0$ tìm 2 nghiệm $x_1 < x_2$. Với $a > 0$ (đồ thị chữ N): $x_{\\text{CĐ}} = x_1, x_{\\text{CT}} = x_2$; với $a < 0$ (chữ N ngược): đảo ngược lại!'
       foundationCard = {
         formula: 'Giải $f\'(x) = 0 \\to x_1 < x_2$. Nếu $a > 0$: $x_{\\text{CĐ}} = x_1, x_{\\text{CT}} = x_2$; nếu $a < 0$: $x_{\\text{CT}} = x_1, x_{\\text{CĐ}} = x_2$.',
         why: 'Đạo hàm bằng $0$ cho vị trí đỉnh và đáy. Khi $a > 0$, nhánh ngoài cùng bên phải đi lên ($+$) nên dấu $f\'(x)$ là $+\\; -\\; +$ (lên $\\to$ CĐ tại $x_1$, xuống $\\to$ CT tại $x_2$).',
-      }
-    } else if (s.includes('chi phí thấp nhất') || s.includes('diện tích lớn nhất') || s.includes('doanh thu lớn nhất') || s.includes('thể tích lớn nhất') || s.includes('góc nhìn lớn nhất')) {
-      painPoint = 'Đọc bài toán thực tế không biết biến đổi đề về hàm 1 ẩn $f(x)$ như thế nào trước khi đạo hàm.'
-      methodLabel = 'Tối ưu hóa Thực tế bằng Đạo hàm'
-      coreRule = 'Đặt ẩn $x$, rút các cạnh/đại lượng còn lại theo $x$ từ điều kiện ràng buộc, lập hàm mục tiêu $f(x)$, rồi giải $f\'(x) = 0$ tìm điểm tối ưu.'
-      foundationCard = {
-        formula: 'Bước 1: Biểu diễn đại lượng cần tối ưu thành hàm 1 ẩn $f(x)$ · Bước 2: Giải $f\'(x) = 0$ · Bước 3: Thay $x$ vào $f(x)$ ra đáp số.',
-        why: 'Tại điểm đạt giá trị lớn nhất hoặc nhỏ nhất (đỉnh hoặc đáy của đồ thị), tiếp tuyến nằm ngang nên đạo hàm luôn bằng $0$ ($f\'(x) = 0$).',
       }
     } else if (s.includes('diện tích hình phẳng')) {
       painPoint = 'Quên lấy trị tuyệt đối hoặc không tìm 2 hoành độ giao điểm làm cận tích phân.'
@@ -1062,7 +1868,7 @@ function buildThayHipCoachCore(input: {
         formula: '$V = \\pi \\int_a^b [f(x)]^2\\,dx$.',
         why: 'Khi quay quanh trục $Ox$, mỗi lát cắt vuông góc là 1 hình tròn bán kính $R = |f(x)|$ có diện tích $\\pi R^2 = \\pi[f(x)]^2$, tích phân cộng dồn hết các lát đó thành thể tích.',
       }
-    } else if (s.includes('quãng đường') && (s.includes('v(t)') || s.includes('phanh') || s.includes('vận tốc'))) {
+    } else if (grade >= 12 && s.includes('quãng đường') && (s.includes('v(t)') || s.includes('phanh') || s.includes('\\int') || s.includes('tích phân') || s.includes('gia tốc'))) {
       painPoint = 'Quên tìm thời điểm xe dừng ($v(t) = 0$) làm cận trên, hoặc quên lấy trị tuyệt đối khi vật đổi chiều chuyển động.'
       methodLabel = 'Ứng dụng Tích phân · Quãng đường từ Vận tốc $v(t)$'
       coreRule = 'Tìm thời điểm dừng/đổi chiều bằng cách giải $v(t) = 0$, sau đó tính $S = \\int_{t_1}^{t_2} |v(t)|\\,dt$.'
@@ -1109,7 +1915,15 @@ function buildThayHipCoachCore(input: {
             formula: '$m(t) = m_0\\cdot\\left(\\dfrac{1}{2}\\right)^{t/T} \\implies \\dfrac{m}{m_0} = \\left(\\dfrac{1}{2}\\right)^k \\implies t = k\\cdot T$.',
             why: 'Cứ qua 1 chu kì bán rã $T$ thì lượng chất còn lại một nửa ($1/2$); qua $k$ chu kì còn $(1/2)^k$.',
           }
-    } else if (s.includes('log') || s.includes('lôgarit') || s.includes('mũ') || s.includes('ln ')) {
+    } else if (grade >= 10 && (s.includes('nhị thức newton') || s.includes('số hạng không chứa x') || s.includes('hệ số của x^'))) {
+      painPoint = 'Quên nhân lũy thừa của hệ số đi kèm biến $x$ vào hệ số của số hạng tổng quát $T_{k+1}$.'
+      methodLabel = 'Khai triển Nhị thức Newton ($T_{k+1} = C_n^k a^{n-k} b^k$)'
+      coreRule = 'Viết số hạng tổng quát $T_{k+1} = C_n^k a^{n-k} b^k$, gom riêng phần hệ số và phần số mũ của $x$, cho số mũ của $x$ bằng giá trị đề hỏi để tìm $k$.'
+      foundationCard = {
+        formula: '$(a + b)^n = \\sum_{k=0}^n C_n^k a^{n-k} b^k \\implies$ Số hạng thứ $k+1$: $T_{k+1} = C_n^k a^{n-k} b^k$.',
+        why: 'Khi nhân $n$ ngoặc $(a + b)$ với nhau, muốn tạo ra $a^{n-k}b^k$ ta phải chọn $b$ từ đúng $k$ ngoặc trong $n$ ngoặc — có đúng $C_n^k$ cách chọn!',
+      }
+    } else if (s.includes('\\log') || s.includes('log_') || s.includes('logarit') || s.includes('lôgarit') || s.includes('\\ln ') || s.includes('ln(') || s.includes('hàm số mũ') || s.includes('phương trình mũ') || s.includes('bất phương trình mũ')) {
       painPoint = 'Quên điều kiện xác định của logarit ($u(x) > 0$) hoặc quên **đổi chiều bất phương trình** khi cơ số $0 < a < 1$.'
       methodLabel = 'Phương trình & BPT Mũ – Logarit'
       coreRule = 'Bước 1 luôn chốt ĐKXĐ ($u > 0$); Bước 2 đưa về cùng cơ số hoặc mũ hóa hai vế (cơ số $a > 1$ giữ chiều, $0 < a < 1$ **đảo chiều** BPT!).'
@@ -1130,7 +1944,7 @@ function buildThayHipCoachCore(input: {
             formula: '$u_n = u_1 \\cdot q^{n - 1} \\quad ; \\quad S_n = u_1\\cdot\\dfrac{q^n - 1}{q - 1}\\;(q \\ne 1)$.',
             why: 'Từ $u_1$ đến $u_n$ nhân thêm công bội $q$ đúng $(n - 1)$ lần nên số mũ là $n - 1$, không phải $n$!',
           }
-    } else if (s.includes('clb') || s.includes('venn') || s.includes('cả 2')) {
+    } else if (grade >= 10 && (s.includes('venn') || s.includes('bao hàm') || s.includes('a \\cap b') || (s.includes('cả hai môn') && s.includes('không giỏi môn nào')))) {
       painPoint = 'Cộng thẳng hai tập hợp mà quên trừ phần giao bị đếm lặp 2 lần.'
       methodLabel = 'Sơ đồ Venn & Nguyên lí Bao hàm – Loại trừ'
       coreRule = 'Tính số người học ít nhất 1 môn $= N - (\\text{không học môn nào})$, rồi lấy $|A| + |B| - |A \\cup B|$ ra số người học cả 2 môn.'
@@ -1180,7 +1994,15 @@ function buildThayHipCoachCore(input: {
       coreRule = 'Bám sát dữ kiện đề bài, kiểm tra điều kiện xác định (nếu có), thực hiện biến đổi từng bước rõ ràng và soát lại đáp số cuối cùng.'
     }
   } else if (subjectGroup === 'sinh_hoc') {
-    if (s.includes('dna') || s.includes('adn') || s.includes('rna') || s.includes('arn') || s.includes('nucl') || s.includes('liên kết hydro') || s.includes('liên kết hiđrô') || s.includes('3,4')) {
+    if (s.includes('chu kì tế bào')) {
+      painPoint = 'Quên cộng đủ cả 4 pha ($G_1 + S + G_2 + M$) khi tính tổng thời gian 1 chu kì tế bào.'
+      methodLabel = 'Chu Kì Tế Bào ($T = t_{G_1} + t_S + t_{G_2} + t_M$)'
+      coreRule = 'Một chu kì tế bào hoàn chỉnh gồm Kì trung gian ($G_1, S, G_2$) và Pha phân bào ($M$). Tổng thời gian $T = t_{G_1} + t_S + t_{G_2} + t_M$.'
+      foundationCard = {
+        formula: '$T_{\\text{chu kì TB}} = t_{G_1} + t_S + t_{G_2} + t_M$ (nhân đôi ADN diễn ra ở pha **$S$**).',
+        why: 'Kì trung gian chiếm phần lớn thời gian để tế bào lớn lên và chuẩn bị vật chất di truyền trước khi bước vào pha $M$ chia đôi!',
+      }
+    } else if (s.includes('dna') || s.includes('adn') || s.includes('rna') || s.includes('arn') || s.includes('nucl') || s.includes('liên kết hydro') || s.includes('liên kết hiđrô') || s.includes('3,4')) {
       painPoint = 'Hay loạn công thức DNA/RNA, quên chia đôi $N/2$ khi tính chiều dài $L$ và nhầm đơn vị $\\text{\\AA}$ với $\\mu\\text{m}$.'
       methodLabel = 'Hệ công thức DNA / RNA'
       coreRule = 'Nắm 3 công thức gốc: $N = 2A + 2G$, $H = 2A + 3G$, $L = \\dfrac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$. Khi biết $N$ và $H$, trừ 2 phương trình ra ngay $G = H - N$.'
@@ -1196,7 +2018,7 @@ function buildThayHipCoachCore(input: {
         formula: '$\\text{GT hoán vị} = \\dfrac{f}{2} \\quad ; \\quad \\text{GT liên kết} = \\dfrac{1 - f}{2} \\quad (f \\le 50\\%)$.',
         why: 'Tổng 2 loại giao tử hoán vị bằng $f$ và bằng nhau nên mỗi loại bằng $f/2$; phần còn lại $1 - f$ chia đều cho 2 giao tử liên kết.',
       }
-    } else if (s.includes('quần thể') || s.includes('hardy') || s.includes('cân bằng di truyền')) {
+    } else if (s.includes('hardy') || s.includes('cân bằng di truyền')) {
       painPoint = 'Tính sai tần số alen $p, q$ khi quần thể chưa cân bằng hoặc quên lấy căn bậc 2 từ kiểu hình lặn $q^2$.'
       methodLabel = 'Cân bằng Di truyền Hardy–Weinberg'
       coreRule = 'Với quần thể cân bằng $p^2 AA + 2pq Aa + q^2 aa = 1$: luôn tính $q = \\sqrt{\\text{tỉ lệ } aa}$ trước, rồi suy ra $p = 1 - q$ và $Aa = 2pq$.'
@@ -1204,18 +2026,54 @@ function buildThayHipCoachCore(input: {
         formula: '$p^2 AA + 2pq Aa + q^2 aa = 1 \\implies q = \\sqrt{\\text{tỉ lệ } aa},\\; p = 1 - q,\\; Aa = 2pq$.',
         why: 'Chỉ có kiểu gen $aa$ biểu hiện thành kiểu hình lặn rõ ràng nên luôn phải đi từ $q^2 = aa$ để tìm ra $q$ trước!',
       }
-    } else if (s.includes('nguyên phân') || s.includes('giảm phân') || s.includes('tế bào con')) {
-      painPoint = 'Hay nhầm số tế bào con tạo ra ($2^k$) với số NST môi trường cung cấp ($2^k - 1$).'
-      methodLabel = 'Công Thức Lũy Thừa $2^k$ Nguyên Phân / Giảm Phân'
-      coreRule = 'Qua $k$ lần nguyên phân: số tế bào con $= a \\cdot 2^k$, số NST môi trường cung cấp $= a \\cdot 2n \\cdot (2^k - 1)$.'
+    } else if (s.includes('kính hiển vi') || s.includes('micrômét') || s.includes('µm')) {
+      painPoint = 'Quên nhân 2 độ phóng đại thị kính × vật kính, hoặc chia nhầm $100$ thay vì $1000$ khi đổi $\\mu\\text{m} \\to \\text{mm}$.'
+      methodLabel = 'Kính Hiển Vi Quang Học & Kích Thước Tế Bào (KHTN 6)'
+      coreRule = 'Độ phóng đại kính hiển vi $M = M_{\\text{thị}} \\times M_{\\text{vật}}$; đổi đơn vị hiển vi $1\\text{ mm} = 1000\\,\\mu\\text{m}$.'
       foundationCard = {
-        formula: '$\\text{TB con} = a\\cdot 2^k \\quad ; \\quad \\text{NST môi trường cấp} = a\\cdot 2n\\cdot (2^k - 1)$.',
-        why: 'Tế bào mẹ ban đầu đã có sẵn $2n$ NST nên môi trường chỉ cần cấp thêm cho $(2^k - 1)$ tế bào mới tạo ra.',
+        formula: '$M = M_{\\text{thị kính}} \\times M_{\\text{vật kính}} \\quad ; \\quad 1\\text{ mm} = 1000\\,\\mu\\text{m}$.',
+        why: 'Ảnh qua vật kính được phóng đại một lần rồi tiếp tục đi qua thị kính phóng đại lần thứ hai nên tổng độ phóng đại là tích hai số!',
+      }
+    } else if (s.includes('đột biến') || s.includes('thể ba') || s.includes('tam bội') || s.includes('lệch bội') || s.includes('đa bội')) {
+      painPoint = 'Hay nhầm giữa Thể ba nhiễm ($2n + 1$, lệch bội) với Thể tam bội ($3n$, đa bội).'
+      methodLabel = 'Đột Biến Số Lượng NST (Lệch Bội & Đa Bội · Sinh 12)'
+      coreRule = 'Tính bộ đơn bội $n = \\dfrac{2n}{2}$ trước: lệch bội cộng/trừ $1, 2$ chiếc ($2n \\pm 1,\\; 2n \\pm 2$); đa bội nhân nguyên lần $n$ ($3n, 4n, 5n, 6n$).'
+      foundationCard = {
+        formula: 'Lệch bội: $2n + 1$ (thể ba), $2n - 1$ (thể một) · Đa bội: $3n$ (tam bội), $4n$ (tứ bội).',
+        why: 'Lệch bội chỉ thay đổi ở 1 cặp NST, còn đa bội nhân lên ở TOÀN BỘ các cặp NST trong tế bào!',
+      }
+    } else if (s.includes('hiệu suất sinh thái') || s.includes('bậc dinh dưỡng') || s.includes('mật độ quần thể')) {
+      painPoint = 'Nhầm bậc dinh dưỡng cao với thấp khi nhân/chia hiệu suất sinh thái $H\\%$.'
+      methodLabel = 'Sinh Thái Học · Mật Độ Quần Thể & Hiệu Suất Sinh Thái'
+      coreRule = 'Mật độ quần thể $D = \\dfrac{N}{S}$; Năng lượng truyền lên bậc trên $E_{n+1} = E_n \\cdot H\\%$.'
+      foundationCard = {
+        formula: '$D = \\dfrac{N}{S} \\quad ; \\quad H = \\dfrac{E_{n+1}}{E_n}\\cdot 100\\% \\implies E_{n+1} = E_n\\cdot H\\%$.',
+        why: 'Năng lượng giảm mạnh khi đi lên bậc dinh dưỡng cao hơn vì khoảng $90\\%$ bị thất thoát qua hô hấp và chất thải!',
+      }
+    } else if (s.includes('nguyên phân') || s.includes('giảm phân') || s.includes('tế bào con') || s.includes('phân chia') || s.includes('thoi phân bào') || s.includes('chromatid') || s.includes('thời gian thế hệ')) {
+      painPoint = 'Hay nhầm số tế bào con tạo ra ($a\\cdot 2^k$) với số NST môi trường cung cấp hoặc thoi phân bào ($a\\cdot(2^k - 1)$), và nhầm sinh tinh ($4$) với sinh trứng ($1$).'
+      methodLabel = 'Phân Bào (Nguyên Phân, Giảm Phân & Vi Sinh Vật)'
+      coreRule = 'Nguyên phân: TB con $= a\\cdot 2^k$, NST môi trường cấp $= a\\cdot 2n\\cdot (2^k - 1)$, thoi phân bào $= a(2^k - 1)$. Giảm phân: $1$ TB sinh tinh $\\to 4$ tinh trùng, $1$ TB sinh trứng $\\to 1$ trứng.'
+      foundationCard = {
+        formula: 'TB con $= a\\cdot 2^k$ · NST cấp $= a\\cdot 2n(2^k - 1)$ · Vi khuẩn: $N_t = N_0\\cdot 2^{t/g}$.',
+        why: 'Mỗi lần phân chia tế bào nhân đôi số lượng theo lũy thừa $2^k$; trừ đi $1$ tế bào mẹ ban đầu ra đúng phần mới được tổng hợp thêm!',
+      }
+    } else if (s.includes('lưu lượng tim') || s.includes('nhịp tim') || s.includes('dung tích sống') || s.includes('thông khí phổi') || s.includes('kcal') || s.includes('nhu cầu nước') || s.includes('xung thần kinh') || s.includes('quang hợp') || s.includes('thụ tinh kép') || s.includes('nảy mầm') || s.includes('vận tốc máu') || s.includes('đường huyết') || s.includes('atp') || s.includes('lactic') || s.includes('chu kì tế bào')) {
+      methodLabel = input.topicLabel || 'Sinh Lí Học Tế Bào & Cơ Thể (Sinh 7–11)'
+      painPoint = 'Quên đổi đơn vị $\\text{mL} \\to \\text{Lít}$, $\\text{gam} \\to \\text{kg}$ hoặc nhầm hệ số năng lượng ($4 - 4 - 9\\text{ kcal/g}$), bộ NST thụ tinh kép ($2n$ phôi, $3n$ nội nhũ).'
+      coreRule = 'Bóc đúng thông số sinh học từ đề, đổi đồng nhất đơn vị (mL/Lít, giây/phút) rồi nhân tỉ lệ theo định nghĩa sinh lí tương ứng.'
+      foundationCard = {
+        formula: 'Tuần hoàn/Hô hấp: $Q = V\\cdot f$ · Dinh dưỡng: $4\\text{G} + 4\\text{P} + 9\\text{L}$ · Thụ tinh kép: Phôi $= 2n$, Nội nhũ $= 3n$ · $1\\text{ L} = 1000\\text{ mL}$.',
+        why: 'Mọi bài toán sinh lí cơ thể đều xây dựng từ tỉ lệ trực tiếp trong 1 nhịp/1 giờ/1 gam — chỉ cần chuẩn hóa đơn vị là tính ra chính xác!',
       }
     } else {
       painPoint = 'Hay nhầm xác suất có điều kiện trong phả hệ ($2/3\\,Aa$ thay vì $1/2$) và vẽ khung Punnett 16 ô quá chậm.'
       methodLabel = input.topicLabel || 'Quy luật Di truyền & Phả hệ'
-      coreRule = 'Tách riêng từng cặp tính trạng rồi nhân xác suất; với phả hệ bệnh lặn ($Aa \\times Aa$), người con bình thường có xác suất mang gen bệnh là $\\dfrac{2}{3}$.'
+      coreRule = 'Tách riêng từng cặp tính trạng rồi nhân xác suất; với đa alen trên NST thường số kiểu gen tối đa là $\\dfrac{n(n+1)}{2}$.'
+      foundationCard = {
+        formula: 'Phân li độc lập: **Tách từng cặp gen → Nhân xác suất** · Đa alen NST thường: $\\dfrac{n(n + 1)}{2}$ kiểu gen.',
+        why: 'Khi các gen nằm trên các cặp NST khác nhau, chúng tổ hợp hoàn toàn độc lập nên xác suất chung luôn bằng tích xác suất từng cặp!',
+      }
     }
   } else if (subjectGroup === 'van') {
     if (s.includes('tu từ') || s.includes('so sánh') || s.includes('nhân hóa') || s.includes('ẩn dụ') || s.includes('hoán dụ') || s.includes('điệp') || s.includes('liệt kê')) {

@@ -146,7 +146,7 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 1: ĐỀ THẦY CHỤP (32 ẢNH) & ĐỀ CHÍNH THỨC TN THPT 2026 (150 bài)
+  // TOPIC 1: ĐỀ THẦY HỊP & ĐỀ CHÍNH THỨC TN THPT 2026 (150 bài)
   // =========================================================================
   const teacherFlagships: Array<Omit<MasterProblem, 'id' | 'code' | 'grade'>> = [
     {
@@ -605,16 +605,17 @@ function buildGrade12Bank(): MasterProblem[] {
   ]
   for (const item of teacherFlagships) push(item)
 
-  // 130 exam-faithful variants from the 8 photographed exams (Đề 2,3,4,8,9,101,102) -> Total Topic 1 = 150
+  // 130 exam-faithful variants from Đề Thầy Hịp (Đề 2,3,4,8,9,101,102) -> Total Topic 1 = 150 (100% unique)
   for (let i = 0; i < 130; i++) {
     const k = i % 5
     const tier = Math.floor(i / 5) // 0..25
+    const p = tier % 7 // 0..6
+    const q = Math.floor(tier / 7) // 0..3
     if (k === 0) {
-      // Flycam bay thẳng đều Oxyz (Đề 2)
-      const T = 4 + (tier % 4) * 2
-      const t = 1 + (tier % (T - 1))
-      const ax = 1 + (tier % 3), ay = (tier % 4) - 1, az = 0
-      const vx = 2 + (tier % 4), vy = 1 + (tier % 3), vz = 2 + (tier % 3)
+      const T = 6 + q * 2
+      const t = 1 + (p % 5)
+      const ax = 1 + p, ay = q - 1, az = q
+      const vx = 2 + (p % 3), vy = 1 + q, vz = 2 + (p % 2)
       const bx = ax + vx * T, by = ay + vy * T, bz = az + vz * T
       const sum = (ax + vx * t) + (ay + vy * t) + (az + vz * t)
       push({
@@ -636,13 +637,12 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Công thức chuyển động đều Oxyz: $M(t) = A + \\frac{t}{T}\\overrightarrow{AB}$!',
       })
     } else if (k === 1) {
-      // Tâm đối xứng hàm bậc 2/bậc 1: tổng giá trị cực trị (Mã 102 & Đề 2)
-      const x0 = 1 + (tier % 5)
-      const q = (tier % 7) - 3
-      const r = 1 + (tier % 4)
-      const bCoef = q - x0
-      const cCoef = r - q * x0
-      const ySum = 2 * (x0 + q)
+      const x0 = 1 + p
+      const qVal = -2 + q * 2
+      const r = 1 + q
+      const bCoef = qVal - x0
+      const cCoef = r - qVal * x0
+      const ySum = 2 * (x0 + qVal)
       push({
         topicId: 'g12-teacher-exams',
         topicTitle: GRADE_12_TOPICS[0].title,
@@ -657,24 +657,23 @@ function buildGrade12Bank(): MasterProblem[] {
           mode: 'oblique',
           x0,
           p: 1,
-          q,
+          q: qVal,
           r,
           xRange: [x0 - 5, x0 + 5],
-          yRange: [x0 + q - 6, x0 + q + 6],
+          yRange: [x0 + qVal - 6, x0 + qVal + 6],
         },
         answer: String(ySum),
         acceptedAnswers: [String(ySum)],
-        hint: `Tâm đối xứng $I(${x0}; ${x0 + q}) \\Rightarrow y_{\\text{CĐ}} + y_{\\text{CT}} = 2y_I$.`,
+        hint: `Tâm đối xứng $I(${x0}; ${x0 + qVal}) \\Rightarrow y_{\\text{CĐ}} + y_{\\text{CT}} = 2y_I$.`,
         solutionSteps: [
-          `Chia tử cho mẫu: $y = x ${signExpr(q)} + \\frac{${r}}{x - ${x0}} \\Rightarrow I(${x0}; ${x0 + q})$.`,
-          `$y_{\\text{CĐ}} + y_{\\text{CT}} = 2(${x0 + q}) = \\mathbf{${ySum}}$.`,
+          `Chia tử cho mẫu: $y = x ${signExpr(qVal)} + \\frac{${r}}{x - ${x0}} \\Rightarrow I(${x0}; ${x0 + qVal})$.`,
+          `$y_{\\text{CĐ}} + y_{\\text{CT}} = 2(${x0 + qVal}) = \\mathbf{${ySum}}$.`,
         ],
         quickTrick: '5 giây không cần đạo hàm: $y_{\\text{CĐ}} + y_{\\text{CT}} = 2(px_0 + q)$!',
       })
     } else if (k === 2) {
-      // Diện tích HCN 2 tiệm cận (Mã 102 Phần III Câu 1)
-      const d = 2 + (tier % 7)
-      const m = 2 + ((tier * 2) % 9)
+      const d = 2 + p
+      const m = 2 + q * 2 + (p % 2)
       const area = d * m
       push({
         topicId: 'g12-teacher-exams',
@@ -696,10 +695,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Công thức 3 giây: $S_{\\text{HCN}} = |x_{\\text{TCĐ}}| \\cdot |y_{\\text{TCN}}|$!',
       })
     } else if (k === 3) {
-      // Đèn treo chính giữa trần phòng học hình hộp (Minh họa Đề 3 & Ảnh 32)
-      const L = 6 + (tier % 6) * 2
-      const W = 4 + (tier % 5) * 2
-      const H = 3 + (tier % 4)
+      const L = 6 + p * 2
+      const W = 4 + q * 2
+      const H = 3 + ((p + q) % 4)
       const prod = (L / 2) * (W / 2) * H
       push({
         topicId: 'g12-teacher-exams',
@@ -707,7 +705,7 @@ function buildGrade12Bank(): MasterProblem[] {
         difficulty: 'THONG_HIEU',
         format: 'SHORT_ANSWER',
         isRealExam: tier < 6,
-        sourceTag: 'Đề Thầy Hịp · Ảnh 32 (Phòng học Oxyz)',
+        sourceTag: 'Đề Thầy Hịp · Đề số 3 (Phòng học Oxyz)',
         title: `Tọa độ đèn treo chính giữa trần phòng ${L}×${W}×${H} m`,
         prompt: `Phòng học hình hộp chữ nhật dài $${L}\\text{ m}$ ($Oy$), rộng $${W}\\text{ m}$ ($Ox$), cao $${H}\\text{ m}$ ($Oz$). Đèn treo **chính giữa trần nhà** có tọa độ $(a; b; c)$. Tính tích **$abc$**.`,
         diagram: { type: 'oxyz_scene', variant: 'box_room', labels: { point: `I(${W / 2};${L / 2};${H})`, dim: `${L}×${W}×${H}m` } },
@@ -722,9 +720,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Bẫy hay sai: Chia đôi luôn chiều cao $H$ (nhầm sang tâm phòng)!',
       })
     } else {
-      // Phương sai rút gọn (Đề 8 Câu 10 & nháp ảnh 32)
-      const mean = 6 + (tier % 12)
-      const s2 = 2 + (tier % 9) * 2
+      const mean = 5 + p * 2
+      const s2 = 2 + q * 3
       const sumSq = mean * mean + s2
       push({
         topicId: 'g12-teacher-exams',
@@ -748,21 +745,26 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 2: CHƯƠNG 1 · KHẢO SÁT HÀM SỐ, CỰC TRỊ & TIỆM CẬN (200 bài)
+  // TOPIC 2: CHƯƠNG 1 · KHẢO SÁT HÀM SỐ, CỰC TRỊ & TIỆM CẬN (200 bài · 100% unique)
   // =========================================================================
+  const calcMode0Pairs: Array<[number, number]> = [[1, 2], [-1, 2], [2, 2], [-2, 2], [1, 4]]
+  const calcMode1Pairs: Array<[number, number]> = [[1, 2], [1, 4], [2, 2], [2, 4], [1, 6]]
   for (let i = 0; i < 200; i++) {
     const mode = i % 5
     const tier = Math.floor(i / 5) // 0..39
+    const p = tier % 8 // 0..7
+    const q = Math.floor(tier / 8) // 0..4
     if (mode === 0) {
-      const x1 = -2 + (tier % 5)
-      const x2 = x1 + 2
-      const a = tier % 2 === 0 ? 1 : -1
+      const [a, span] = calcMode0Pairs[q]
+      const x1 = -3 + p
+      const x2 = x1 + span
       const b = -1.5 * a * (x1 + x2)
       const c = 3 * a * x1 * x2
-      const d = (tier % 7) - 3
+      const d = (p + q) % 5 - 2
       const xCD = a > 0 ? x1 : x2
       const xCT = a > 0 ? x2 : x1
       const ask = 2 * xCD + xCT
+      const aLead = a === 1 ? '' : a === -1 ? '-' : String(a)
       push({
         topicId: 'g12-calculus-graph',
         topicTitle: GRADE_12_TOPICS[1].title,
@@ -770,12 +772,12 @@ function buildGrade12Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Chương 1 Toán 12 · Cực trị bậc 3',
         title: `Tìm điểm CĐ, CT hàm bậc ba và tính $2x_{\\text{CĐ}} + x_{\\text{CT}}$`,
-        prompt: `Cho $f(x) = ${a === 1 ? '' : '-'}x^3 ${signExpr(b, 'x^2')} ${signExpr(c, 'x')} ${signExpr(d)}$ đạt CĐ tại $x_{\\text{CĐ}}$ và CT tại $x_{\\text{CT}}$. Tính **$2x_{\\text{CĐ}} + x_{\\text{CT}}$**.`,
+        prompt: `Cho $f(x) = ${aLead}x^3 ${signExpr(b, 'x^2')} ${signExpr(c, 'x')} ${signExpr(d)}$ đạt CĐ tại $x_{\\text{CĐ}}$ và CT tại $x_{\\text{CT}}$. Tính **$2x_{\\text{CĐ}} + x_{\\text{CT}}$**.`,
         diagram: {
           type: 'cubic_function',
           a, b, c, d,
           xRange: [x1 - 2, x2 + 2],
-          yRange: [-12, 12],
+          yRange: [-16, 16],
           highlights: [
             { x: xCD, y: a * xCD ** 3 + b * xCD ** 2 + c * xCD + d, label: 'CĐ' },
             { x: xCT, y: a * xCT ** 3 + b * xCT ** 2 + c * xCT + d, label: 'CT' },
@@ -793,14 +795,12 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Bấm Casio `MENU 9 → 2 → 3` đọc thẳng Max/Min không bao giờ lộn dấu $a < 0$!',
       })
     } else if (mode === 1) {
-      // Hiệu yCĐ - yCT = (|a|/2)*|x1-x2|^3 (Đề 8 Câu 11)
-      const diff = 2 + (tier % 3) * 2 // 2, 4, 6
-      const a = 1 + (tier % 2)
-      const x1 = -1 - (tier % 3)
+      const [a, diff] = calcMode1Pairs[q]
+      const x1 = -4 + p
       const x2 = x1 + diff
       const b = -1.5 * a * (x1 + x2)
       const c = 3 * a * x1 * x2
-      const d = (tier % 5) - 2
+      const d = (p + q) % 5 - 2
       const val = (a / 2) * diff ** 3
       push({
         topicId: 'g12-calculus-graph',
@@ -816,22 +816,25 @@ function buildGrade12Bank(): MasterProblem[] {
         solutionSteps: [
           `**Bước 1 (Tính đạo hàm):** $y' = ${3 * a}x^2 ${signExpr(2 * b, 'x')} ${signExpr(c)}$.`,
           `**Bước 2 (Giải $y' = 0$):** Phương trình có hai nghiệm phân biệt $x_1 = ${x1}$ và $x_2 = ${x2}$ (khoảng cách $|x_2 - x_1| = ${diff}$).`,
-          `**Bước 3 (Áp dụng công thức hiệu giá trị cực trị bậc 3):** $y_{\\text{CĐ}} - y_{\\text{CT}} = \\dfrac{|a|}{2}|x_2 - x_1|^3 = \\dfrac{|${a}|}{2}\\cdot ${diff}^3 = \\mathbf{${val}}$. *(Hoặc thay trực tiếp $x_1, x_2$ vào $y$ rồi trừ nhau cũng ra đúng ${val}!)*`,
+          `**Bước 3 (Áp dụng công thức hiệu giá trị cực trị bậc 3):** $y_{\\text{CĐ}} - y_{\\text{CT}} = \\dfrac{|a|}{2}|x_2 - x_1|^3 = \\dfrac{|${a}|}{2}\\cdot ${diff}^3 = \\mathbf{${val}}$.`,
         ],
         quickTrick: 'Công thức tủ: $y_{\\text{CĐ}} - y_{\\text{CT}} = \\frac{|a|}{2}|x_1 - x_2|^3$!',
       })
     } else if (mode === 2) {
       const oddCount = 1 + (tier % 4)
-      const eEven = 2 * ((tier % 3) + 1)
-      const eOdd = 2 * ((tier % 3) + 1) + 1
+      const u = Math.floor(tier / 4) // 0..9
+      const r1 = 1 + u // 1..10
+      const r2 = 2 + u
+      const eEven = 2 + (u % 3) * 2
+      const eOdd = 3 + (u % 2) * 2
       const expr =
         oddCount === 1
-          ? `(x - ${1 + (tier % 4)})^{${eOdd}}(x + 2)^{${eEven}}`
+          ? `(x - ${r1})^{${eOdd}}(x + ${r2})^{${eEven}}`
           : oddCount === 2
-            ? `x(x - 1)^{${eEven}}(x + ${2 + (tier % 3)})^{${eOdd}}`
+            ? `x(x - ${r1})^{${eEven}}(x + ${r2})^{${eOdd}}`
             : oddCount === 3
-              ? `x(x - 2)^{${eOdd}}(x + 1)^{${eEven}}(x - ${3 + (tier % 3)})`
-              : `x(x - 1)(x + 2)^{${eOdd}}(x - 3)^{${eEven}}(x + 4)`
+              ? `x(x - ${r1})^{${eOdd}}(x + 1)^{${eEven}}(x - ${r1 + 11})`
+              : `x(x - ${r1})(x + 2)^{${eOdd}}(x - ${r1 + 11})^{${eEven}}(x + ${r1 + 3})`
       push({
         topicId: 'g12-calculus-graph',
         topicTitle: GRADE_12_TOPICS[1].title,
@@ -851,8 +854,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'MŨ LẺ = Đếm, MŨ CHẴN = Bỏ!',
       })
     } else if (mode === 3) {
-      const k = 2 + (tier % 6)
-      const hi = k + 2 + (tier % 3)
+      const k = 2 + p // 2..9
+      const hi = k + 1 + q
       const y1 = 1 + k * k
       const yK = 2 * k
       const yHi = hi + (k * k) / hi
@@ -876,15 +879,13 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Bấm `MENU 8` (TABLE) quét đoạn $[1; ' + hi + ']$ đọc thẳng Max/Min!',
       })
     } else {
-      // Tiệm cận xiên y = p*x + q + r/(x - x0)
-      const p = 1 + (tier % 3)
-      const q = (tier % 9) - 4
-      const x0 = 1 + (tier % 4)
-      const r = 1 + (tier % 5)
-      // (p*x + q)(x - x0) + r = p*x^2 + (q - p*x0)x + (r - q*x0)
-      const B = q - p * x0
-      const C = r - q * x0
-      const ans = p + q
+      const x0 = 1 + q // 1..5
+      const qInt = -3 + p // -3..4
+      const pSlope = 1 + ((p + q) % 3)
+      const r = 1 + (q % 4)
+      const B = qInt - pSlope * x0
+      const C = r - qInt * x0
+      const ans = pSlope + qInt
       push({
         topicId: 'g12-calculus-graph',
         topicTitle: GRADE_12_TOPICS[1].title,
@@ -892,16 +893,16 @@ function buildGrade12Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Chương 1 Toán 12 · Tiệm cận xiên',
         title: `Tìm tiệm cận xiên y = ax + b và tính a + b`,
-        prompt: `Đồ thị hàm số $y = \\frac{${p === 1 ? '' : p}x^2 ${signExpr(B, 'x')} ${signExpr(C)}}{x - ${x0}}$ có tiệm cận xiên $y = ax + b$. Tính **$a + b$**.`,
-        diagram: { type: 'rational_asymptote', mode: 'oblique', x0, p, q, r, xRange: [x0 - 5, x0 + 5], yRange: [-10, 14] },
+        prompt: `Đồ thị hàm số $y = \\frac{${pSlope === 1 ? '' : pSlope}x^2 ${signExpr(B, 'x')} ${signExpr(C)}}{x - ${x0}}$ có tiệm cận xiên $y = ax + b$. Tính **$a + b$**.`,
+        diagram: { type: 'rational_asymptote', mode: 'oblique', x0, p: pSlope, q: qInt, r, xRange: [x0 - 5, x0 + 5], yRange: [-10, 14] },
         answer: String(ans),
         acceptedAnswers: [String(ans)],
-        hint: `Chia đa thức (hoặc Casio \`CALC 1000\`): $y = ${p}x ${signExpr(q)} + \\frac{${r}}{x - ${x0}}$.`,
+        hint: `Chia đa thức (hoặc Casio \`CALC 1000\`): $y = ${pSlope}x ${signExpr(qInt)} + \\frac{${r}}{x - ${x0}}$.`,
         solutionSteps: [
-          `**Bước 1 (Tách tử số theo mẫu $x - ${x0}$ bằng phép chia đa thức):** Ta phân tích tử số:\n$$ ${p === 1 ? '' : p}x^2 ${signExpr(B, 'x')} ${signExpr(C)} = (${p === 1 ? '' : p}x ${signExpr(q)})(x - ${x0}) + ${r} $$`,
-          `**Bước 2 (Chia cả tử cho mẫu $x - ${x0}$):** Rút gọn hàm số về dạng chuẩn:\n$$y = ${p === 1 ? '' : p}x ${signExpr(q)} + \\dfrac{${r}}{x - ${x0}}$$`,
-          `**Bước 3 (Xác định đường tiệm cận xiên):** Khi $x \\to \\pm\\infty$, phần dư $\\dfrac{${r}}{x - ${x0}} \\to 0$ nên đồ thị áp sát đường thẳng **$y = ${p === 1 ? '' : p}x ${signExpr(q)}$**. Suy ra $a = ${p}$ và $b = ${q}$.`,
-          `**Bước 4 (Tính tổng theo yêu cầu đề):** $a + b = ${p} + (${q}) = \\mathbf{${ans}}$.`,
+          `**Bước 1 (Tách tử số theo mẫu $x - ${x0}$ bằng phép chia đa thức):** Ta phân tích tử số:\n$$ ${pSlope === 1 ? '' : pSlope}x^2 ${signExpr(B, 'x')} ${signExpr(C)} = (${pSlope === 1 ? '' : pSlope}x ${signExpr(qInt)})(x - ${x0}) + ${r} $$`,
+          `**Bước 2 (Chia cả tử cho mẫu $x - ${x0}$):** Rút gọn hàm số về dạng chuẩn:\n$$y = ${pSlope === 1 ? '' : pSlope}x ${signExpr(qInt)} + \\dfrac{${r}}{x - ${x0}}$$`,
+          `**Bước 3 (Xác định đường tiệm cận xiên):** Khi $x \\to \\pm\\infty$, phần dư $\\dfrac{${r}}{x - ${x0}} \\to 0$ nên đồ thị áp sát đường thẳng **$y = ${pSlope === 1 ? '' : pSlope}x ${signExpr(qInt)}$**. Suy ra $a = ${pSlope}$ và $b = ${qInt}$.`,
+          `**Bước 4 (Tính tổng theo yêu cầu đề):** $a + b = ${pSlope} + (${qInt}) = \\mathbf{${ans}}$.`,
         ],
         quickTrick: 'Casio `CALC x = 1000` đọc thẳng hệ số $a, b$ trong 3 giây!',
       })
@@ -909,40 +910,43 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 3: CHƯƠNG 1 VDC · GHÉP TRỤC HÀM HỢP & THAM SỐ m (180 bài)
+  // TOPIC 3: CHƯƠNG 1 VDC · GHÉP TRỤC HÀM HỢP & THAM SỐ m (180 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 180; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..44
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..4
     if (mode === 0) {
-      const nHalf = 1 + (tier % 8) // roots of m^2 - m - k <= 0 where k = nHalf*(nHalf+1)
-      const k = nHalf * (nHalf + 1)
-      const lo = -nHalf
-      const hi = nHalf + 1
-      const count = hi - lo + 1
+      const r = 1 + p // 1..9
+      const shift = -2 + q // -2..2
+      const mQuadTerm = shift === 0 ? '- mx^2' : `- (m ${signExpr(-shift)})x^2`
+      const lo = shift - r
+      const hi = shift + r
+      const count = 2 * r + 1
       push({
         topicId: 'g12-composite-param',
         topicTitle: GRADE_12_TOPICS[2].title,
         difficulty: 'VAN_DUNG',
         format: 'SHORT_ANSWER',
         sourceTag: 'Vận dụng Chương 1 · Đơn điệu tham số m',
-        title: `Đếm m nguyên để $y = \\frac{1}{3}x^3 - mx^2 + (m + ${k})x$ đồng biến trên R`,
-        prompt: `Có bao nhiêu **giá trị nguyên của $m$** để hàm số $y = \\frac{1}{3}x^3 - mx^2 + (m + ${k})x - 2$ đồng biến trên $\\mathbb{R}$?`,
+        title: `Đếm m nguyên để hàm bậc 3 đồng biến trên R (Δ' ≤ 0)`,
+        prompt: `Có bao nhiêu **giá trị nguyên của $m$** để hàm số $y = \\frac{1}{3}x^3 ${mQuadTerm} + ${r * r}x - 2$ đồng biến trên $\\mathbb{R}$?`,
         answer: String(count),
         acceptedAnswers: [String(count)],
-        hint: `Giải $\\Delta' = m^2 - m - ${k} \\le 0$ (nhớ có dấu "="!).`,
+        hint: `Giải $\\Delta' = (m ${signExpr(-shift)})^2 - ${r * r} \\le 0$ (nhớ có dấu "="!).`,
         solutionSteps: [
-          `**Bước 1 (Tính đạo hàm):** $y' = x^2 - 2mx + (m + ${k})$ (hệ số $a = 1 > 0$).`,
-          `**Bước 2 (Áp dụng điều kiện đồng biến trên $\\mathbb{R}$):** Cần $y' \\ge 0\\;\\forall x \\in \\mathbb{R} \\iff \\Delta' = (-m)^2 - 1\\cdot(m + ${k}) \\le 0 \\iff m^2 - m - ${k} \\le 0$.`,
-          `**Bước 3 (Giải BPT bậc 2 và đếm số nguyên):** Bấm máy được $${lo} \\le m \\le ${hi}$. Đếm số giá trị nguyên: $${hi} - (${lo}) + 1 = \\mathbf{${count}}$ giá trị.`,
+          `**Bước 1 (Tính đạo hàm):** $y' = x^2 - 2(m ${signExpr(-shift)})x + ${r * r}$ (hệ số $a = 1 > 0$).`,
+          `**Bước 2 (Áp dụng điều kiện đồng biến trên $\\mathbb{R}$):** Cần $y' \\ge 0\\;\\forall x \\in \\mathbb{R} \\iff \\Delta' = (m ${signExpr(-shift)})^2 - ${r * r} \\le 0$.`,
+          `**Bước 3 (Giải BPT bậc 2 và đếm số nguyên):** $|m ${signExpr(-shift)}| \\le ${r} \\iff ${lo} \\le m \\le ${hi}$. Đếm số giá trị nguyên: $${hi} - (${lo}) + 1 = \\mathbf{${count}}$ giá trị.`,
         ],
         quickTrick: 'Hàm bậc 3 dùng $\\Delta\' \\le 0$ (CÓ dấu `=`)!',
       })
     } else if (mode === 1) {
-      const d = 1 + (tier % 5)
-      const c = 2 + (tier % 9) * 2
+      const d = 1 + q // 1..5
+      const c = 2 + p * 3 // 2..26
       const minInt = Math.floor(c / d) + 1
-      const maxM = 12 + (tier % 4)
+      const maxM = 30 + q
       const count = maxM - minInt + 1
       push({
         topicId: 'g12-composite-param',
@@ -963,9 +967,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Hàm nhất biến tuyệt đối KHÔNG lấy dấu bằng $ad - bc = 0$!',
       })
     } else if (mode === 2) {
-      const rootsGreater = 1 + (tier % 4)
-      const shift = 1 + (tier % 3)
-      // u(x) = x^2 - 2*shift*x => u_min = -shift^2
+      const shift = 1 + q // 1..5
+      const rootsGreater = 1 + (p % 3) // 1..3
+      const rootsLess = 1 + Math.floor(p / 3) // 1..3
       const uMin = -(shift * shift)
       const totalExtrema = 1 + 2 * rootsGreater
       push({
@@ -975,25 +979,25 @@ function buildGrade12Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Vận dụng cao 9+ · Ghép trục hàm hợp',
         title: `Ghép trục: Số cực trị hàm hợp $g(x) = f(x^2 - ${2 * shift}x)$`,
-        prompt: `Biết đạo hàm $f'(u)$ có đúng $1$ nghiệm đơn nhỏ hơn $${uMin}$ và đúng **$${rootsGreater}$ nghiệm đơn lớn hơn $${uMin}$**. Hỏi hàm hợp $g(x) = f(x^2 - ${2 * shift}x)$ có bao nhiêu điểm cực trị?`,
+        prompt: `Biết đạo hàm $f'(u)$ có đúng $${rootsLess}$ nghiệm đơn nhỏ hơn $${uMin}$ và đúng **$${rootsGreater}$ nghiệm đơn lớn hơn $${uMin}$**. Hỏi hàm hợp $g(x) = f(x^2 - ${2 * shift}x)$ có bao nhiêu điểm cực trị?`,
         answer: String(totalExtrema),
         acceptedAnswers: [String(totalExtrema)],
         hint: `Parabol $u(x) = x^2 - ${2 * shift}x$ có $u_{\\min} = ${uMin}$ tại $x = ${shift}$. Công thức: $1 + 2 \\times (\\text{số nghiệm đơn } > u_{\\min})$.`,
         solutionSteps: [
           `**Bước 1 (Đạo hàm hàm hợp):** Đặt $u(x) = x^2 - ${2 * shift}x$ (Parabol có đỉnh thấp nhất $u_{\\min} = ${uMin}$ tại $x = ${shift}$). Ta có:\n$$g'(x) = u'(x)\\cdot f'(u) = (2x - ${2 * shift})\\cdot f'(u) = 0$$`,
-          `**Bước 2 (Đếm nghiệm từng nhánh):** Nhánh $2x - ${2 * shift} = 0$ cho $1$ nghiệm đơn $x = ${shift}$. Với mỗi nghiệm đơn $u_i$ của $f'(u) = 0$: nếu $u_i < ${uMin}$ thì PT $u(x) = u_i$ vô nghiệm (bỏ); nếu $u_i > ${uMin}$ thì cắt Parabol tại $2$ nghiệm đơn $x$.`,
+          `**Bước 2 (Đếm nghiệm từng nhánh):** Nhánh $2x - ${2 * shift} = 0$ cho $1$ nghiệm đơn $x = ${shift}$. Với mỗi nghiệm đơn $u_i$ của $f'(u) = 0$: nếu $u_i < ${uMin}$ thì PT $u(x) = u_i$ vô nghiệm (bỏ cả $${rootsLess}$ nghiệm nhỏ hơn $${uMin}$); nếu $u_i > ${uMin}$ thì cắt Parabol tại $2$ nghiệm đơn $x$.`,
           `**Bước 3 (Tổng số điểm cực trị):** $1 + 2 \\times ${rootsGreater} = \\mathbf{${totalExtrema}}$ điểm cực trị.`,
         ],
         quickTrick: 'Công thức ghép trục siêu tốc: $1 + 2 \\times (\\text{số nghiệm đơn } > u_{\\min})$!',
       })
     } else {
-      // Đếm m nguyên ∈ [-10; 10] để y = (x + k)/(x^2 - 2x + m) có đúng 2 TCĐ (Mã 101 Phần III Câu 1)
-      const k = 1 + (tier % 4) // root of numerator is -k
-      // g(-k) = k^2 + 2k + m != 0 => m != -(k^2 + 2k); Delta' = 1 - m > 0 => m < 1
-      const badM = -(k * k + 2 * k)
-      const lo = -12
+      const k = 1 + p // 1..9
+      const bHalf = 1 + q // 1..5
+      const badM = -(k * k + 2 * bHalf * k)
+      const lo = -30
+      const maxValidM = bHalf * bHalf - 1
       let count = 0
-      for (let m = lo; m <= 0; m++) {
+      for (let m = lo; m <= Math.min(30, maxValidM); m++) {
         if (m !== badM) count++
       }
       push({
@@ -1002,15 +1006,15 @@ function buildGrade12Bank(): MasterProblem[] {
         difficulty: 'VAN_DUNG',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Mã 101 · Tham số m có đúng 2 TCĐ',
-        title: `Đếm m nguyên ∈ [${lo}; 10] để $y = \\frac{x + ${k}}{x^2 - 2x + m}$ có đúng 2 TCĐ`,
-        prompt: `Có bao nhiêu số nguyên $m \\in [${lo}; 10]$ để đồ thị $y = \\frac{x + ${k}}{x^2 - 2x + m}$ có **đúng 2 đường tiệm cận đứng**?`,
+        title: `Đếm m nguyên ∈ [${lo}; 30] để $y = \\frac{x + ${k}}{x^2 - ${2 * bHalf}x + m}$ có đúng 2 TCĐ`,
+        prompt: `Có bao nhiêu số nguyên $m \\in [${lo}; 30]$ để đồ thị $y = \\frac{x + ${k}}{x^2 - ${2 * bHalf}x + m}$ có **đúng 2 đường tiệm cận đứng**?`,
         answer: String(count),
         acceptedAnswers: [String(count)],
-        hint: `Điều kiện: $\\Delta' = 1 - m > 0 \\Leftrightarrow m < 1$ VÀ $g(-${k}) \\ne 0 \\Leftrightarrow m \\ne ${badM}$!`,
+        hint: `Điều kiện: $\\Delta' = ${bHalf * bHalf} - m > 0 \\Leftrightarrow m < ${bHalf * bHalf}$ VÀ $g(-${k}) \\ne 0 \\Leftrightarrow m \\ne ${badM}$!`,
         solutionSteps: [
-          `**Bước 1 (Điều kiện 1 — Mẫu phải có 2 nghiệm phân biệt):** Xét $g(x) = x^2 - 2x + m = 0$. Để có 2 nghiệm phân biệt cần $\\Delta' = 1 - m > 0 \\iff m < 1$.`,
-          `**Bước 2 (Điều kiện 2 — Mẫu không trùng nghiệm tử $x = -${k}$):** Nếu $x = -${k}$ là nghiệm mẫu thì phân thức bị rút gọn mất $(x + ${k})$, chỉ còn 1 TCĐ! Vậy cần $g(-${k}) \\ne 0 \\iff (-${k})^2 - 2(-${k}) + m \\ne 0 \\iff m \\ne ${badM}$.`,
-          `**Bước 3 (Đếm $m$ nguyên trong $[${lo}; 10]$):** Từ $m \\in \\{${lo}; \\dots; 0\\}$ loại đi $m = ${badM}$ còn đúng **$${count}$ giá trị nguyên**.`,
+          `**Bước 1 (Điều kiện 1 — Mẫu phải có 2 nghiệm phân biệt):** Xét $g(x) = x^2 - ${2 * bHalf}x + m = 0$. Để có 2 nghiệm phân biệt cần $\\Delta' = ${bHalf * bHalf} - m > 0 \\iff m \\le ${maxValidM}$ (với $m \\in \\mathbb{Z}$).`,
+          `**Bước 2 (Điều kiện 2 — Mẫu không trùng nghiệm tử $x = -${k}$):** Cần $g(-${k}) \\ne 0 \\iff (-${k})^2 - ${2 * bHalf}(-${k}) + m \\ne 0 \\iff m \\ne ${badM}$.`,
+          `**Bước 3 (Đếm $m$ nguyên trong $[${lo}; 30]$):** Xét $m \\in \\{${lo}; \\dots; ${maxValidM}\\}$ và loại $m = ${badM}$ (nếu thuộc đoạn), còn đúng **$${count}$ giá trị nguyên**.`,
         ],
         quickTrick: 'Đừng quên loại giá trị $m$ làm mẫu nhận nghiệm của tử!',
       })
@@ -1018,16 +1022,18 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 4: CHƯƠNG 1 THỰC TẾ · TỐI ƯU ĐẠO HÀM (200 bài)
+  // TOPIC 4: CHƯƠNG 1 THỰC TẾ · TỐI ƯU ĐẠO HÀM (200 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 200; i++) {
     const mode = i % 6
     const tier = Math.floor(i / 6) // 0..33
+    const p = tier % 7 // 0..6
+    const q = Math.floor(tier / 7) // 0..4
     if (mode === 0) {
-      const h = 1 + (tier % 6)
+      const h = 1 + p
       const V = 4 * h ** 3
       const sMin = 12 * h * h
-      const price = 350 + (tier % 5) * 50
+      const price = 300 + q * 50
       const costM = (sMin * price) / 1000
       push({
         topicId: 'g12-optimization',
@@ -1071,8 +1077,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Rào 3 cạnh sát tường: $S_{\\max} = L^2 / 8$!',
       })
     } else if (mode === 2) {
-      const a = 2 + (tier % 8)
-      const hBoard = 2 + ((tier * 2) % 7)
+      const a = 1 + p
+      const hBoard = 2 + q * 2
       const xOpt = Math.sqrt(a * (a + hBoard))
       push({
         topicId: 'g12-optimization',
@@ -1094,8 +1100,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Công thức 2 giây: $x = \\sqrt{\\text{mép dưới} \\times \\text{mép trên}}$!',
       })
     } else if (mode === 3) {
-      const p0 = 250 + tier * 20
-      const q0 = 40 + (tier % 6) * 10
+      const p0 = 200 + p * 30
+      const q0 = 40 + q * 10
       const dp = 20
       const dq = 5
       const xOpt = (dq * p0 - dp * q0) / (2 * dp * dq)
@@ -1120,11 +1126,10 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Nhớ đổi nghìn đồng sang triệu đồng!',
       })
     } else if (mode === 4) {
-      // Tiện khối trụ nội tiếp nón (Mã 102)
-      const R = 3 + (tier % 6) * 3 // 3..18
-      const H = 6 + (tier % 5) * 3 // 6..18
+      const R = 3 + p * 3
+      const H = 6 + q * 3
       const vConeCoef = (R * R * H) / 3
-      const askWaste = tier % 2 === 0
+      const askWaste = (p + q) % 2 === 0
       const coef = askWaste ? (5 * vConeCoef) / 9 : (4 * vConeCoef) / 9
       push({
         topicId: 'g12-optimization',
@@ -1146,8 +1151,7 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Đọc thật kỹ đề hỏi TRỤ ($4/9$) hay PHẦN BỎ ĐI ($5/9$)!',
       })
     } else {
-      // Cắt 4 góc tấm bìa vuông cạnh a làm hộp không nắp (Mã 102 Câu 2)
-      const a = 6 * (2 + (tier % 8)) // 12, 18, 24, 30, 36, 42, 48, 54 (chia hết 6!)
+      const a = 6 * (2 + tier)
       const vMax = (2 * a ** 3) / 27
       push({
         topicId: 'g12-optimization',
@@ -1172,15 +1176,17 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 5: CHƯƠNG 2 · VECTƠ KHÔNG GIAN, TỌA ĐỘ Oxyz & TÂM TỈ CỰ (180 bài)
+  // TOPIC 5: CHƯƠNG 2 · VECTƠ KHÔNG GIAN, TỌA ĐỘ Oxyz & TÂM TỈ CỰ (180 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 180; i++) {
     const mode = i % 5
     const tier = Math.floor(i / 5) // 0..35
+    const p = tier % 6 // 0..5
+    const q = Math.floor(tier / 6) // 0..5
     if (mode === 0) {
-      const ax = 1 + (tier % 6), ay = 2 - (tier % 5), az = -1 + (tier % 4)
-      const bx = 2 + (tier % 5), by = -1 + (tier % 6), bz = 3 - (tier % 4)
-      const cx = -3 + (tier % 7), cy = 5 - (tier % 5), cz = 1 + (tier % 5)
+      const ax = 1 + p, ay = 2 + q, az = -1 + (p % 3)
+      const bx = 2 + q, by = -2 + p, bz = 3 - (q % 3)
+      const cx = -3 + p + q, cy = 5 - p, cz = 1 + q
       const sum = (ax + cx - bx) + (ay + cy - by) + (az + cz - bz)
       push({
         topicId: 'g12-oxyz-vector',
@@ -1201,13 +1207,13 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Tổng 2 đỉnh đối nhau trừ đỉnh còn lại!',
       })
     } else if (mode === 1) {
-      // Hai vectơ vuông góc tìm m (Đề 3 Câu 12)
-      const a1 = 1 + (tier % 4), a3 = 2 + (tier % 3)
-      const b1 = 2 + (tier % 5), b2 = -1
-      // a1*b1 + m*b2 + a3*m = 0 => m*(a3 - 1) = -a1*b1 -> choose b1 divisible by (a3 - 1)!
+      const a1 = 1 + p // 1..6
+      const a3 = 2 + (q % 3) // 2, 3, 4
+      const b2 = -1
       const denom = a3 - 1 // 1, 2, 3
-      const mVal = -a1 * (tier % 4 + 1)
-      const b1Fixed = -mVal * denom / a1
+      const mult = 1 + q // 1..6
+      const mVal = -a1 * mult
+      const b1Fixed = mult * denom
       push({
         topicId: 'g12-oxyz-vector',
         topicTitle: GRADE_12_TOPICS[4].title,
@@ -1227,10 +1233,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: '$\\vec{a}\\perp\\vec{b} \\Leftrightarrow x_1x_2 + y_1y_2 + z_1z_2 = 0$!',
       })
     } else if (mode === 2) {
-      // Tâm tỉ cự môđun min|a*MA + b*MB| trên Ox (Mã 101 Câu 5)
-      const a = 1 + (tier % 3), b = 2 + (tier % 2)
+      const a = 1 + (p % 3), b = 2 + Math.floor(p / 3)
       const k = a + b
-      const s = 1 + (tier % 4)
+      const s = 1 + q
       const ix = 2 * s, iy = 3 * s, iz = 4 * s
       const ax = ix - b, ay = iy + b, az = iz - b
       const bx = ix + a, by = iy - a, bz = iz + a
@@ -1254,11 +1259,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Đừng quên nhân tổng hệ số $k = a + b$!',
       })
     } else if (mode === 3) {
-      // Tâm tỉ cự bình phương min(a*MA^2 + b*MB^2) với M ∈ (Oxy) (Đề 3 Câu 5)
-      const a = 1, b = 1 + (tier % 3) // 1, 2, 3 -> k = 2, 3, 4
+      const a = 1, b = 1 + (p % 3)
       const k = a + b
-      const ix = 2 + (tier % 4), iy = 1, iz = 2 + (tier % 5)
-      // A = I - b*(1, -1, 1), B = I + a*(1, -1, 1) => AB = k*(1, -1, 1) => AB^2 = 3*k^2!
+      const ix = 2 + Math.floor(p / 3) * 8 + q, iy = 1, iz = 2 + q
       const ax = ix - b, ay = iy + b, az = iz - b
       const bx = ix + a, by = iy - a, bz = iz + a
       const ans = k * iz * iz + a * b * k * 3
@@ -1281,10 +1284,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Công thức 10 giây không cần tính riêng $IA, IB$!',
       })
     } else {
-      // Trọng tâm tam giác tìm đỉnh C (Mã 102 Phần III Câu 4)
-      const ax = 1 + (tier % 5), ay = 2 - (tier % 4), az = -1 + (tier % 3)
-      const bx = -2 + (tier % 6), by = (tier % 5), bz = 4 - (tier % 3)
-      const gx = 1 + (tier % 3), gy = 1, gz = 2
+      const ax = 1 + p, ay = 2 + q, az = -1 + (p % 3)
+      const bx = -2 + q, by = p, bz = 4 - (q % 3)
+      const gx = 1 + (p % 2), gy = 1 + (q % 2), gz = 2
       const sumC = 3 * (gx + gy + gz) - (ax + ay + az) - (bx + by + bz)
       push({
         topicId: 'g12-oxyz-vector',
@@ -1307,18 +1309,20 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 6: CHƯƠNG 3 · THỐNG KÊ MẪU GHÉP NHÓM (160 bài)
+  // TOPIC 6: CHƯƠNG 3 · THỐNG KÊ MẪU GHÉP NHÓM (160 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 160; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..39
+    const p = tier % 8 // 0..7
+    const q = Math.floor(tier / 8) // 0..4
     if (mode === 0) {
-      const start = 10 + (tier % 6) * 5
-      const h = [4, 5, 8, 10][tier % 4]
-      const f1 = 4 + (tier % 3) * 2
-      const f2 = 8 + (tier % 3) * 2
+      const start = 10 + p * 5
+      const h = [2, 4, 5, 8, 10][q]
+      const f1 = 4 + (p % 3) * 2
+      const f2 = 8 + (q % 3) * 2
       const f3 = 12
-      const f4 = 8 + (2 - (tier % 3)) * 2
+      const f4 = 8 + (2 - (p % 3)) * 2
       const f5 = 40 - (f1 + f2 + f3 + f4)
       const Q1 = start + h + ((10 - f1) / f2) * h
       const C3 = f1 + f2 + f3
@@ -1331,7 +1335,7 @@ function buildGrade12Bank(): MasterProblem[] {
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Chương 3 · Khoảng tứ phân vị ΔQ',
         title: `Tính khoảng tứ phân vị ΔQ = Q₃ − Q₁ (n = 40, h = ${h})`,
-        prompt: `Tính **khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$** của mẫu số liệu ghép nhóm $n = 40$ như biểu đồ bên dưới (làm tròn hàng phần trăm).`,
+        prompt: `Tính **khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$** của mẫu số liệu ghép nhóm $n = 40$ bắt đầu từ $[${start}; ${start + h})$ với độ rộng nhóm $h = ${h}$ và tần số 5 nhóm lần lượt là $${f1}; ${f2}; ${f3}; ${f4}; ${f5}$ (làm tròn hàng phần trăm).`,
         diagram: {
           type: 'bar_chart_grouped',
           title: `Mẫu số liệu ghép nhóm (n = 40)`,
@@ -1355,9 +1359,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Luôn kiểm tra kỹ tần số tích lũy trước nhóm chứa $Q_1, Q_3$!',
       })
     } else if (mode === 1) {
-      const base = 10 * (1 + (tier % 5))
-      const step = 10
-      const freqs = [2 + (tier % 3), 5 + (tier % 2), 6, 5 - (tier % 3), 2 - (tier % 2)]
+      const base = 10 + p * 5
+      const step = [4, 6, 8, 10, 12][q]
+      const freqs = [2 + (p % 3), 5 + (q % 2), 6, 5 - (p % 3), 2 + (q % 3)]
       const n = freqs.reduce((a, b) => a + b, 0)
       const mids = [0, 1, 2, 3, 4].map((j) => base + j * step + step / 2)
       const mean = mids.reduce((a, m, idx) => a + m * freqs[idx], 0) / n
@@ -1382,9 +1386,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Đọc $\\sigma_x^2$ (chia $n$), KHÔNG đọc $s_x^2$!',
       })
     } else if (mode === 2) {
-      const base = 4 + (tier % 6)
-      const step = 2
-      const freqs = [4, 6 + (tier % 4), 10, 6 - (tier % 3), 4]
+      const base = 4 + p * 2
+      const step = [2, 4, 6, 8, 10][q]
+      const freqs = [4, 6 + (p % 4), 10, 6 - (q % 3), 4]
       const n = freqs.reduce((a, b) => a + b, 0)
       const mids = [0, 1, 2, 3, 4].map((j) => base + j * step + step / 2)
       const mean = mids.reduce((a, m, idx) => a + m * freqs[idx], 0) / n
@@ -1408,8 +1412,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Cảnh báo đỏ: Đọc $\\sigma_x$, KHÔNG đọc $s_x$!',
       })
     } else {
-      const u1 = 10 + (tier % 8) * 5
-      const h = 5 + (tier % 4) * 5
+      const u1 = 10 + p * 5
+      const h = [3, 4, 5, 8, 10][q]
       const R = 5 * h
       push({
         topicId: 'g12-stats-grouped',
@@ -1432,19 +1436,20 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 7: CHƯƠNG 4A · NGUYÊN HÀM & TÍCH PHÂN (180 bài)
+  // TOPIC 7: CHƯƠNG 4A · NGUYÊN HÀM & TÍCH PHÂN (180 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 180; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..44
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..4
     if (mode === 0) {
-      // Tích phân đa thức ∫_a^b (3p*x^2 + 2q*x + r) dx = [p*x^3 + q*x^2 + r*x]_a^b
-      const p = 1 + (tier % 4)
-      const q = (tier % 7) - 3
-      const r = 1 + (tier % 5)
-      const lo = tier % 3
+      const pCoef = 1 + q
+      const qCoef = -4 + p
+      const r = 1 + ((p + q) % 5)
+      const lo = q % 3
       const hi = lo + 2
-      const F = (x: number) => p * x ** 3 + q * x ** 2 + r * x
+      const F = (x: number) => pCoef * x ** 3 + qCoef * x ** 2 + r * x
       const ans = F(hi) - F(lo)
       push({
         topicId: 'g12-integral-core',
@@ -1452,24 +1457,23 @@ function buildGrade12Bank(): MasterProblem[] {
         difficulty: 'NHAN_BIET',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Chương 4 · Tích phân đa thức',
-        title: `Tính tích phân $I = \\int_{${lo}}^{${hi}} (${3 * p}x^2 ${signExpr(2 * q, 'x')} + ${r})\\,dx$`,
-        prompt: `Tính giá trị chính xác tích phân $I = \\int_{${lo}}^{${hi}} (${3 * p}x^2 ${signExpr(2 * q, 'x')} + ${r})\\,dx$.`,
+        title: `Tính tích phân $I = \\int_{${lo}}^{${hi}} (${3 * pCoef}x^2 ${signExpr(2 * qCoef, 'x')} + ${r})\\,dx$`,
+        prompt: `Tính giá trị chính xác tích phân $I = \\int_{${lo}}^{${hi}} (${3 * pCoef}x^2 ${signExpr(2 * qCoef, 'x')} + ${r})\\,dx$.`,
         answer: String(ans),
         acceptedAnswers: [String(ans)],
-        hint: `Nguyên hàm $F(x) = ${p === 1 ? '' : p}x^3 ${signExpr(q, 'x^2')} + ${r}x$. Tính $F(${hi}) - F(${lo})$.`,
+        hint: `Nguyên hàm $F(x) = ${pCoef === 1 ? '' : pCoef}x^3 ${signExpr(qCoef, 'x^2')} + ${r}x$. Tính $F(${hi}) - F(${lo})$.`,
         solutionSteps: [
-          `**Bước 1 (Tìm nguyên hàm $F(x)$ từng số hạng):** Dùng $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1}$ ta được:\n$$F(x) = ${p === 1 ? '' : p}x^3 ${signExpr(q, 'x^2')} + ${r}x$$`,
+          `**Bước 1 (Tìm nguyên hàm $F(x)$ từng số hạng):** Dùng $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1}$ ta được:\n$$F(x) = ${pCoef === 1 ? '' : pCoef}x^3 ${signExpr(qCoef, 'x^2')} + ${r}x$$`,
           `**Bước 2 (Thế cận trên trừ cận dưới $F(${hi}) - F(${lo})$):** $F(${hi}) = ${F(hi)}$ và $F(${lo}) = ${F(lo)}$.`,
           `**Bước 3 (Kết luận):** $I = ${F(hi)} - (${F(lo)}) = \\mathbf{${ans}}$.`,
         ],
         quickTrick: 'Kiểm tra lại ngay bằng phím `∫` trên Casio trong 3 giây!',
       })
     } else if (mode === 1) {
-      // Tính chất tuyến tính tích phân: ∫[a*f(x) + b*g(x)]dx
-      const I1 = 2 + (tier % 9)
-      const I2 = -3 + (tier % 7)
-      const c1 = 2 + (tier % 4)
-      const c2 = 1 + (tier % 5)
+      const I1 = 2 + p
+      const I2 = -2 + q * 2
+      const c1 = 2 + (q % 4)
+      const c2 = 1 + (p % 5)
       const ans = c1 * I1 - c2 * I2
       push({
         topicId: 'g12-integral-core',
@@ -1489,13 +1493,12 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Chú ý nếu đề đảo cận $\\int_4^1$ thì phải đổi dấu trước khi thế!',
       })
     } else if (mode === 2) {
-      // Tìm nguyên hàm F(x) thỏa F(x0) = y0 rồi tính F(x1)
-      const k = 2 * (1 + (tier % 4)) // f(x) = k*x + m => F(x) = (k/2)*x^2 + m*x + C
-      const m = 1 + (tier % 6)
+      const k = 2 * (1 + q)
+      const m = 1 + p
       const x0 = 1
-      const y0 = 3 + (tier % 8)
+      const y0 = 3 + q
       const C = y0 - (k / 2) * x0 * x0 - m * x0
-      const x1 = 2 + (tier % 4)
+      const x1 = 2 + (p % 4)
       const y1 = (k / 2) * x1 * x1 + m * x1 + C
       push({
         topicId: 'g12-integral-core',
@@ -1516,23 +1519,23 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Công thức bấm Casio 3 giây: $F(b) = F(a) + \\int_a^b f(x)\\,dx$!',
       })
     } else {
-      // Đổi biến đơn giản: ∫_0^c (a*x + b)^2 dx or ∫_1^e (k/x + 2x) dx -> use clean integer ∫_0^1 a*e^{k*x} or ∫_1^2 (2x + 1/x^2) dx
-      const a = 2 + (tier % 5) // f(x) = 2x + a/x^2 on [1; 2] => [x^2 - a/x]_1^2 = (4 - a/2) - (1 - a) = 3 + a/2
-      const ans = 3 + a / 2
+      const bCoef = 2 * (1 + q)
+      const a = 2 + p * 2
+      const ans = 1.5 * bCoef + a / 2
       push({
         topicId: 'g12-integral-core',
         topicTitle: GRADE_12_TOPICS[6].title,
         difficulty: 'THONG_HIEU',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Chương 4 · Tích phân phân thức',
-        title: `Tính tích phân $I = \\int_1^2 \\left(2x + \\frac{${a}}{x^2}\\right)\\,dx$`,
-        prompt: `Tính giá trị của tích phân $I = \\int_1^2 \\left(2x + \\frac{${a}}{x^2}\\right)\\,dx$.`,
+        title: `Tính tích phân $I = \\int_1^2 \\left(${bCoef}x + \\frac{${a}}{x^2}\\right)\\,dx$`,
+        prompt: `Tính giá trị của tích phân $I = \\int_1^2 \\left(${bCoef}x + \\frac{${a}}{x^2}\\right)\\,dx$.`,
         answer: vnNum(ans, 2),
         acceptedAnswers: accNum(ans, 2),
         hint: 'Nhớ $\\int \\frac{1}{x^2}\\,dx = -\\frac{1}{x} + C$ (đừng nhầm dấu cộng!).',
         solutionSteps: [
-          `**Bước 1 (Tìm nguyên hàm $F(x)$):** Dùng $\\int 2x\\,dx = x^2$ và $\\int \\dfrac{1}{x^2}\\,dx = -\\dfrac{1}{x}$ ta được $F(x) = x^2 - \\dfrac{${a}}{x}$.`,
-          `**Bước 2 (Thế cận trên $x = 2$ trừ cận dưới $x = 1$):**\n$$I = F(2) - F(1) = \\left(2^2 - \\dfrac{${a}}{2}\\right) - \\left(1^2 - \\dfrac{${a}}{1}\\right) = 3 + \\dfrac{${a}}{2} = \\mathbf{${vnNum(ans, 2)}}$$`,
+          `**Bước 1 (Tìm nguyên hàm $F(x)$):** Dùng $\\int ${bCoef}x\\,dx = ${bCoef / 2 === 1 ? '' : bCoef / 2}x^2$ và $\\int \\dfrac{1}{x^2}\\,dx = -\\dfrac{1}{x}$ ta được $F(x) = ${bCoef / 2 === 1 ? '' : bCoef / 2}x^2 - \\dfrac{${a}}{x}$.`,
+          `**Bước 2 (Thế cận trên $x = 2$ trừ cận dưới $x = 1$):**\n$$I = F(2) - F(1) = \\left(${2 * bCoef} - ${a / 2}\\right) - \\left(${bCoef / 2} - ${a}\\right) = \\mathbf{${vnNum(ans, 2)}}$$`,
         ],
         quickTrick: 'Bẫy dấu cực phổ biến: $\\int \\frac{1}{x^2}dx = -\\frac{1}{x}$!',
       })
@@ -1540,16 +1543,18 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 8: CHƯƠNG 4B · ỨNG DỤNG TÍCH PHÂN (S, V, v(t)) (170 bài)
+  // TOPIC 8: CHƯƠNG 4B · ỨNG DỤNG TÍCH PHÂN (S, V, v(t)) (170 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 170; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..42
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..4
     if (mode === 0) {
-      const x1 = -2 + (tier % 5)
-      const span = 2 + (tier % 5)
+      const x1 = -3 + p
+      const span = 2 + q
       const x2 = x1 + span
-      const k = 1 + (tier % 4)
+      const k = 1 + (q % 4)
       const fB = x1 + x2
       const fC = k - x1 * x2
       const area = span ** 3 / 6
@@ -1573,8 +1578,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Diện tích giữa parabol và đường thẳng luôn là $\\frac{|a|}{6}|x_2 - x_1|^3$!',
       })
     } else if (mode === 1) {
-      const v0 = 10 + (tier % 10) * 3
-      const decel = 2 + (tier % 4)
+      const v0 = 10 + p * 3
+      const decel = 2 + q
       const dist = (v0 * v0) / (2 * decel)
       push({
         topicId: 'g12-integral-app',
@@ -1595,9 +1600,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Mẹo 3 giây: $S = v_0^2 / (2a)$!',
       })
     } else if (mode === 2) {
-      const a = 2 * (1 + (tier % 4))
-      const b = 1 + (tier % 6)
-      const c = 2 + (tier % 5)
+      const a = 2 * (1 + q)
+      const b = 1 + p
+      const c = 2 + (q % 4)
       const kCoef = (a * c * c) / 2 + b * c
       push({
         topicId: 'g12-integral-app',
@@ -1617,11 +1622,11 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Không quên bình phương $f(x)$ và hệ số $\\pi$!',
       })
     } else {
-      // Quãng đường đổi chiều ∫_0^T |3t^2 - 3(t1+t2)t + 3t1*t2| dt
-      const t1 = 1 + (tier % 3) // 1, 2, 3
-      const t2 = t1 + 2 // 3, 4, 5
-      const T = t2 + 1 // 4, 5, 6
-      const s = (t: number) => t ** 3 - 1.5 * (t1 + t2) * t ** 2 + 3 * t1 * t2 * t
+      const t1 = 1 + (p % 3)
+      const gap = 1 + Math.floor(p / 3)
+      const t2 = t1 + gap
+      const T = t2 + 1 + q
+      const s = (t: number) => 2 * t ** 3 - 3 * (t1 + t2) * t ** 2 + 6 * t1 * t2 * t
       const totalDist = Math.abs(s(t1) - s(0)) + Math.abs(s(t2) - s(t1)) + Math.abs(s(T) - s(t2))
       push({
         topicId: 'g12-integral-app',
@@ -1629,15 +1634,15 @@ function buildGrade12Bank(): MasterProblem[] {
         difficulty: 'VAN_DUNG',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn Đề 8 · Quãng đường chuyển động đổi chiều',
-        title: `Quãng đường vật đi trong ${T}s đầu với $v(t) = 3(t-${t1})(t-${t2})$`,
-        prompt: `Một vật chuyển động thẳng với vận tốc $v(t) = 3t^2 - ${3 * (t1 + t2)}t + ${3 * t1 * t2}$ (m/s). Tính **tổng quãng đường vật đi được** trong $${T}$ giây đầu tiên (m).`,
+        title: `Quãng đường vật đi trong ${T}s đầu với $v(t) = 6(t-${t1})(t-${t2})$`,
+        prompt: `Một vật chuyển động thẳng với vận tốc $v(t) = 6t^2 - ${6 * (t1 + t2)}t + ${6 * t1 * t2}$ (m/s). Tính **tổng quãng đường vật đi được** trong $${T}$ giây đầu tiên (m).`,
         answer: String(totalDist),
         acceptedAnswers: [String(totalDist)],
         unit: 'm',
         hint: `Tách tích phân $\\int_0^{${T}} |v(t)|\\,dt$ tại hai mốc đổi chiều $t = ${t1}$ và $t = ${t2}$!`,
         solutionSteps: [
-          `**Bước 1 (Tìm các mốc đổi chiều chuyển động):** Giải $v(t) = 0 \\iff 3(t - ${t1})(t - ${t2}) = 0 \\iff t = ${t1}$ và $t = ${t2}$ (đều nằm trong $[0; ${T}]$).`,
-          `**Bước 2 (Tìm nguyên hàm $s(t)$):** $s(t) = t^3 - ${1.5 * (t1 + t2)}t^2 + ${3 * t1 * t2}t$.`,
+          `**Bước 1 (Tìm các mốc đổi chiều chuyển động):** Giải $v(t) = 0 \\iff 6(t - ${t1})(t - ${t2}) = 0 \\iff t = ${t1}$ và $t = ${t2}$ (đều nằm trong $[0; ${T}]$).`,
+          `**Bước 2 (Tìm nguyên hàm $s(t)$):** $s(t) = 2t^3 - ${3 * (t1 + t2)}t^2 + ${6 * t1 * t2}t$.`,
           `**Bước 3 (Cộng trị tuyệt đối 3 chặng — tránh âm dấu):**\n$$S = |s(${t1}) - s(0)| + |s(${t2}) - s(${t1})| + |s(${T}) - s(${t2})| = \\mathbf{${totalDist}\\text{ m}}$$`,
         ],
         quickTrick: 'Bấm thẳng `∫(Abs(v(X)), 0, ' + T + ')` trên Casio tránh mọi bẫy đổi chiều!',
@@ -1646,15 +1651,19 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 9: CHƯƠNG 5 · MẶT PHẲNG, ĐƯỜNG THẲNG, MẶT CẦU Oxyz (180 bài)
+  // TOPIC 9: CHƯƠNG 5 · MẶT PHẲNG, ĐƯỜNG THẲNG, MẶT CẦU Oxyz (180 bài · 100% unique)
   // =========================================================================
+  const sphereTriples12: Array<[number, number, number]> = [
+    [3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [6, 8, 10], [8, 6, 10], [8, 15, 17], [9, 12, 15], [12, 16, 20],
+  ]
   for (let i = 0; i < 180; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..44
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..4
     if (mode === 0) {
-      const triples: Array<[number, number, number]> = [[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17], [9, 12, 15], [12, 16, 20]]
-      const [dVal, rCircle, R] = triples[tier % triples.length]
-      const ix = 1 + (tier % 5), iy = 2 - (tier % 4), iz = 1 + (tier % 3)
+      const [dVal, rCircle, R] = sphereTriples12[p]
+      const ix = 1 + q, iy = 2 - (p % 3), iz = 1 + (q % 3)
       const D = 3 * dVal - (2 * ix - 2 * iy + iz)
       push({
         topicId: 'g12-oxyz-geo',
@@ -1676,8 +1685,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Pytago kinh điển mặt cầu: $R^2 = d^2 + r^2$!',
       })
     } else if (mode === 1) {
-      const zA = 2 + (tier % 6), zB = 1 + ((tier * 2) % 6)
-      const dx = 2 + (tier % 6), dy = 3 + (tier % 5)
+      const zA = 2 + p, zB = 1 + q * 2
+      const dx = 2 + (p % 6), dy = 3 + q
       const minLen = Math.sqrt(dx * dx + dy * dy + (zA + zB) ** 2)
       push({
         topicId: 'g12-oxyz-geo',
@@ -1699,9 +1708,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Cùng phía cộng cao độ, khác phía trừ cao độ!',
       })
     } else if (mode === 2) {
-      // Khoảng cách từ điểm M đến mặt phẳng (P): x - 2y + 2z + D = 0 (|n| = 3)
-      const mx = 1 + (tier % 6), my = -1 + (tier % 5), mz = 2 + (tier % 4)
-      const distVal = 2 + (tier % 8)
+      const mx = 1 + p, my = -2 + q, mz = 2 + (p % 4)
+      const distVal = 2 + ((p + q) % 8)
       const D = 3 * distVal - (mx - 2 * my + 2 * mz)
       push({
         topicId: 'g12-oxyz-geo',
@@ -1721,10 +1729,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Đừng quên chia cho $|\\vec{n}| = \\sqrt{a^2+b^2+c^2}$!',
       })
     } else {
-      // Thể tích tứ diện OABC với (P) theo đoạn chắn x/a + y/b + z/c = 1 -> V = abc / 6
-      const a = 2 + (tier % 5)
-      const b = 3 + (tier % 4)
-      const c = 2 + ((tier * 2) % 6)
+      const a = 2 + p
+      const b = 3 + q
+      const c = 2 + ((p + q) % 6)
       const vol = (a * b * c) / 6
       push({
         topicId: 'g12-oxyz-geo',
@@ -1747,15 +1754,17 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 10: CHƯƠNG 6 · XÁC SUẤT CÓ ĐIỀU KIỆN & BAYES (160 bài)
+  // TOPIC 10: CHƯƠNG 6 · XÁC SUẤT CÓ ĐIỀU KIỆN & BAYES (160 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 160; i++) {
     const mode = i % 3
     const tier = Math.floor(i / 3) // 0..53
+    const p = tier % 9 // 0..8
+    const q = Math.floor(tier / 9) // 0..5
     if (mode === 0) {
-      const pA = [0.01, 0.02, 0.03, 0.04, 0.05, 0.08, 0.1][tier % 7]
-      const pBA = [0.9, 0.92, 0.94, 0.95, 0.96, 0.98][tier % 6]
-      const pBNotA = [0.01, 0.02, 0.03, 0.04, 0.05][tier % 5]
+      const pA = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.12][p]
+      const pBA = [0.88, 0.9, 0.92, 0.94, 0.95, 0.98][q]
+      const pBNotA = [0.01, 0.02, 0.03, 0.04, 0.05][p % 5]
       const pB = pA * pBA + (1 - pA) * pBNotA
       const ans = (pA * pBA) / pB
       push({
@@ -1789,10 +1798,10 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Lấy tích nhánh cần tìm chia cho TỔNG tích các nhánh cùng cho kết quả Dương tính!',
       })
     } else if (mode === 1) {
-      const p1 = [0.35, 0.4, 0.45, 0.55, 0.6, 0.65, 0.7][tier % 7]
+      const p1 = [0.25, 0.3, 0.35, 0.4, 0.45, 0.55, 0.6, 0.65, 0.7][p]
       const p2 = Number((1 - p1).toFixed(2))
-      const d1 = [0.02, 0.03, 0.04, 0.05][tier % 4]
-      const d2 = [0.04, 0.05, 0.06, 0.08][tier % 4]
+      const d1 = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06][q]
+      const d2 = [0.04, 0.05, 0.06, 0.07, 0.08][(p + q) % 5]
       const pDef = p1 * d1 + p2 * d2
       const ans = (p1 * d1) / pDef
       push({
@@ -1813,9 +1822,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Vẽ nhanh sơ đồ cây 2 tầng không bao giờ nhầm công thức!',
       })
     } else {
-      // Rút bi không hoàn lại 2 lần: hộp r bi đỏ, b bi xanh -> tính P(lần 2 đỏ | lần 1 xanh) hoặc P(cả 2 đỏ)
-      const r = 4 + (tier % 7)
-      const b = 5 + ((tier * 2) % 7)
+      const r = 3 + p
+      const b = 4 + q * 2
       const tot = r + b
       const pBothRed = (r / tot) * ((r - 1) / (tot - 1))
       push({
@@ -1840,14 +1848,16 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 11: MŨ – LOGARIT & BÀI TOÁN TĂNG TRƯỞNG, PHÓNG XẠ (140 bài)
+  // TOPIC 11: MŨ – LOGARIT & BÀI TOÁN TĂNG TRƯỞNG, PHÓNG XẠ (140 bài · 100% unique)
   // =========================================================================
   for (let i = 0; i < 140; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..34
+    const p = tier % 7 // 0..6
+    const q = Math.floor(tier / 7) // 0..4
     if (mode === 0) {
-      const c = 1 + (tier % 8)
-      const k = 2 + (tier % 4) // 2, 3, 4, 5 -> 2^k = 4, 8, 16, 32
+      const c = 1 + p
+      const k = 1 + q
       const count = 2 ** k
       push({
         topicId: 'g12-exp-log',
@@ -1868,8 +1878,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Đừng quên cả 2 điều kiện: Đổi chiều dấu BPT và ĐKXĐ $x > c$!',
       })
     } else if (mode === 1) {
-      const T = 5 + (tier % 9) * 5
-      const factor = [4, 8, 16, 32][tier % 4]
+      const T = 5 + p * 5
+      const factor = [2, 4, 8, 16, 32][q]
       const nHalf = Math.round(Math.log2(factor))
       const tNeed = nHalf * T
       push({
@@ -1892,8 +1902,8 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Còn $1/2^k$ thì mất đúng $k$ chu kỳ bán rã!',
       })
     } else if (mode === 2) {
-      const r = 4 + (tier % 9) // 4..12%
-      const mult = tier % 2 === 0 ? 2 : 3
+      const r = 4 + p
+      const mult = [2, 3, 4, 5, 6][q]
       const nYears = Math.ceil(Math.log(mult) / Math.log(1 + r / 100))
       push({
         topicId: 'g12-exp-log',
@@ -1915,10 +1925,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Quy tắc 72 kiểm tra nhanh thời gian gấp đôi: $n \\approx 72 / r$!',
       })
     } else {
-      // PT mũ cơ bản: 2^(ax + b) = 2^c -> ax + b = c
-      const a = 1 + (tier % 4)
-      const xSol = 1 + (tier % 7)
-      const b = 2 + (tier % 5)
+      const a = 1 + q
+      const xSol = 1 + p
+      const b = 2 + (q % 3)
       const c = a * xSol + b
       push({
         topicId: 'g12-exp-log',
@@ -1926,7 +1935,7 @@ function buildGrade12Bank(): MasterProblem[] {
         difficulty: 'NHAN_BIET',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn TN THPT · Phương trình mũ',
-        title: `Giải phương trình mũ $2^{${a === 1 ? '' : a}x + ${b}} = ${2 ** c > 1024 ? `2^{${c}}` : 2 ** c}$`,
+        title: `Giải phương trình mũ $2^{${a === 1 ? '' : a}x + ${b}} = ${c <= 10 ? 2 ** c : `2^{${c}}`}$`,
         prompt: `Tìm nghiệm $x$ của phương trình $2^{${a === 1 ? '' : a}x + ${b}} = ${c <= 10 ? 2 ** c : `2^{${c}}`}$.`,
         answer: String(xSol),
         acceptedAnswers: [String(xSol)],
@@ -1941,16 +1950,19 @@ function buildGrade12Bank(): MasterProblem[] {
   }
 
   // =========================================================================
-  // TOPIC 12: ĐGNL V-ACT ĐHQG-HCM · CẤP SỐ & TỔ HỢP (140 bài)
+  // TOPIC 12: ĐGNL V-ACT ĐHQG-HCM · CẤP SỐ & TỔ HỢP (140 bài · 100% unique)
   // =========================================================================
+  const gpPairs12: Array<[number, number]> = [[2, 4], [2, 5], [2, 6], [3, 4], [3, 5]]
   for (let i = 0; i < 140; i++) {
     const mode = i % 4
     const tier = Math.floor(i / 4) // 0..34
+    const p = tier % 7 // 0..6
+    const q = Math.floor(tier / 7) // 0..4
     if (mode === 0) {
-      const total = 40 + (tier % 9) * 10
-      const mathSet = Math.round(total * 0.65)
-      const engSet = Math.round(total * 0.55)
-      const neither = Math.round(total * 0.1)
+      const total = 40 + p * 10
+      const neither = 2 + q * 2
+      const mathSet = Math.round(total * 0.6) + q
+      const engSet = Math.round(total * 0.5) + (p % 4)
       const both = mathSet + engSet - (total - neither)
       push({
         topicId: 'g12-vact-seq',
@@ -1963,7 +1975,7 @@ function buildGrade12Bank(): MasterProblem[] {
         answer: String(both),
         acceptedAnswers: [String(both)],
         unit: 'học sinh',
-        hint: '$|A\\cap B| = |A| + |B| - (N - \\text{không học})$. ',
+        hint: '$|A\\cap B| = |A| + |B| - (N - \\text{không học})$.',
         solutionSteps: [
           `**Bước 1 (Tính số bạn học ít nhất 1 CLB):** $|A \\cup B| = ${total} - ${neither} = ${total - neither}$ học sinh.`,
           `**Bước 2 (Áp dụng bao hàm – loại trừ tìm phần giao):** $|A \\cap B| = |A| + |B| - |A \\cup B| = ${mathSet} + ${engSet} - ${total - neither} = \\mathbf{${both}}$ học sinh.`,
@@ -1971,10 +1983,9 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Công thức bao hàm–loại trừ ăn điểm nhanh ở Phần 3 V-ACT!',
       })
     } else if (mode === 1) {
-      // Cấp số cộng tính S_n hoặc u_n
-      const u1 = 2 + (tier % 8)
-      const d = 2 + (tier % 6)
-      const n = 8 + (tier % 8)
+      const u1 = 2 + p
+      const d = 2 + q
+      const n = 8 + (p % 5) + q
       const sn = (n * (2 * u1 + (n - 1) * d)) / 2
       push({
         topicId: 'g12-vact-seq',
@@ -1994,33 +2005,32 @@ function buildGrade12Bank(): MasterProblem[] {
         quickTrick: 'Kiểm tra nhanh bằng phím tổng `Σ` trên Casio!',
       })
     } else if (mode === 2) {
-      // Cấp số nhân tính u_k
-      const u1 = 2 + (tier % 5)
-      const q = 2 + (tier % 2) // 2 or 3
-      const n = 4 + (tier % 4) // 4..7
-      const un = u1 * q ** (n - 1)
+      const u1 = 1 + p
+      const [qRatio, n] = gpPairs12[q]
+      const un = u1 * qRatio ** (n - 1)
       push({
         topicId: 'g12-vact-seq',
         topicTitle: GRADE_12_TOPICS[11].title,
         difficulty: 'NHAN_BIET',
         format: 'SHORT_ANSWER',
         sourceTag: 'Chuẩn TN THPT & V-ACT · Cấp số nhân',
-        title: `Tìm số hạng thứ ${n} của cấp số nhân (u₁ = ${u1}, q = ${q})`,
-        prompt: `Cho cấp số nhân $(u_n)$ có $u_1 = ${u1}$ và công bội $q = ${q}$. Tính **$u_{${n}}$**.`,
+        title: `Tìm số hạng thứ ${n} của cấp số nhân (u₁ = ${u1}, q = ${qRatio})`,
+        prompt: `Cho cấp số nhân $(u_n)$ có $u_1 = ${u1}$ và công bội $q = ${qRatio}$. Tính **$u_{${n}}$**.`,
         answer: String(un),
         acceptedAnswers: [String(un)],
         hint: '$u_n = u_1 \\cdot q^{n-1}$ (cẩn thận mũ $n - 1$, không phải $n$!).',
         solutionSteps: [
           `**Bước 1 (Viết công thức số hạng tổng quát cấp số nhân):** $u_n = u_1\\cdot q^{n - 1}$.`,
-          `**Bước 2 (Thay $u_1 = ${u1},\\; q = ${q},\\; n = ${n}$):** $u_{${n}} = ${u1}\\cdot ${q}^{${n} - 1} = ${u1}\\cdot ${q}^{${n - 1}} = \\mathbf{${un}}$.`,
+          `**Bước 2 (Thay $u_1 = ${u1},\\; q = ${qRatio},\\; n = ${n}$):** $u_{${n}} = ${u1}\\cdot ${qRatio}^{${n} - 1} = ${u1}\\cdot ${qRatio}^{${n - 1}} = \\mathbf{${un}}$.`,
         ],
         quickTrick: 'Bẫy phổ biến: Nhầm mũ $q^n$ thay vì $q^{n-1}$!',
       })
     } else {
-      // Tổ hợp chọn ban cán sự / tổ đội V-ACT
-      const n = 7 + (tier % 6) // 7..12
-      const k = 2 + (tier % 2) // 2 or 3
-      const comb = k === 2 ? (n * (n - 1)) / 2 : (n * (n - 1) * (n - 2)) / 6
+      const n = 7 + p
+      const k = 2 + q
+      let comb = 1
+      for (let j = 1; j <= k; j++) comb = (comb * (n - j + 1)) / j
+      comb = Math.round(comb)
       push({
         topicId: 'g12-vact-seq',
         topicTitle: GRADE_12_TOPICS[11].title,
