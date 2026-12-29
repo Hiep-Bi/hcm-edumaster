@@ -6,6 +6,7 @@ import { THPT_10_11_TOPICS } from './thpt-banks'
 import { GRADE_12_TOPICS } from './grade-12-bank'
 import { MULTI_SUBJECT_COUNTS, getMultiSubjectTopics } from './multi-subject-banks'
 import { REAL_EXAM_VDC_TOPICS } from './real-exam-vdc-pack'
+import { SUPER_VDC_COUNT_BY_GRADE, SUPER_VDC_TOPICS } from './super-vdc-9-10-pack'
 
 export const MATH_COUNT_BY_GRADE: Record<MasterGrade, number> = {
   1: 300,
@@ -30,11 +31,11 @@ export const MASTER_COUNT_BY_GRADE: Record<MasterGrade, number> = {
   5: 500,
   6: 840,
   7: 840,
-  8: 840,
-  9: 1450,  // 1390 + 60 Tinh hoa TS10 TP.HCM 2022-2026
-  10: 1550,
-  11: 1550,
-  12: 2790, // 2690 + 100 Tinh hoa TN THPT 2025-2026 VDC 9-10đ
+  8: 840 + SUPER_VDC_COUNT_BY_GRADE[8],
+  9: 1450 + SUPER_VDC_COUNT_BY_GRADE[9],
+  10: 1550 + SUPER_VDC_COUNT_BY_GRADE[10],
+  11: 1550 + SUPER_VDC_COUNT_BY_GRADE[11],
+  12: 2790 + SUPER_VDC_COUNT_BY_GRADE[12],
 }
 
 export const MASTER_BANK_STATS = {
@@ -68,7 +69,8 @@ export function getTopicsForMasterGrade(
 
   const multiTopics = getMultiSubjectTopics(grade)
   const vdcTopics = grade === 9 || grade === 12 ? REAL_EXAM_VDC_TOPICS[grade] : []
-  const all = [...vdcTopics, ...mathTopics, ...multiTopics]
+  const superVdcTopics = SUPER_VDC_TOPICS[grade] ?? []
+  const all = [...superVdcTopics, ...vdcTopics, ...mathTopics, ...multiTopics]
   if (subject === 'ALL') return all
   return all.filter((t) => (t.subject ?? 'toan') === subject)
 }
@@ -98,10 +100,13 @@ export async function loadMasterBankByGrade(grade: MasterGrade): Promise<MasterP
   const msMod = await import('./multi-subject-banks')
   const multiList = msMod.getMultiSubjectBank(grade)
 
+  const svdcMod = await import('./super-vdc-9-10-pack')
+  const superVdcList = svdcMod.getSuperVdcBank(grade)
+
   if (grade === 9 || grade === 12) {
     const vdcMod = await import('./real-exam-vdc-pack')
     const vdcList = vdcMod.getRealExamVdcBank(grade)
-    return [...vdcList, ...mathList, ...multiList]
+    return [...superVdcList, ...vdcList, ...mathList, ...multiList]
   }
-  return [...mathList, ...multiList]
+  return [...superVdcList, ...mathList, ...multiList]
 }

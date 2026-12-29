@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import {
   AlertTriangle,
-  Brain,
-  ClipboardList,
+  BookOpen,
+  Calculator,
   FlaskConical,
+  Lightbulb,
   Repeat,
-  Target,
   Volume2,
 } from 'lucide-react'
 import type { ThayHipCoachGuide } from '@/lib/thay-hip-coach'
@@ -17,11 +17,26 @@ import { cn } from '@/lib/utils'
 interface ThayHipSolutionBoxProps {
   guide: ThayHipCoachGuide
   compact?: boolean
+  answerLabel?: string
+  quickTrick?: string
+  casioTip?: string
 }
 
-export function ThayHipSolutionBox({ guide, compact = false }: ThayHipSolutionBoxProps) {
+/**
+ * Calm, Scannable 3-Part Chalkboard Solution Card (Zero Rainbow Box Clutter!)
+ * 1. Tóm tắt & Hướng giải (gọn 2–3 dòng)
+ * 2. Lời giải chi tiết từng bước (timeline dọc thoáng mắt, không lặp chú thích thừa)
+ * 3. Chốt Mẹo tránh bẫy & Casio (1 thanh footer gọn gàng)
+ */
+export function ThayHipSolutionBox({
+  guide,
+  compact = false,
+  answerLabel,
+  quickTrick,
+  casioTip,
+}: ThayHipSolutionBoxProps) {
   const [speaking, setSpeaking] = useState<string | null>(null)
-  const [showStepReasons, setShowStepReasons] = useState(true)
+  const [showReasons, setShowReasons] = useState(true)
 
   const speakTerm = (term: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -36,171 +51,160 @@ export function ThayHipSolutionBox({ guide, compact = false }: ThayHipSolutionBo
   }
 
   return (
-    <div className="space-y-3">
-      {/* Header Ribbon: Signature Thầy Hịp Method */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-orange-50/70 to-yellow-50/70 px-3 py-2 dark:border-amber-800/80 dark:from-amber-950/50 dark:via-orange-950/30 dark:to-slate-900">
-        <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-900 dark:text-amber-200">
-          <Brain className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-          Cách giải đặc trưng Thầy Hịp ·{' '}
-          <span className="text-rose-700 dark:text-rose-300">
-            <MathText text={guide.methodLabel} />
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowStepReasons((v) => !v)}
-          className="rounded-lg border border-amber-300 bg-white/90 px-2 py-0.5 text-[10.5px] font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-slate-900 dark:text-amber-300"
-        >
-          {showStepReasons ? 'Ẩn chú thích "Tại sao?"' : 'Hiện "Dùng gì · Tại sao?"'}
-        </button>
-      </div>
-
-      {/* Row 1: Tóm tắt đề + Điểm đau học sinh */}
-      <div className={cn('grid gap-2.5', compact ? 'grid-cols-1' : 'sm:grid-cols-2')}>
-        {/* 1. Tóm tắt đề & Bóc dữ kiện */}
-        <div className="rounded-xl border border-sky-200/90 bg-white/95 p-3 dark:border-sky-900/70 dark:bg-slate-900/90">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-sky-700 dark:text-sky-300">
-            <ClipboardList className="h-3.5 w-3.5" />
-            1. Tóm tắt đề &amp; Bóc dữ kiện
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      {/* PART 1: CLEAN HEADER + TÓM TẮT & CHIẾN THUẬT */}
+      <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-5 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white">
+              <BookOpen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              Lời giải chi tiết · Thầy Hịp
+            </span>
+            <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
+              <MathText text={guide.methodLabel} />
+            </span>
           </div>
-          <ul className="mt-1.5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
-            {guide.summaryItems.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-1.5">
-                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
-                <span>
-                  <MathText text={item} />
-                </span>
-              </li>
-            ))}
-          </ul>
+
+          <div className="flex items-center gap-2">
+            {answerLabel && (
+              <span className="rounded-lg bg-slate-900 px-2.5 py-0.5 text-xs font-extrabold text-white dark:bg-blue-600">
+                Đáp số: {answerLabel}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowReasons((v) => !v)}
+              className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              {showReasons ? 'Gọn lời giải' : 'Hiện "Tại sao?"'}
+            </button>
+          </div>
+        </div>
+
+        {/* Concise 2-line Summary & Core Strategy */}
+        <div className={cn('mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300', compact && 'text-[11.5px]')}>
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="font-bold text-slate-900 dark:text-white">Tóm tắt:</span>
+            <span>
+              <MathText text={guide.summaryItems.join(' · ')} />
+            </span>
+          </div>
+          <div>
+            <span className="font-bold text-slate-900 dark:text-white">Hướng giải: </span>
+            <MathText text={guide.coreRule} />
+          </div>
+
           {guide.unitTrap && (
-            <div className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="flex items-start gap-1.5 rounded-lg border border-amber-200/90 bg-amber-50/70 px-2.5 py-1.5 text-[11.5px] font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
               <span>
                 <MathText text={guide.unitTrap} />
               </span>
             </div>
           )}
+
+          {guide.crossOrSubExample && showReasons && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-[11.5px] text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+              <span className="inline-flex items-center gap-1 font-bold text-blue-700 dark:text-blue-400">
+                <Repeat className="h-3 w-3" />
+                Công thức dùng ngay:
+              </span>
+              <span className="font-semibold">
+                <MathText text={guide.crossOrSubExample.formulaFlow} />
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* 2. Điểm đau học sinh & Chỗ này dùng gì / Tại sao? */}
-        <div className="rounded-xl border border-indigo-200/90 bg-white/95 p-3 dark:border-indigo-900/70 dark:bg-slate-900/90">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-rose-700 dark:text-rose-300">
-            <Target className="h-3.5 w-3.5" />
-            2. Điểm đau học sinh &amp; Chỗ này dùng gì · Tại sao?
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-rose-900/90 dark:text-rose-200">
-            <b>Hay bí ở đâu? </b>
-            <MathText text={guide.painPoint} />
-          </p>
-          <p className="mt-1.5 rounded-lg bg-indigo-50/80 px-2.5 py-1.5 text-xs leading-relaxed text-indigo-950 dark:bg-indigo-950/50 dark:text-indigo-200">
-            <b>👉 Dùng gì ngay chỗ này: </b>
-            <MathText text={guide.coreRule} />
-          </p>
-        </div>
-      </div>
-
-      {/* Optional Highlight: Quy tắc Nhân chéo – Chia ngang OR Phương pháp Thế */}
-      {guide.crossOrSubExample && (
-        <div className="rounded-xl border border-violet-200/90 bg-violet-50/60 p-3 dark:border-violet-900/70 dark:bg-violet-950/35">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-violet-800 dark:text-violet-300">
-            <Repeat className="h-3.5 w-3.5" />
-            {guide.crossOrSubExample.title}
-          </div>
-          <div className="mt-1.5 rounded-lg bg-white/95 px-3 py-2 text-xs font-bold text-slate-900 shadow-2xs dark:bg-slate-900 dark:text-white">
-            <MathText text={guide.crossOrSubExample.formulaFlow} />
-          </div>
-          <p className="mt-1.5 text-[11.5px] leading-relaxed text-violet-950 dark:text-violet-200">
-            <MathText text={guide.crossOrSubExample.explanation} />
-          </p>
-        </div>
-      )}
-
-      {/* Optional Highlight: Chemistry Compound Name + Phonetic + CTPT + CTCT Anatomy */}
-      {guide.chemCards.length > 0 && (
-        <div className="rounded-xl border border-teal-200/90 bg-teal-50/60 p-3 dark:border-teal-900/70 dark:bg-teal-950/35">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-teal-800 dark:text-teal-300">
-            <FlaskConical className="h-3.5 w-3.5" />
-            🧪 Giải phẫu Tên IUPAC · Cách đọc · CTPT &amp; CTCT các chất trong bài
-          </div>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {/* Compact Chemistry IUPAC / CTCT Strip (Only when Chemistry compounds appear) */}
+        {guide.chemCards.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-2 border-t border-slate-200/70 pt-2.5 dark:border-slate-800">
             {guide.chemCards.map((c) => (
               <div
                 key={c.id}
-                className="rounded-xl border border-teal-200/80 bg-white p-2.5 text-xs dark:border-teal-900 dark:bg-slate-900"
+                className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-teal-200/80 bg-white px-2.5 py-1.5 text-[11.5px] dark:border-teal-900/70 dark:bg-slate-900"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-extrabold text-slate-900 dark:text-white">
-                    {c.name}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => speakTerm(c.name)}
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold',
-                      speaking === c.name
-                        ? 'border-teal-600 bg-teal-600 text-white'
-                        : 'border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300',
-                    )}
-                  >
-                    <Volume2 className="h-3 w-3" /> Đọc
-                  </button>
-                </div>
-                <div className="mt-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                  🗣️ Đọc: {c.phonetic} · <span className="text-teal-700 dark:text-teal-400">{c.groupTag}</span>
-                </div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5 font-mono text-[11px]">
-                  <span className="rounded bg-blue-50 px-1.5 py-0.5 font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">
-                    CTPT: {c.formula}
-                  </span>
-                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                    CTCT: {c.structural}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
-                  💡 <b>Mẹo nhớ:</b> {c.memoryTip}
-                </p>
+                <FlaskConical className="h-3.5 w-3.5 text-teal-600" />
+                <span className="font-extrabold text-slate-900 dark:text-white">{c.name}</span>
+                <span className="font-semibold text-rose-700 dark:text-rose-300">({c.phonetic})</span>
+                <span className="font-mono font-bold text-blue-700 dark:text-blue-300">{c.formula}</span>
+                <span className="font-mono text-teal-700 dark:text-teal-300">{c.structural}</span>
+                <button
+                  type="button"
+                  onClick={() => speakTerm(c.name)}
+                  className={cn(
+                    'inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-bold',
+                    speaking === c.name
+                      ? 'border-teal-600 bg-teal-600 text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                  )}
+                >
+                  <Volume2 className="h-2.5 w-2.5" /> Đọc
+                </button>
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* 3. Step-by-Step Annotated Solution Walkthrough */}
-      <div className="space-y-2">
-        <div className="text-[11px] font-extrabold text-blue-900 uppercase dark:text-blue-300">
-          3. Lời giải từng bước (Kèm nhãn &ldquo;Dùng gì · Tại sao?&rdquo; ngay tại chỗ):
-        </div>
-        <ol className="space-y-2">
-          {guide.stepNotes.map((sn, idx) => (
-            <li
-              key={idx}
-              className="rounded-xl border border-slate-200/90 bg-white/95 p-2.5 dark:border-slate-800 dark:bg-slate-900/90"
-            >
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-blue-600 text-[10.5px] font-extrabold text-white">
+      {/* PART 2: CLEAN VERTICAL TIMELINE — STEP-BY-STEP WALKTHROUGH */}
+      <div className="px-4 py-4 sm:px-5">
+        <ol className="relative space-y-3.5 border-l-2 border-slate-200 pl-5 dark:border-slate-800">
+          {guide.stepNotes.map((sn, idx) => {
+            // If step is already authored with explicit **Bước / *(Tại sao...)* reasoning, keep it ultra-clean without repetitive generic boilerplate
+            const isSelfExplained =
+              sn.stepText.includes('**Bước') ||
+              sn.stepText.includes('Tại sao') ||
+              sn.stepText.length > 165
+
+            return (
+              <li key={idx} className="relative">
+                <span className="absolute -left-[29px] top-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-blue-600 text-[10px] font-extrabold text-white shadow-2xs dark:border-slate-900">
                   {idx + 1}
                 </span>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="text-xs leading-relaxed text-slate-900 dark:text-slate-100">
+                <div className="space-y-1">
+                  <div className="whitespace-pre-line text-[13px] leading-relaxed text-slate-900 sm:text-[13.5px] dark:text-slate-100">
                     <MathText text={sn.stepText} />
                   </div>
-                  {showStepReasons && (
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-lg bg-slate-50 px-2 py-1 text-[11px] text-slate-600 dark:bg-slate-950/70 dark:text-slate-300">
-                      <span className="font-extrabold text-blue-700 dark:text-blue-400">
-                        ⚡ Dùng: <MathText text={sn.ruleUsed} />
+                  {showReasons && !isSelfExplained && (
+                    <div className="text-[11.5px] leading-snug text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-blue-700 dark:text-blue-400">
+                        ↳ Dùng: <MathText text={sn.ruleUsed} />
                       </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        — <i>Tại sao?</i> <MathText text={sn.whyHere} />
-                      </span>
+                      {' — '}
+                      <MathText text={sn.whyHere} />
                     </div>
                   )}
                 </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ol>
       </div>
+
+      {/* PART 3: CLEAN FOOTER STRIP — QUICK TRICK & CASIO */}
+      {(quickTrick || casioTip) && (
+        <div className="space-y-1.5 border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs leading-relaxed sm:px-5 dark:border-slate-800 dark:bg-slate-950/50">
+          {quickTrick && (
+            <div className="flex items-start gap-2 text-slate-800 dark:text-slate-200">
+              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+              <span>
+                <b className="text-slate-950 dark:text-white">Mẹo tránh bẫy: </b>
+                <MathText text={quickTrick} />
+              </span>
+            </div>
+          )}
+          {casioTip && (
+            <div className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+              <Calculator className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+              <span>
+                <b className="text-slate-950 dark:text-white">Bấm Casio: </b>
+                <MathText text={casioTip} />
+              </span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
