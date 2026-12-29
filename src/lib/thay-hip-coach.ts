@@ -364,6 +364,15 @@ function extractSummaryAndUnitTrap(
     } else if (subjectGroup === 'hoa_hoc') {
       pushUnique('Bóc tên chất → Viết ngay Công thức hóa học (CTPT / CTCT) và tính số mol n từ m, V hoặc C_M.')
       pushUnique('Viết phương trình phản ứng cân bằng để lập tỉ lệ mol (nhân chéo chia ngang).')
+    } else if (subjectGroup === 'sinh_hoc') {
+      pushUnique('Bóc kiểu gen bố mẹ / số liệu DNA (N, L, H, f%) và xác định rõ quy luật di truyền đang chi phối.')
+      pushUnique('Tách riêng từng cặp tính trạng hoặc viết công thức gốc DNA trước khi nhân xác suất.')
+    } else if (subjectGroup === 'van') {
+      pushUnique('Đọc câu hỏi trước (đếm đủ số vế đề yêu cầu) rồi gạch chân từ khóa cốt lõi ngay trong ngữ liệu.')
+      pushUnique('Chốt dàn ý đủ 3 gạch đầu dòng (Tên + Nghệ thuật + Nội dung) hoặc khung P-A-S-R trước khi viết.')
+    } else if (subjectGroup === 'anh') {
+      pushUnique('Khoanh ngay từ đứng TRƯỚC và SAU chỗ trống (mạo từ, giới từ, trạng từ thời gian) trước khi dịch nghĩa.')
+      pushUnique('Xác định rõ từ loại (N / V / Adj / Adv) hoặc cặp cấu trúc viết lại câu tương đương CV 14084.')
     } else {
       pushUnique('Đọc kỹ giả thiết, đặt ẩn cho đại lượng chưa biết và chốt rõ điều kiện xác định (nếu có).')
     }
@@ -553,6 +562,79 @@ function annotateStep(
 ): StepCoachNote {
   const s = stepText.toLowerCase()
 
+  // Route Literature & English first so Vietnamese words like "thế hệ" / "đặt câu" don't hit Math rules
+  if (subjectGroup === 'van') {
+    if (s.includes('biện pháp') || s.includes('so sánh') || s.includes('nhân hóa') || s.includes('ẩn dụ') || s.includes('hoán dụ') || s.includes('điệp') || s.includes('liệt kê')) {
+      return {
+        stepText,
+        ruleUsed: 'Barem 3 Ý Biện pháp Tu từ (Tên + Nghệ thuật + Nội dung)',
+        whyHere: 'Phải gọi đúng tên kèm trích dẫn nguyên văn rồi mới phân tích tác dụng hình ảnh/nhịp điệu và thông điệp mới đạt tối đa điểm.',
+      }
+    }
+    if (s.includes('thực trạng') || s.includes('nguyên nhân') || s.includes('giải pháp') || s.includes('bản thân') || s.includes('nghị luận')) {
+      return {
+        stepText,
+        ruleUsed: 'Công thức P-A-S-R viết Nghị luận Xã hội TP.HCM',
+        whyHere: 'Triển khai đúng trục: Thực trạng (P) → Nguyên nhân (A) → Giải pháp 3 tầng (S) → Liên hệ bản thân (R) để bài sắc sảo, không lan man.',
+      }
+    }
+    if (s.includes('chủ ngữ') || s.includes('vị ngữ') || s.includes('trạng ngữ') || s.includes('danh từ') || s.includes('động từ') || s.includes('tính từ') || s.includes('thành phần') || s.includes('phụ chú')) {
+      return {
+        stepText,
+        ruleUsed: 'Phân tích Ngữ pháp & Thành phần Tiếng Việt',
+        whyHere: 'Đặt câu hỏi "Ai/Cái gì?" tìm Chủ ngữ, "Làm gì/Thế nào?" tìm Vị ngữ, và soi dấu gạch ngang/ngoặc đơn để nhận diện thành phần phụ chú!',
+      }
+    }
+    if (idx === 0) {
+      return {
+        stepText,
+        ruleUsed: 'Bám sát Ngữ liệu & Gọi đúng yêu cầu đề',
+        whyHere: 'Gạch chân đúng từ khóa trong văn bản để trả lời trúng ý đầu tiên của barem chấm điểm.',
+      }
+    }
+    return {
+      stepText,
+      ruleUsed: 'Diễn đạt rõ ý & Chốt thông điệp (Barem TP.HCM)',
+      whyHere: 'Tách từng vế thành ý rành mạch, tránh viết chung chung để giám khảo cộng đủ điểm từng phần.',
+    }
+  }
+
+  if (subjectGroup === 'anh') {
+    if (s.includes('/ɪd/') || s.includes('/t/') || s.includes('/s/') || s.includes('/ɪz/') || s.includes('trọng âm') || s.includes('phát âm') || s.includes('stress')) {
+      return {
+        stepText,
+        ruleUsed: 'Thần chú Phát âm `-ed` / `-s/-es` & Quy tắc Trọng âm',
+        whyHere: 'Chỉ cần soi chữ cái đứng NGAY TRƯỚC đuôi `-ed` (`t, d` → /ɪd/) hoặc đuôi đặc biệt (`-tion, -ic, -ity` nhấn ngay trước nó) là chốt trong 3 giây!',
+      }
+    }
+    if (s.includes('danh từ') || s.includes('tính từ') || s.includes('trạng từ') || s.includes('động từ') || s.includes('word form') || s.includes('noun') || s.includes('adj') || s.includes('adv')) {
+      return {
+        stepText,
+        ruleUsed: 'Mẹo Word Form: Soi từ đứng TRƯỚC & SAU chỗ trống',
+        whyHere: 'Nhìn khung `mạo từ + Adj + N`, `be + Adj`, `V thường + Adv` để chọn đúng từ loại trước khi thêm hậu tố (`-tion, -ful, -ly`).',
+      }
+    }
+    if (s.includes('despite') || s.includes('although') || s.includes('because') || s.includes('wish') || s.includes('bị động') || s.includes('passive') || s.includes('reported') || s.includes('đảo ngữ')) {
+      return {
+        stepText,
+        ruleUsed: 'Phương pháp "Thế Cấu Trúc" Viết lại câu CV 14084',
+        whyHere: 'Giữ nguyên ý gốc, đổi đúng cặp cấu trúc tương đương (`Although + S+V` ↔ `Despite + N/V-ing`, `Wish` lùi 1 thì) là ăn trọn điểm!',
+      }
+    }
+    if (s.includes('dấu hiệu') || s.includes('thì') || s.includes('since') || s.includes('for') || s.includes('yesterday') || s.includes('ago')) {
+      return {
+        stepText,
+        ruleUsed: 'Soi Trạng từ Dấu hiệu chia Thì Động từ',
+        whyHere: 'Khoanh ngay từ khóa thời gian (`since/for` → HTHT, `ago/last` → QKĐ, `at the moment` → HTTD) trước khi chọn đáp án.',
+      }
+    }
+    return {
+      stepText,
+      ruleUsed: idx === total - 1 ? 'Kiểm tra hòa hợp Chủ–Vị & Nghĩa câu' : 'Soi ngữ pháp & Cụm từ cố định (Collocation)',
+      whyHere: idx === total - 1 ? 'Soát lại số ít/số nhiều, mạo từ và nghĩa toàn câu để không mất điểm đáng tiếc.' : 'Nhận diện cấu trúc ngữ pháp hoặc cụm từ in đậm đi kèm để loại nhanh đáp án nhiễu.',
+    }
+  }
+
   if (s.includes('đổi ') || s.includes('273') || s.includes('r = d/2') || s.includes('r =')) {
     return {
       stepText,
@@ -659,59 +741,6 @@ function annotateStep(
         stepText,
         ruleUsed: 'Tách từng cặp tính trạng → Nhân xác suất',
         whyHere: 'Đừng viết khung Punnett 16 ô mất thời gian — cứ tính riêng từng cặp ($Aa\\times Aa$, $Bb\\times Bb$) rồi nhân kết quả lại!',
-      }
-    }
-  }
-  if (subjectGroup === 'van') {
-    if (s.includes('biện pháp') || s.includes('so sánh') || s.includes('nhân hóa') || s.includes('ẩn dụ') || s.includes('hoán dụ') || s.includes('điệp') || s.includes('liệt kê')) {
-      return {
-        stepText,
-        ruleUsed: 'Barem 3 Ý Biện pháp Tu từ (Tên + Nghệ thuật + Nội dung)',
-        whyHere: 'Phải gọi đúng tên kèm trích dẫn nguyên văn rồi mới phân tích tác dụng hình ảnh/nhịp điệu và thông điệp mới đạt tối đa điểm.',
-      }
-    }
-    if (s.includes('thực trạng') || s.includes('nguyên nhân') || s.includes('giải pháp') || s.includes('bản thân') || s.includes('nghị luận')) {
-      return {
-        stepText,
-        ruleUsed: 'Công thức P-A-S-R viết Nghị luận Xã hội TP.HCM',
-        whyHere: 'Triển khai đúng trục: Thực trạng (P) → Nguyên nhân (A) → Giải pháp 3 tầng (S) → Liên hệ bản thân (R) để bài sắc sảo, không lan man.',
-      }
-    }
-    if (s.includes('chủ ngữ') || s.includes('vị ngữ') || s.includes('trạng ngữ') || s.includes('danh từ') || s.includes('động từ') || s.includes('tính từ') || s.includes('thành phần')) {
-      return {
-        stepText,
-        ruleUsed: 'Đặt câu hỏi phân tích Ngữ pháp Tiếng Việt',
-        whyHere: 'Đặt câu hỏi "Ai/Cái gì?" tìm Chủ ngữ, "Làm gì/Thế nào?" tìm Vị ngữ, "Khi nào/Ở đâu/Vì sao?" tìm Trạng ngữ → không bao giờ nhầm!',
-      }
-    }
-  }
-  if (subjectGroup === 'anh') {
-    if (s.includes('/ɪd/') || s.includes('/t/') || s.includes('/s/') || s.includes('/ɪz/') || s.includes('trọng âm') || s.includes('phát âm') || s.includes('stress')) {
-      return {
-        stepText,
-        ruleUsed: 'Thần chú Phát âm `-ed` / `-s/-es` & Quy tắc Trọng âm',
-        whyHere: 'Chỉ cần soi chữ cái đứng NGAY TRƯỚC đuôi `-ed` (`t, d` → /ɪd/) hoặc đuôi đặc biệt (`-tion, -ic, -ity` nhấn ngay trước nó) là chốt trong 3 giây!',
-      }
-    }
-    if (s.includes('danh từ') || s.includes('tính từ') || s.includes('trạng từ') || s.includes('động từ') || s.includes('word form') || s.includes('noun') || s.includes('adj') || s.includes('adv')) {
-      return {
-        stepText,
-        ruleUsed: 'Mẹo Word Form: Soi từ đứng TRƯỚC & SAU chỗ trống',
-        whyHere: 'Nhìn khung `mạo từ + Adj + N`, `be + Adj`, `V thường + Adv` để chọn đúng từ loại trước khi thêm hậu tố (`-tion, -ful, -ly`).',
-      }
-    }
-    if (s.includes('despite') || s.includes('although') || s.includes('because') || s.includes('wish') || s.includes('bị động') || s.includes('passive') || s.includes('reported') || s.includes('đảo ngữ')) {
-      return {
-        stepText,
-        ruleUsed: 'Phương pháp "Thế Cấu Trúc" Viết lại câu CV 14084',
-        whyHere: 'Giữ nguyên ý gốc, đổi đúng cặp cấu trúc tương đương (`Although + S+V` ↔ `Despite + N/V-ing`, `Wish` lùi 1 thì) là ăn trọn điểm!',
-      }
-    }
-    if (s.includes('dấu hiệu') || s.includes('thì') || s.includes('since') || s.includes('for') || s.includes('yesterday') || s.includes('ago')) {
-      return {
-        stepText,
-        ruleUsed: 'Soi Trạng từ Dấu hiệu chia Thì Động từ',
-        whyHere: 'Khoanh ngay từ khóa thời gian (`since/for` → HTHT, `ago/last` → QKĐ, `at the moment` → HTTD) trước khi chọn đáp án.',
       }
     }
   }

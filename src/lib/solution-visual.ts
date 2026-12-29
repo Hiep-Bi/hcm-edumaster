@@ -237,7 +237,8 @@ function inferDiagramFromText(
 
   // 8. Fallback for ANY remaining hard problem (VAN_DUNG / VAN_DUNG_CAO) -> Visual 3-Step Flow!
   if (opts.isHard) {
-    if (s.includes('hematit') || s.includes('gang') || s.includes('quặng')) {
+    const canBeChem = !opts.subjectHint || opts.subjectHint === 'hoa_hoc' || opts.subjectHint === 'khtn'
+    if (canBeChem && (s.includes('hematit') || s.includes('luyện gang') || s.includes('quặng sắt') || s.includes('fe2o3'))) {
       return {
         type: 'visual_step_flow',
         theme: 'emerald',

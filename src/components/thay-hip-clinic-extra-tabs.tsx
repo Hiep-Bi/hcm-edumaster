@@ -92,7 +92,7 @@ const BIO_FORMULAS: BioFormulaItem[] = [
   },
   {
     id: 'mitosis',
-    name: 'Nguyên phân & NST môi trường ($2^k$)',
+    name: 'Nguyên phân & NST môi trường (2ᵏ)',
     tag: 'Sinh 10 · 12',
     baseLatex: '$\\text{TB con} = a \\cdot 2^k$',
     targets: [
