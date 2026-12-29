@@ -336,7 +336,7 @@ export function DashboardClient() {
               <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <Badge tone="blue">79 Đề Chuẩn</Badge>
+              <Badge tone="blue">83 Đề Chuẩn</Badge>
             </div>
             <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
               Phòng Thi Trực Tuyến Bấm Giờ

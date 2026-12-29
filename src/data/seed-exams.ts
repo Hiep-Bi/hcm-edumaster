@@ -6,6 +6,7 @@ import { GRADE_12_EXAMS_PACK } from './exams-grade12-pack'
 import { GRADE_9_EXAMS_PACK } from './exams-grade9-pack'
 import { MULTI_SUBJECT_EXAMS_PACK } from './exams-multisubject-pack'
 import { PERIODIC_EXAMS_PACK } from './exams-periodic-pack'
+import { INTERNET_REAL_EXAMS_PACK } from './exams-vact-internet-pack'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -13,6 +14,11 @@ const TF_RULE = {
 }
 
 export const SEED_EXAMS: ExamDefinition[] = [
+  // =========================================================================
+  // MỚI CẬP NHẬT · BỘ 4 ĐỀ THẬT & THAM KHẢO 2024–2026 (V-ACT ĐỢT 1–2 · SỞ HCM 2026 · TS10 ANH 2024)
+  // =========================================================================
+  ...INTERNET_REAL_EXAMS_PACK,
+
   // =========================================================================
   // 0. TOÁN LỚP 5 CUỐI NĂM & ÔN KHẢO SÁT VÀO LỚP 6 TP.HCM (15 CÂU · 45 PHÚT)
   // =========================================================================

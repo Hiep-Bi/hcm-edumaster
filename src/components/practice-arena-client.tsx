@@ -282,6 +282,9 @@ export function PracticeArenaClient() {
   const officialExamsForGrade =
     grade === 12
       ? [
+          { slug: 'toan12-khao-sat-so-hcm-2026', label: 'Khảo sát Sở GD TP.HCM 2026 (22 câu)' },
+          { slug: 'vact-hcm-2025-dot1', label: 'ĐGNL V-ACT Đợt 1 · 2025–2026 (30 câu)' },
+          { slug: 'vact-hcm-2025-dot2', label: 'ĐGNL V-ACT Đợt 2 · Logic & Toán (20 câu)' },
           { slug: 'toan12-de8-thay-chup', label: 'Đề Thầy Hịp · Đề số 8 (22 câu)' },
           { slug: 'toan12-de9-thay-chup', label: 'Đề Thầy Hịp · Đề số 9 (22 câu)' },
           { slug: 'toan12-ma101-thay-chup', label: 'Đề Thầy Hịp · Mã 101 (22 câu)' },
@@ -293,6 +296,7 @@ export function PracticeArenaClient() {
         ? [
             { slug: 'toan-ts10-hcm-2026-chinh-thuc', label: 'Đề thật Toán TS10 TP.HCM 2026 (7 bài)' },
             { slug: 'toan-ts10-hcm-2025-chinh-thuc', label: 'Đề thật Toán TS10 TP.HCM 2025 (7 bài)' },
+            { slug: 'tieng-anh-ts10-hcm-2024', label: 'Đề thật Tiếng Anh TS10 TP.HCM 2024 (20 câu)' },
             { slug: 'toan-ts10-hcm-2027', label: 'Đề thử Toán TS10 TP.HCM 2027 (7 bài)' },
             { slug: 'tieng-anh-ts10-hcm-2027', label: 'Tiếng Anh TS10 CV 14084 (40 câu)' },
           ]

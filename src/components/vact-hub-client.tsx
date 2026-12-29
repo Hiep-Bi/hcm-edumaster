@@ -102,12 +102,24 @@ export function VactHubClient() {
             Tiến độ Logic: <span className="text-blue-600 dark:text-blue-400">{correctCount}/{allQuestions.length}</span> câu đúng
           </div>
           <Link
-            href="/exam?slug=vact-hcm-mini-20"
+            href="/exam?slug=vact-hcm-2025-dot1"
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
-            Thi thử V-ACT bấm giờ
+            Đề V-ACT Đợt 1 (30 câu)
             <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/exam?slug=vact-hcm-2025-dot2"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+          >
+            Đề Đợt 2 (20 câu Logic)
+          </Link>
+          <Link
+            href="/exam?slug=vact-hcm-mini-20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+          >
+            Mini-Test (20 câu)
           </Link>
         </div>
       </div>
@@ -642,16 +654,22 @@ export function VactHubClient() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/practice?grade=12&tier=VDC"
+                href="/exam?slug=vact-hcm-2025-dot1"
+                className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+              >
+                Đề V-ACT Đợt 1 (30 câu) →
+              </Link>
+              <Link
+                href="/exam?slug=vact-hcm-2025-dot2"
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               >
-                Luyện VDC Lớp 12 →
+                Đề V-ACT Đợt 2 (20 câu) →
               </Link>
               <Link
                 href="/exam?slug=vact-hcm-mini-20"
-                className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               >
-                Làm Mini-Test V-ACT ngay →
+                Mini-Test (20 câu) →
               </Link>
             </div>
           </div>
