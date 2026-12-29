@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw, Sparkles, Zap } from 'lucide-react'
+import { NumericParamControl } from '@/components/lab/numeric-param-control'
 import { cn } from '@/lib/utils'
 
 type PhysicsMode = 'harmonic' | 'rlc' | 'optics' | 'projectile'
@@ -23,6 +24,7 @@ export function PhysicsLab() {
   const [phiDeg, setPhiDeg] = useState(0) // deg
 
   // RLC circuit
+  const [voltU, setVoltU] = useState(220) // V (free input!)
   const [resR, setResR] = useState(40) // Ohm
   const [indL, setIndL] = useState(0.32) // H
   const [capC, setCapC] = useState(32) // uF
@@ -104,9 +106,10 @@ export function PhysicsLab() {
       if (mode === 'harmonic') {
         const phi = (phiDeg * Math.PI) / 180
         const phase = omega * t + phi
-        const xVal = amp * Math.cos(phase) // -amp..amp
+        const safeAmp = Math.max(0.5, amp)
+        const xVal = safeAmp * Math.cos(phase)
         const maxScale = Math.min(W * 0.16, 86)
-        const pxPerCm = maxScale / 10
+        const pxPerCm = maxScale / safeAmp
 
         // 1) Top: Spring-mass horizontal oscillator
         const wallX = 34
@@ -163,7 +166,7 @@ export function PhysicsLab() {
         // 2) Bottom-left: Phase Circle (Vòng tròn lượng giác)
         const cx = W * 0.25
         const cy = H * 0.67
-        const R = Math.max(24, amp * (Math.min(W, H) * 0.0175))
+        const R = Math.min(68, Math.max(30, Math.min(W, H) * 0.145))
 
         ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1'
         ctx.lineWidth = 1.5
@@ -239,7 +242,7 @@ export function PhysicsLab() {
           const ti = t - (1 - frac) * spanT
           const xi = amp * Math.cos(omega * ti + phi)
           const sx = gx0 + frac * (gx1 - gx0)
-          const sy = gMidY - (xi / 10) * gAmpH
+          const sy = gMidY - (xi / safeAmp) * gAmpH
           if (i === 0) ctx.moveTo(sx, sy)
           else ctx.lineTo(sx, sy)
         }
@@ -252,9 +255,9 @@ export function PhysicsLab() {
         for (let i = 0; i <= steps; i++) {
           const frac = i / steps
           const ti = t - (1 - frac) * spanT
-          const viNorm = -amp * Math.sin(omega * ti + phi)
+          const viNorm = -safeAmp * Math.sin(omega * ti + phi)
           const sx = gx0 + frac * (gx1 - gx0)
-          const sy = gMidY - (viNorm / 10) * gAmpH * 0.85
+          const sy = gMidY - (viNorm / safeAmp) * gAmpH * 0.85
           if (i === 0) ctx.moveTo(sx, sy)
           else ctx.lineTo(sx, sy)
         }
@@ -267,18 +270,19 @@ export function PhysicsLab() {
         ctx.fillStyle = '#f59e0b'
         ctx.fillText('— Vận tốc v(t) (sớm pha π/2)', gx0 + 95, gMidY - gAmpH - 14)
       } else if (mode === 'rlc') {
-        const w = 2 * Math.PI * freq
-        const ZL = w * indL
-        const ZC = 1 / (w * capC * 1e-6)
-        const Z = Math.hypot(resR, ZL - ZC)
-        const U = 220
+        const w = 2 * Math.PI * Math.max(1, freq)
+        const ZL = w * Math.max(0.001, indL)
+        const ZC = 1 / (w * Math.max(0.1, capC) * 1e-6)
+        const safeR = Math.max(0.1, resR)
+        const Z = Math.hypot(safeR, ZL - ZC)
+        const U = Math.max(1, voltU)
         const I = U / Z
-        const UR = I * resR
+        const UR = I * safeR
         const UL = I * ZL
         const UC = I * ZC
-        const cosPhi = resR / Z
+        const cosPhi = safeR / Z
         const power = U * I * cosPhi
-        const maxPower = (U * U) / resR
+        const maxPower = (U * U) / safeR
         const glow = Math.min(1, power / Math.max(1, maxPower))
         const isResonant = Math.abs(ZL - ZC) < 8
 
@@ -379,7 +383,7 @@ export function PhysicsLab() {
         ctx.lineTo(fx, uEndY)
         ctx.stroke()
         ctx.restore()
-        drawArrow(fx, fy, uEndX, uEndY, '#f43f5e', `U = 220V`)
+        drawArrow(fx, fy, uEndX, uEndY, '#f43f5e', `U = ${U}V`)
 
         ctx.textAlign = 'center'
         ctx.fillStyle = textMain
@@ -388,7 +392,8 @@ export function PhysicsLab() {
       } else if (mode === 'optics') {
         const cx = W * 0.5
         const cy = H * 0.52
-        const pxPerCm = Math.min(W / 95, 7.2)
+        const maxSpanCm = Math.max(30, objD * 1.35, Math.abs(focal) * 2.2)
+        const pxPerCm = Math.min((W * 0.44) / maxSpanCm, 7.2)
 
         // Principal optical axis
         ctx.strokeStyle = isDark ? '#475569' : '#94a3b8'
@@ -638,7 +643,7 @@ export function PhysicsLab() {
 
     raf = requestAnimationFrame(render)
     return () => cancelAnimationFrame(raf)
-  }, [mode, playing, amp, omega, phiDeg, resR, indL, capC, freq, focal, objD, objH, v0, angleDeg, gravity])
+  }, [mode, playing, amp, omega, phiDeg, voltU, resR, indL, capC, freq, focal, objD, objH, v0, angleDeg, gravity])
 
   // Computed live readout numbers
   const wRlc = 2 * Math.PI * freq
@@ -718,31 +723,13 @@ export function PhysicsLab() {
 
           {mode === 'harmonic' && (
             <div className="space-y-3 text-xs">
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Biên độ A</span>
-                  <span className="text-sky-600">{amp} cm</span>
-                </div>
-                <input type="range" min={2} max={10} step={0.5} value={amp} onChange={(e) => setAmp(Number(e.target.value))} className="w-full accent-sky-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Tần số góc ω</span>
-                  <span className="text-sky-600">{omega.toFixed(1)} rad/s</span>
-                </div>
-                <input type="range" min={0.5} max={6} step={0.5} value={omega} onChange={(e) => setOmega(Number(e.target.value))} className="w-full accent-sky-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Pha ban đầu φ</span>
-                  <span className="text-sky-600">{phiDeg}°</span>
-                </div>
-                <input type="range" min={-180} max={180} step={15} value={phiDeg} onChange={(e) => setPhiDeg(Number(e.target.value))} className="w-full accent-sky-600" />
-              </label>
+              <NumericParamControl label="Biên độ A" value={amp} onChange={setAmp} sliderMin={1} sliderMax={20} step={0.5} unit="cm" minHard={0.5} />
+              <NumericParamControl label="Tần số góc ω" value={omega} onChange={setOmega} sliderMin={0.5} sliderMax={12} step={0.5} unit="rad/s" minHard={0.1} />
+              <NumericParamControl label="Pha ban đầu φ" value={phiDeg} onChange={setPhiDeg} sliderMin={-180} sliderMax={180} step={15} unit="°" />
 
               <div className="rounded-xl bg-amber-50/80 p-3 space-y-1.5 text-slate-700 dark:bg-amber-950/30 dark:text-slate-200">
-                <p className="font-black text-amber-700 dark:text-amber-300">x = {amp}·cos({omega.toFixed(1)}t + {phiDeg}°)</p>
-                <p>• Chu kì T = 2π/ω = <strong>{(2 * Math.PI / omega).toFixed(2)} s</strong></p>
+                <p className="font-black text-amber-700 dark:text-amber-300">x = {amp}·cos({omega}t + {phiDeg}°)</p>
+                <p>• Chu kì T = 2π/ω = <strong>{(2 * Math.PI / Math.max(0.01, omega)).toFixed(2)} s</strong></p>
                 <p>• Vận tốc cực đại v_max = ωA = <strong>{(omega * amp).toFixed(1)} cm/s</strong></p>
                 <p>• Gia tốc cực đại a_max = ω²A = <strong>{(omega * omega * amp).toFixed(1)} cm/s²</strong></p>
               </div>
@@ -751,46 +738,23 @@ export function PhysicsLab() {
 
           {mode === 'rlc' && (
             <div className="space-y-3 text-xs">
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Điện trở R</span>
-                  <span className="text-sky-600">{resR} Ω</span>
-                </div>
-                <input type="range" min={10} max={150} step={5} value={resR} onChange={(e) => setResR(Number(e.target.value))} className="w-full accent-sky-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Độ tự cảm L</span>
-                  <span className="text-violet-600">{indL.toFixed(2)} H</span>
-                </div>
-                <input type="range" min={0.1} max={0.8} step={0.02} value={indL} onChange={(e) => setIndL(Number(e.target.value))} className="w-full accent-violet-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Điện dung C</span>
-                  <span className="text-amber-600">{capC} μF</span>
-                </div>
-                <input type="range" min={10} max={100} step={2} value={capC} onChange={(e) => setCapC(Number(e.target.value))} className="w-full accent-amber-500" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Tần số nguồn f</span>
-                  <span className="text-rose-600">{freq} Hz</span>
-                </div>
-                <input type="range" min={20} max={100} step={1} value={freq} onChange={(e) => setFreq(Number(e.target.value))} className="w-full accent-rose-500" />
-              </label>
+              <NumericParamControl label="Điện áp nguồn U" value={voltU} onChange={setVoltU} sliderMin={12} sliderMax={380} step={10} unit="V" minHard={1} />
+              <NumericParamControl label="Điện trở R" value={resR} onChange={setResR} sliderMin={5} sliderMax={200} step={5} unit="Ω" minHard={0.5} />
+              <NumericParamControl label="Độ tự cảm L" value={indL} onChange={setIndL} sliderMin={0.05} sliderMax={1.5} step={0.02} unit="H" minHard={0.001} accentClass="accent-violet-600" valueColorClass="text-violet-600 dark:text-violet-400" />
+              <NumericParamControl label="Điện dung C" value={capC} onChange={setCapC} sliderMin={5} sliderMax={150} step={2} unit="μF" minHard={0.1} accentClass="accent-amber-500" valueColorClass="text-amber-600 dark:text-amber-400" />
+              <NumericParamControl label="Tần số nguồn f" value={freq} onChange={setFreq} sliderMin={10} sliderMax={150} step={1} unit="Hz" minHard={1} accentClass="accent-rose-500" valueColorClass="text-rose-600 dark:text-rose-400" />
 
               <button
                 type="button"
-                onClick={() => setFreq(Math.max(20, Math.min(100, Math.round(fRes))))}
+                onClick={() => setFreq(Number(fRes.toFixed(2)))}
                 className="w-full rounded-xl bg-emerald-600 py-2 text-xs font-extrabold text-white hover:bg-emerald-700"
               >
-                ⚡ Bấm kích hoạt Cộng hưởng (f₀ = {fRes.toFixed(1)} Hz)
+                ⚡ Bấm kích hoạt Cộng hưởng (f₀ = {fRes.toFixed(2)} Hz)
               </button>
 
               <div className="rounded-xl bg-slate-50 p-3 space-y-1 text-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
                 <p>• ZL = <strong>{ZL.toFixed(1)} Ω</strong> · ZC = <strong>{ZC.toFixed(1)} Ω</strong></p>
-                <p>• Tổng trở Z = <strong>{Z.toFixed(1)} Ω</strong></p>
+                <p>• Tổng trở Z = <strong>{Z.toFixed(1)} Ω</strong> · I = <strong>{(voltU / Z).toFixed(2)} A</strong></p>
                 <p>• Hệ số công suất cosφ = <strong>{(resR / Z).toFixed(3)}</strong></p>
               </div>
             </div>
@@ -814,31 +778,13 @@ export function PhysicsLab() {
                   Thấu kính Phân kỳ (f &lt; 0)
                 </button>
               </div>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Tiêu cự f</span>
-                  <span className="text-violet-600">{focal} cm</span>
-                </div>
-                <input type="range" min={-20} max={20} step={1} value={focal} onChange={(e) => { const v = Number(e.target.value); setFocal(v === 0 ? 1 : v) }} className="w-full accent-violet-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Khoảng cách vật d</span>
-                  <span className="text-emerald-600">{objD} cm</span>
-                </div>
-                <input type="range" min={4} max={42} step={1} value={objD} onChange={(e) => setObjD(Number(e.target.value))} className="w-full accent-emerald-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Chiều cao vật h</span>
-                  <span className="text-sky-600">{objH} cm</span>
-                </div>
-                <input type="range" min={2} max={9} step={0.5} value={objH} onChange={(e) => setObjH(Number(e.target.value))} className="w-full accent-sky-600" />
-              </label>
+              <NumericParamControl label="Tiêu cự f (âm = phân kỳ)" value={focal} onChange={setFocal} sliderMin={-30} sliderMax={30} step={1} unit="cm" disallowZero accentClass="accent-violet-600" valueColorClass="text-violet-600 dark:text-violet-400" />
+              <NumericParamControl label="Khoảng cách vật d" value={objD} onChange={setObjD} sliderMin={2} sliderMax={60} step={1} unit="cm" minHard={0.5} accentClass="accent-emerald-600" valueColorClass="text-emerald-600 dark:text-emerald-400" />
+              <NumericParamControl label="Chiều cao vật h" value={objH} onChange={setObjH} sliderMin={1} sliderMax={15} step={0.5} unit="cm" minHard={0.5} />
 
               <div className="rounded-xl bg-sky-50/80 p-3 space-y-1 text-slate-700 dark:bg-sky-950/40 dark:text-slate-200">
                 <p className="font-bold text-sky-700 dark:text-sky-300">Công thức: 1/f = 1/d + 1/d&apos;</p>
-                <p>• Vị trí ảnh d&apos; = <strong>{Number.isFinite(dPrime) ? `${dPrime.toFixed(1)} cm` : '∞'}</strong></p>
+                <p>• Vị trí ảnh d&apos; = <strong>{Number.isFinite(dPrime) ? `${dPrime.toFixed(2)} cm` : '∞'}</strong></p>
                 <p>• Độ phóng đại k = <strong>{Number.isFinite(kOptics) ? kOptics.toFixed(2) : '∞'}</strong></p>
                 <p>• Tính chất: <strong>{!Number.isFinite(dPrime) ? 'Ảnh ở vô cực' : dPrime > 0 ? 'Ảnh THẬT, ngược chiều' : 'Ảnh ẢO, cùng chiều'}</strong></p>
               </div>
@@ -868,25 +814,14 @@ export function PhysicsLab() {
                   </button>
                 ))}
               </div>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Vận tốc đầu v₀</span>
-                  <span className="text-sky-600">{v0} m/s</span>
-                </div>
-                <input type="range" min={8} max={40} step={1} value={v0} onChange={(e) => setV0(Number(e.target.value))} className="w-full accent-sky-600" />
-              </label>
-              <label className="block">
-                <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                  <span>Góc ném α</span>
-                  <span className="text-amber-600">{angleDeg}°</span>
-                </div>
-                <input type="range" min={15} max={80} step={1} value={angleDeg} onChange={(e) => setAngleDeg(Number(e.target.value))} className="w-full accent-amber-500" />
-              </label>
+              <NumericParamControl label="Vận tốc đầu v₀" value={v0} onChange={setV0} sliderMin={5} sliderMax={60} step={1} unit="m/s" minHard={0.5} />
+              <NumericParamControl label="Góc ném α" value={angleDeg} onChange={setAngleDeg} sliderMin={5} sliderMax={85} step={1} unit="°" minHard={1} accentClass="accent-amber-500" valueColorClass="text-amber-600 dark:text-amber-400" />
+              <NumericParamControl label="Gia tốc trọng trường g" value={gravity} onChange={setGravity} sliderMin={1} sliderMax={25} step={0.1} unit="m/s²" minHard={0.1} accentClass="accent-indigo-600" valueColorClass="text-indigo-600 dark:text-indigo-400" />
 
               <div className="rounded-xl bg-indigo-50/80 p-3 space-y-1 text-slate-700 dark:bg-indigo-950/40 dark:text-slate-200">
                 <p>• Thời gian bay t = <strong>{tFlight.toFixed(2)} s</strong></p>
-                <p>• Độ cao cực đại H = <strong>{maxHProj.toFixed(1)} m</strong></p>
-                <p>• Tầm bay xa L = <strong>{rangeProj.toFixed(1)} m</strong></p>
+                <p>• Độ cao cực đại H = <strong>{maxHProj.toFixed(2)} m</strong></p>
+                <p>• Tầm bay xa L = <strong>{rangeProj.toFixed(2)} m</strong></p>
                 <p className="text-[11px] text-indigo-700 dark:text-indigo-300">💡 Mẹo thi: Với cùng v₀, góc α = 45° cho tầm xa L cực đại!</p>
               </div>
             </div>

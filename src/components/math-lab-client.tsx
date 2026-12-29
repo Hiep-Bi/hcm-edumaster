@@ -24,6 +24,7 @@ import { ChemistryLab } from '@/components/lab/chemistry-lab'
 import { BiologyLab } from '@/components/lab/biology-lab'
 import { LanguageLab } from '@/components/lab/language-lab'
 import { CustomMathPlotter } from '@/components/lab/custom-math-plotter'
+import { NumericParamControl } from '@/components/lab/numeric-param-control'
 import { cn } from '@/lib/utils'
 
 type SubjectZone = 'math' | 'physics' | 'chemistry' | 'biology' | 'language'
@@ -404,7 +405,8 @@ export function MathLabClient() {
     const H = canvas.height
     const cx = W / 2
     const cy = H / 2 + 24
-    const scale = 36
+    const maxDim = Math.max(4, Math.abs(dimA), Math.abs(dimB), Math.abs(dimH))
+    const scale = Math.min(44, 155 / maxDim)
     const isDark = document.documentElement.classList.contains('dark')
 
     ctx.clearRect(0, 0, W, H)
@@ -954,18 +956,9 @@ export function MathLabClient() {
             </div>
 
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                Kích thước chính (a / R): <span className="text-blue-600">{dimA}</span>
-                <input type="range" min={2} max={6} step={0.5} value={dimA} onChange={(e) => setDimA(Number(e.target.value))} className="mt-1 w-full accent-blue-600" />
-              </label>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                Thông số phụ (b / r nội tiếp): <span className="text-emerald-600">{dimB}</span>
-                <input type="range" min={1} max={5.5} step={0.5} value={dimB} onChange={(e) => setDimB(Number(e.target.value))} className="mt-1 w-full accent-emerald-600" />
-              </label>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
-                Chiều cao / Khoảng cách (h / d): <span className="text-rose-600">{dimH}</span>
-                <input type="range" min={1.5} max={6} step={0.5} value={dimH} onChange={(e) => setDimH(Number(e.target.value))} className="mt-1 w-full accent-rose-600" />
-              </label>
+              <NumericParamControl label="Kích thước chính (a / R)" value={dimA} onChange={setDimA} sliderMin={1} sliderMax={12} step={0.5} minHard={0.2} accentClass="accent-blue-600" valueColorClass="text-blue-600 dark:text-blue-400" />
+              <NumericParamControl label="Thông số phụ (b / r nội tiếp)" value={dimB} onChange={setDimB} sliderMin={0.5} sliderMax={10} step={0.5} minHard={0.2} accentClass="accent-emerald-600" valueColorClass="text-emerald-600 dark:text-emerald-400" />
+              <NumericParamControl label="Chiều cao / Khoảng cách (h / d)" value={dimH} onChange={setDimH} sliderMin={0.5} sliderMax={12} step={0.5} minHard={0.2} accentClass="accent-rose-600" valueColorClass="text-rose-600 dark:text-rose-400" />
             </div>
 
             <div className="space-y-1.5 rounded-xl border border-blue-200 bg-blue-50/60 p-3 text-xs font-semibold text-blue-950 dark:border-blue-900 dark:bg-blue-950/35 dark:text-blue-200">
@@ -1024,40 +1017,28 @@ export function MathLabClient() {
             </div>
 
             <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950">
-              <label className="block text-xs font-bold">
-                Hệ số a: <span className="text-blue-600">{pA}</span>
-                <input type="range" min={-3} max={3} step={0.25} value={pA} onChange={(e) => setPA(Number(e.target.value))} className="mt-1 w-full accent-blue-600" />
-              </label>
-              <label className="block text-xs font-bold">
-                Hệ số b / m: <span className="text-emerald-600">{pB}</span>
-                <input type="range" min={-4} max={4} step={0.5} value={pB} onChange={(e) => setPB(Number(e.target.value))} className="mt-1 w-full accent-emerald-600" />
-              </label>
-              <label className="block text-xs font-bold">
-                Hệ số c / n / r: <span className="text-amber-600">{pC}</span>
-                <input type="range" min={-4} max={4} step={0.5} value={pC} onChange={(e) => setPC(Number(e.target.value))} className="mt-1 w-full accent-amber-600" />
-              </label>
+              <NumericParamControl label="Hệ số a" value={pA} onChange={setPA} sliderMin={-5} sliderMax={5} step={0.25} accentClass="accent-blue-600" valueColorClass="text-blue-600 dark:text-blue-400" />
+              <NumericParamControl label="Hệ số b / m" value={pB} onChange={setPB} sliderMin={-6} sliderMax={6} step={0.5} accentClass="accent-emerald-600" valueColorClass="text-emerald-600 dark:text-emerald-400" />
+              <NumericParamControl label="Hệ số c / n / r" value={pC} onChange={setPC} sliderMin={-6} sliderMax={6} step={0.5} accentClass="accent-amber-600" valueColorClass="text-amber-600 dark:text-amber-400" />
               {(graphPreset === 'cubic' || graphPreset === 'rational') && (
-                <label className="block text-xs font-bold">
-                  {graphPreset === 'cubic' ? 'Hệ số d' : 'Tiệm cận đứng x₀'}: <span className="text-rose-600">{pD}</span>
-                  <input type="range" min={-3} max={3} step={0.5} value={pD} onChange={(e) => setPD(Number(e.target.value))} className="mt-1 w-full accent-rose-600" />
-                </label>
+                <NumericParamControl
+                  label={graphPreset === 'cubic' ? 'Hệ số d' : 'Tiệm cận đứng x₀'}
+                  value={pD}
+                  onChange={setPD}
+                  sliderMin={-5}
+                  sliderMax={5}
+                  step={0.5}
+                  accentClass="accent-rose-600"
+                  valueColorClass="text-rose-600 dark:text-rose-400"
+                />
               )}
               {graphPreset === 'cubic' && (
-                <label className="block text-xs font-bold">
-                  Đường ngang tương giao y = m: <span className="text-amber-600">{paramM}</span>
-                  <input type="range" min={-5} max={5} step={0.25} value={paramM} onChange={(e) => setParamM(Number(e.target.value))} className="mt-1 w-full accent-amber-500" />
-                </label>
+                <NumericParamControl label="Đường ngang tương giao y = m" value={paramM} onChange={setParamM} sliderMin={-8} sliderMax={8} step={0.25} accentClass="accent-amber-500" valueColorClass="text-amber-600 dark:text-amber-400" />
               )}
               {graphPreset === 'integral' && (
                 <div className="grid grid-cols-2 gap-2">
-                  <label className="block text-xs font-bold">
-                    Cận trái a: {intLeft}
-                    <input type="range" min={-4} max={3} step={0.5} value={intLeft} onChange={(e) => setIntLeft(Number(e.target.value))} className="w-full accent-cyan-600" />
-                  </label>
-                  <label className="block text-xs font-bold">
-                    Cận phải b: {intRight}
-                    <input type="range" min={-3} max={5} step={0.5} value={intRight} onChange={(e) => setIntRight(Number(e.target.value))} className="w-full accent-cyan-600" />
-                  </label>
+                  <NumericParamControl label="Cận trái a" value={intLeft} onChange={setIntLeft} sliderMin={-6} sliderMax={6} step={0.5} accentClass="accent-cyan-600" />
+                  <NumericParamControl label="Cận phải b" value={intRight} onChange={setIntRight} sliderMin={-6} sliderMax={6} step={0.5} accentClass="accent-cyan-600" />
                 </div>
               )}
             </div>

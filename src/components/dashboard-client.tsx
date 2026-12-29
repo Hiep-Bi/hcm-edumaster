@@ -234,7 +234,7 @@ export function DashboardClient() {
               className="inline-flex items-center gap-2 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-2.5 text-sm font-bold text-amber-900 transition-colors hover:from-amber-100 hover:to-orange-100 dark:border-amber-800 dark:from-amber-950/70 dark:to-orange-950/60 dark:text-amber-200"
             >
               <Flame className="h-4 w-4 text-orange-500" />
-              Luyện 12.200 Bài Đa Môn
+              Luyện 12.360 Bài Đa Môn
             </Link>
 
             <Link
@@ -262,12 +262,12 @@ export function DashboardClient() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-extrabold text-slate-950 sm:text-base dark:text-white">
-                    Đấu Trường 12.200 Bài Đa Môn (Lớp 1 → 12) · Đề Thầy Hịp &amp; Siêu Lab 5 Môn
+                    Đấu Trường 12.360 Bài Đa Môn (Lớp 1 → 12) · Đề Thật 2022–2026 &amp; VDC 9–10đ
                   </span>
                   <Badge tone="amber">Mới · Toán · Lý · Hóa · Sinh · Văn · Anh</Badge>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  <b>7.890 bài Toán</b> (2.984 hình SVG) + <b>4.310 bài Đa Môn</b> (Văn/Tiếng Việt, Tiếng Anh, KHTN, Lý, Hóa, Sinh) + <b>19 Đề thi chuẩn thật</b> &amp; <b>Phòng Lab ảo 3D</b>!
+                  <b>7.950 bài Toán</b> (3.000+ hình SVG) + <b>4.410 bài Đa Môn</b> (Văn/Tiếng Việt, Tiếng Anh, KHTN, Lý, Hóa, Sinh) + <b>160 câu Tinh Hoa VDC 9–10đ</b> &amp; <b>19 Đề thi chuẩn thật</b>!
                 </p>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Atom, Beaker, FlaskConical, Play, RotateCcw, Volume2 } from 'lucide-react'
+import { NumericParamControl } from '@/components/lab/numeric-param-control'
 import { cn } from '@/lib/utils'
 
 type ChemTab = 'molecules3d' | 'reactions' | 'periodic'
@@ -471,6 +472,7 @@ export function ChemistryLab() {
   const [rxnId, setRxnId] = useState<string>('na-h2o')
   const [rxnProgress, setRxnProgress] = useState(0) // 0..100
   const [rxnRunning, setRxnRunning] = useState(true)
+  const [rxnMoles, setRxnMoles] = useState(0.2) // free mol input for stoichiometry
   const [phVal, setPhVal] = useState(7)
   const [selectedEl, setSelectedEl] = useState<ElementItem>(ELEMENTS[9]) // Na
 
@@ -845,29 +847,53 @@ export function ChemistryLab() {
                   <p className="rounded-xl bg-amber-50 p-2.5 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                     <strong>🔥 Mẹo thi nhanh:</strong> {rxn.examTip}
                   </p>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 dark:border-emerald-900 dark:bg-emerald-950/30 space-y-1.5">
+                    <NumericParamControl
+                      label="Tự nhập số mol chất phản ứng n"
+                      value={rxnMoles}
+                      onChange={setRxnMoles}
+                      sliderMin={0.05}
+                      sliderMax={2}
+                      step={0.05}
+                      unit="mol"
+                      minHard={0.001}
+                      accentClass="accent-emerald-600"
+                      valueColorClass="text-emerald-700 dark:text-emerald-300"
+                    />
+                    <p className="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200">
+                      📊 Tự động quy đổi: <strong>V khí (đkc 24,79 L/mol) = {(rxnMoles * (rxn.id === 'na-h2o' ? 0.5 : rxn.id === 'cu-hno3' ? 2 : 1) * 24.79).toFixed(2)} L</strong> · <strong>Số phân tử = {(rxnMoles * 6.022).toFixed(2)}×10²³</strong>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Interactive pH Meter */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/90">
+            {/* Interactive pH Meter with Free Decimal & [H+] Calculation */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/90 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-black text-slate-900 dark:text-white">🧪 Thang Đo pH & Giấy Quỳ Tương Tác</span>
+                <span className="text-xs font-black text-slate-900 dark:text-white">🧪 Thang Đo pH Tự Do &amp; Tính [H⁺] / [OH⁻]</span>
                 <span className="rounded-full px-3 py-0.5 text-xs font-black text-white" style={{ backgroundColor: phColor }}>
-                  pH = {phVal}
+                  pH = {phVal.toFixed(2)}
                 </span>
               </div>
-              <input
-                type="range"
-                min={1}
-                max={14}
-                step={1}
+              <NumericParamControl
+                label="Nhập pH bất kỳ (0 → 14, hỗ trợ số lẻ)"
                 value={phVal}
-                onChange={(e) => setPhVal(Number(e.target.value))}
-                className="mt-2 w-full accent-emerald-600"
+                onChange={(v) => setPhVal(Math.max(0, Math.min(14, v)))}
+                sliderMin={0}
+                sliderMax={14}
+                step={0.1}
+                minHard={0}
+                accentClass="accent-emerald-600"
+                valueColorClass="text-emerald-700 dark:text-emerald-300"
               />
-              <div className="mt-2 h-2.5 w-full rounded-full bg-gradient-to-r from-red-600 via-green-500 to-violet-700" />
-              <p className="mt-2 text-xs font-bold text-slate-700 dark:text-slate-200">{phLabel}</p>
+              <div className="h-2.5 w-full rounded-full bg-gradient-to-r from-red-600 via-green-500 to-violet-700" />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-slate-700 dark:text-slate-200">{phLabel}</span>
+                <span className="font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                  [H⁺] = {Math.pow(10, -phVal).toExponential(2)} M · pOH = {(14 - phVal).toFixed(2)}
+                </span>
+              </div>
             </div>
           </div>
         </div>

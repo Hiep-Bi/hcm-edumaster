@@ -5,6 +5,7 @@ import { GRADE_9_TOPICS } from './grade-9-bank'
 import { THPT_10_11_TOPICS } from './thpt-banks'
 import { GRADE_12_TOPICS } from './grade-12-bank'
 import { MULTI_SUBJECT_COUNTS, getMultiSubjectTopics } from './multi-subject-banks'
+import { REAL_EXAM_VDC_TOPICS } from './real-exam-vdc-pack'
 
 export const MATH_COUNT_BY_GRADE: Record<MasterGrade, number> = {
   1: 300,
@@ -15,36 +16,37 @@ export const MATH_COUNT_BY_GRADE: Record<MasterGrade, number> = {
   6: 500,
   7: 500,
   8: 500,
-  9: 1050,
+  9: 1080,  // 1050 + 30 TS10 TP.HCM 2022-2026 & Bài 7c VDC
   10: 900,
   11: 900,
-  12: 2040,
+  12: 2070, // 2040 + 30 TN THPT 2025-2026 VDC 9-10đ
 }
 
 export const MASTER_COUNT_BY_GRADE: Record<MasterGrade, number> = {
-  1: 500,   // 300 Toán + 100 TV + 100 Anh
+  1: 500,
   2: 500,
   3: 500,
   4: 500,
   5: 500,
-  6: 840,   // 500 Toán + 100 Văn + 120 Anh + 120 KHTN
+  6: 840,
   7: 840,
   8: 840,
-  9: 1390,  // 1050 Toán + 100 Văn + 120 Anh + 120 KHTN
-  10: 1550, // 900 Toán + 100 Văn + 150 Anh + 150 Lý + 150 Hóa + 100 Sinh
+  9: 1450,  // 1390 + 60 Tinh hoa TS10 TP.HCM 2022-2026
+  10: 1550,
   11: 1550,
-  12: 2690, // 2040 Toán + 100 Văn + 150 Anh + 150 Lý + 150 Hóa + 100 Sinh
+  12: 2790, // 2690 + 100 Tinh hoa TN THPT 2025-2026 VDC 9-10đ
 }
 
 export const MASTER_BANK_STATS = {
-  mathCount: Object.values(MATH_COUNT_BY_GRADE).reduce((a, b) => a + b, 0), // 7,890
-  multiSubjectCount: Object.values(MULTI_SUBJECT_COUNTS).reduce(
-    (sum, obj) => sum + Object.values(obj).reduce((a, b) => a + (b ?? 0), 0),
-    0,
-  ), // 4,310
+  mathCount: Object.values(MATH_COUNT_BY_GRADE).reduce((a, b) => a + b, 0), // 7,950
+  multiSubjectCount:
+    Object.values(MULTI_SUBJECT_COUNTS).reduce(
+      (sum, obj) => sum + Object.values(obj).reduce((a, b) => a + (b ?? 0), 0),
+      0,
+    ) + 100, // 4,410
   grade9Count: MASTER_COUNT_BY_GRADE[9],
   grade12Count: MASTER_COUNT_BY_GRADE[12],
-  totalCount: Object.values(MASTER_COUNT_BY_GRADE).reduce((a, b) => a + b, 0), // 12,200
+  totalCount: Object.values(MASTER_COUNT_BY_GRADE).reduce((a, b) => a + b, 0), // 12,360
 }
 
 export function getSubjectsForGrade(grade: MasterGrade): MasterSubject[] {
@@ -65,13 +67,14 @@ export function getTopicsForMasterGrade(
   else mathTopics = GRADE_12_TOPICS
 
   const multiTopics = getMultiSubjectTopics(grade)
-  const all = [...mathTopics, ...multiTopics]
+  const vdcTopics = grade === 9 || grade === 12 ? REAL_EXAM_VDC_TOPICS[grade] : []
+  const all = [...vdcTopics, ...mathTopics, ...multiTopics]
   if (subject === 'ALL') return all
   return all.filter((t) => (t.subject ?? 'toan') === subject)
 }
 
 /**
- * Lazy-loads both Math and Multi-Subject banks per grade so every page stays ultra-light.
+ * Lazy-loads Math, Multi-Subject, and Real-Exam VDC 9-10pt banks per grade.
  */
 export async function loadMasterBankByGrade(grade: MasterGrade): Promise<MasterProblem[]> {
   let mathList: MasterProblem[]
@@ -94,5 +97,11 @@ export async function loadMasterBankByGrade(grade: MasterGrade): Promise<MasterP
 
   const msMod = await import('./multi-subject-banks')
   const multiList = msMod.getMultiSubjectBank(grade)
+
+  if (grade === 9 || grade === 12) {
+    const vdcMod = await import('./real-exam-vdc-pack')
+    const vdcList = vdcMod.getRealExamVdcBank(grade)
+    return [...vdcList, ...mathList, ...multiList]
+  }
   return [...mathList, ...multiList]
 }

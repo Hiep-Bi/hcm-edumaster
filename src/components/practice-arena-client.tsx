@@ -506,7 +506,25 @@ export function PracticeArenaClient() {
             )}
           >
             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-            Đề thật &amp; Đề Thầy Hịp ({realExamCount})
+            Đề thật (2022–2026) &amp; Đề Thầy Hịp ({realExamCount})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDifficulty((d) => (d === 'VAN_DUNG_CAO' ? 'ALL' : 'VAN_DUNG_CAO'))
+              setPage(1)
+              setDrillIdx(0)
+            }}
+            className={cn(
+              'inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-all',
+              difficulty === 'VAN_DUNG_CAO'
+                ? 'border-rose-500 bg-rose-600 text-white shadow-xs'
+                : 'border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-400 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300',
+            )}
+          >
+            <Flame className="h-3.5 w-3.5" />
+            Săn 9–10đ (VDC)
           </button>
 
           <select

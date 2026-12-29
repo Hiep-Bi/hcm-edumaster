@@ -114,17 +114,34 @@ function combineAlleles(g1: string, g2: string): string {
   return `${g1}${g2}`
 }
 
+function parseCustomGametes(genotype: string): string[] {
+  const clean = genotype.replace(/[^a-zA-Z]/g, '')
+  if (clean.length === 2) return [clean[0], clean[1]]
+  if (clean.length === 4) {
+    return [
+      clean[0] + clean[2],
+      clean[0] + clean[3],
+      clean[1] + clean[2],
+      clean[1] + clean[3],
+    ]
+  }
+  return ['A', 'a']
+}
+
 export function BiologyLab() {
   const [tab, setTab] = useState<BioTab>('dna3d')
   const [dnaInput, setDnaInput] = useState('TACGGACTTAGCGATATT')
   const [mendelId, setMendelId] = useState('dihybrid')
+  const [customP1, setCustomP1] = useState('AaBb')
+  const [customP2, setCustomP2] = useState('Aabb')
+  const [useCustomCross, setUseCustomCross] = useState(false)
   const [cellType, setCellType] = useState<'plant' | 'animal'>('plant')
   const [selectedOrg, setSelectedOrg] = useState<OrganelleInfo>(ORGANELLES[0])
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   const cleanDna = useMemo(
-    () => dnaInput.toUpperCase().replace(/[^ATGC]/g, '').slice(0, 24) || 'TACGGACTTATT',
+    () => dnaInput.toUpperCase().replace(/[^ATGC]/g, '').slice(0, 120) || 'TACGGACTTATT',
     [dnaInput]
   )
 
@@ -284,7 +301,34 @@ export function BiologyLab() {
     return () => cancelAnimationFrame(raf)
   }, [tab, cleanDna])
 
-  const mendel = MENDEL_PRESETS.find((m) => m.id === mendelId) ?? MENDEL_PRESETS[0]
+  const mendel = useMemo(() => {
+    if (!useCustomCross) {
+      return MENDEL_PRESETS.find((m) => m.id === mendelId) ?? MENDEL_PRESETS[0]
+    }
+    const g1 = parseCustomGametes(customP1)
+    const g2 = parseCustomGametes(customP2)
+    const counts: Record<string, number> = {}
+    let total = 0
+    for (const a of g1) {
+      for (const b of g2) {
+        const c = combineAlleles(a, b)
+        counts[c] = (counts[c] ?? 0) + 1
+        total++
+      }
+    }
+    const ratioStr = Object.entries(counts)
+      .map(([k, v]) => `${k}: ${((v / total) * 100).toFixed(1)}% (${v}/${total})`)
+      .join(' · ')
+    return {
+      id: 'custom',
+      title: `Phép lai tự nhập: ${customP1 || 'Aa'} × ${customP2 || 'Aa'}`,
+      grade: 'Tự do',
+      p1Gametes: g1,
+      p2Gametes: g2,
+      summary: ratioStr,
+      phenoRatio: `Tổng ${total} tổ hợp giao tử · ${Object.keys(counts).length} kiểu gen khác nhau`,
+    }
+  }, [useCustomCross, mendelId, customP1, customP2])
   const visibleOrganelles = ORGANELLES.filter((o) => cellType === 'plant' || !o.plantOnly)
 
   return (
@@ -327,7 +371,7 @@ export function BiologyLab() {
                 type="text"
                 value={dnaInput}
                 onChange={(e) => setDnaInput(e.target.value.toUpperCase())}
-                maxLength={24}
+                maxLength={120}
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm font-bold tracking-widest text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
               <div className="flex flex-wrap gap-1.5">
@@ -399,14 +443,47 @@ export function BiologyLab() {
       {tab === 'mendel' && (
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-2">
+            {/* Free Custom Cross Input */}
+            <div className="rounded-xl border border-rose-300 bg-rose-50/70 p-3 dark:border-rose-900 dark:bg-rose-950/30 space-y-2">
+              <div className="text-xs font-black text-rose-800 dark:text-rose-200">
+                ✍️ Tự nhập kiểu gen bố mẹ (1 hoặc 2 cặp gen, VD: AaBb × Aabb)
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={customP1}
+                  onChange={(e) => {
+                    setCustomP1(e.target.value)
+                    setUseCustomCross(true)
+                  }}
+                  placeholder="P1 (VD: AaBb)"
+                  className="w-full rounded-lg border border-rose-300 bg-white px-2.5 py-1.5 font-mono text-xs font-bold dark:border-rose-800 dark:bg-slate-950"
+                />
+                <span className="font-black text-rose-600">×</span>
+                <input
+                  type="text"
+                  value={customP2}
+                  onChange={(e) => {
+                    setCustomP2(e.target.value)
+                    setUseCustomCross(true)
+                  }}
+                  placeholder="P2 (VD: Aabb)"
+                  className="w-full rounded-lg border border-rose-300 bg-white px-2.5 py-1.5 font-mono text-xs font-bold dark:border-rose-800 dark:bg-slate-950"
+                />
+              </div>
+            </div>
+
             {MENDEL_PRESETS.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setMendelId(p.id)}
+                onClick={() => {
+                  setMendelId(p.id)
+                  setUseCustomCross(false)
+                }}
                 className={cn(
                   'w-full rounded-xl border p-3 text-left transition',
-                  mendelId === p.id
+                  !useCustomCross && mendelId === p.id
                     ? 'border-rose-500 bg-rose-50/90 shadow-sm dark:border-rose-700 dark:bg-rose-950/40'
                     : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
                 )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Calculator, Sparkles } from 'lucide-react'
+import { NumericParamControl } from '@/components/lab/numeric-param-control'
 import { cn } from '@/lib/utils'
 
 /**
@@ -377,20 +378,10 @@ export function CustomMathPlotter() {
           <Calculator className="h-4 w-4 text-sky-500" /> Tham số & Phân tích Tự động
         </h3>
 
-        {[
-          { label: 'Tham số a', val: paramA, set: setParamA, min: -3, max: 3, step: 0.25 },
-          { label: 'Tham số b', val: paramB, set: setParamB, min: -4, max: 4, step: 0.25 },
-          { label: 'Tham số m', val: paramM, set: setParamM, min: -5, max: 5, step: 0.25 },
-          { label: 'Phóng to / Thu nhỏ trục', val: zoom, set: setZoom, min: 3, max: 14, step: 1 },
-        ].map((s) => (
-          <label key={s.label} className="block">
-            <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-              <span>{s.label}</span>
-              <span className="text-sky-600">{s.val}</span>
-            </div>
-            <input type="range" min={s.min} max={s.max} step={s.step} value={s.val} onChange={(e) => s.set(Number(e.target.value))} className="w-full accent-sky-600" />
-          </label>
-        ))}
+        <NumericParamControl label="Tham số a" value={paramA} onChange={setParamA} sliderMin={-5} sliderMax={5} step={0.25} />
+        <NumericParamControl label="Tham số b" value={paramB} onChange={setParamB} sliderMin={-6} sliderMax={6} step={0.25} />
+        <NumericParamControl label="Tham số m" value={paramM} onChange={setParamM} sliderMin={-8} sliderMax={8} step={0.25} />
+        <NumericParamControl label="Biên độ trục ±X (Zoom)" value={zoom} onChange={setZoom} sliderMin={2} sliderMax={20} step={1} minHard={1} />
 
         <div className="flex flex-wrap gap-2 pt-1">
           <button
@@ -398,7 +389,7 @@ export function CustomMathPlotter() {
             onClick={() => setShowDeriv((v) => !v)}
             className={cn('rounded-lg px-2.5 py-1.5 font-bold', showDeriv ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300')}
           >
-            {showDeriv ? '✓' : '+'} Đạo hàm f&apos;(x) & Tiếp tuyến
+            {showDeriv ? '✓' : '+'} Đạo hàm f&apos;(x) &amp; Tiếp tuyến
           </button>
           <button
             type="button"
@@ -410,25 +401,22 @@ export function CustomMathPlotter() {
         </div>
 
         {showDeriv && (
-          <label className="block">
-            <div className="flex justify-between font-bold text-amber-600">
-              <span>Điểm tiếp tuyến x₀</span>
-              <span>{x0.toFixed(2)}</span>
-            </div>
-            <input type="range" min={-4} max={4} step={0.1} value={x0} onChange={(e) => setX0(Number(e.target.value))} className="w-full accent-amber-500" />
-          </label>
+          <NumericParamControl
+            label="Điểm tiếp tuyến x₀"
+            value={x0}
+            onChange={setX0}
+            sliderMin={-zoom}
+            sliderMax={zoom}
+            step={0.1}
+            accentClass="accent-amber-500"
+            valueColorClass="text-amber-600 dark:text-amber-400"
+          />
         )}
 
         {showIntegral && (
           <div className="grid grid-cols-2 gap-2">
-            <label className="block">
-              <span className="font-bold">Cận trái ({intLeft})</span>
-              <input type="range" min={-4} max={3} step={0.5} value={intLeft} onChange={(e) => setIntLeft(Number(e.target.value))} className="w-full accent-sky-600" />
-            </label>
-            <label className="block">
-              <span className="font-bold">Cận phải ({intRight})</span>
-              <input type="range" min={-3} max={4} step={0.5} value={intRight} onChange={(e) => setIntRight(Number(e.target.value))} className="w-full accent-sky-600" />
-            </label>
+            <NumericParamControl label="Cận trái p" value={intLeft} onChange={setIntLeft} sliderMin={-zoom} sliderMax={zoom} step={0.5} />
+            <NumericParamControl label="Cận phải q" value={intRight} onChange={setIntRight} sliderMin={-zoom} sliderMax={zoom} step={0.5} />
           </div>
         )}
 
