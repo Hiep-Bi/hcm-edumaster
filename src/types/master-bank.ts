@@ -1,4 +1,4 @@
-export type MasterGrade = 9 | 12
+export type MasterGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 
 export type MasterDifficulty = 'NHAN_BIET' | 'THONG_HIEU' | 'VAN_DUNG' | 'VAN_DUNG_CAO'
 
@@ -115,6 +115,39 @@ export type DiagramSpec =
       xValues: string[]
       derivSigns: Array<'+' | '-' | '0' | '||'>
       yTrend: Array<{ value: string; pos: 'top' | 'mid' | 'bot' | 'asym' }>
+      caption?: string
+    }
+  | {
+      type: 'triangle_similarity'
+      variant: 'thales' | 'right_altitude' | 'pythagoras' | 'isosceles'
+      labels: Record<string, string>
+      caption?: string
+    }
+  | {
+      type: 'polygon_area'
+      variant: 'trapezoid' | 'parallelogram' | 'rhombus' | 'circle_area' | 'rectangle'
+      labels: Record<string, string>
+      caption?: string
+    }
+  | {
+      type: 'solid_3d_net'
+      variant: 'cuboid' | 'pyramid_square' | 'prism_triangle' | 'pyramid_tri_ortho'
+      labels: Record<string, string>
+      caption?: string
+    }
+  | {
+      type: 'trig_unit_circle'
+      angleDeg: number
+      sinLabel: string
+      cosLabel: string
+      caption?: string
+    }
+  | {
+      type: 'vector_2d'
+      u: [number, number]
+      v?: [number, number]
+      uLabel?: string
+      vLabel?: string
       caption?: string
     }
 

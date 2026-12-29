@@ -167,8 +167,8 @@ export const GRADE_12_EXAMS_PACK: ExamDefinition[] = [
   buildThptExam({
     id: 'exam-toan12-de8',
     slug: 'toan12-de8-thay-chup',
-    title: 'Đề Toán 12 · Đề số 8 (Trọn bộ 22 câu từ Ảnh Đề Thầy chụp)',
-    tags: ['Đề Thầy chụp', 'HK1 Toán 12', '22 câu · 90 phút'],
+    title: 'Đề Toán 12 · Đề số 8 (Trọn bộ 22 câu · Đề Thầy Hịp)',
+    tags: ['Đề Thầy Hịp', 'HK1 Toán 12', '22 câu · 90 phút'],
     mcqs: [
       {
         topic: 'Đơn điệu từ đồ thị',
@@ -323,8 +323,8 @@ export const GRADE_12_EXAMS_PACK: ExamDefinition[] = [
   buildThptExam({
     id: 'exam-toan12-de9',
     slug: 'toan12-de9-thay-chup',
-    title: 'Đề Toán 12 · Đề số 9 (Trọn bộ 22 câu từ Ảnh Đề Thầy chụp)',
-    tags: ['Đề Thầy chụp', 'HK1 Toán 12', '22 câu · 90 phút'],
+    title: 'Đề Toán 12 · Đề số 9 (Trọn bộ 22 câu · Đề Thầy Hịp)',
+    tags: ['Đề Thầy Hịp', 'HK1 Toán 12', '22 câu · 90 phút'],
     mcqs: [
       { topic: 'Đọc đồ thị f\'(x)', prompt: 'Đồ thị đạo hàm $y = f\'(x)$ là parabol quay lên cắt $Ox$ tại $x = -1$ và $x = 2$. Hàm số $y = f(x)$ nghịch biến trên khoảng nào?', opts: ['$(-\\infty; -1)$', '$(-1; 2)$', '$(2; +\\infty)$', '$(0; 3)$'], ans: 'B', sol: '$f\'(x) < 0$ (nằm dưới $Ox$) trên $(-1; 2)$.' },
       { topic: 'Cực trị không đạo hàm', prompt: 'Hàm số $y = f(x)$ liên tục trên $\\mathbb{R}$; tại $x = 0$, $y\'$ không xác định nhưng đổi dấu từ $+$ sang $-$ và $y(0) = 3$. Giá trị cực đại là:', opts: ['$x = 0$', '$2$', '$3$', '$-1$'], ans: 'C', sol: 'Liên tục và $y\'$ đổi dấu từ $+$ sang $-$ vẫn đạt cực đại $y_{\\text{CĐ}} = 3$.' },
@@ -385,8 +385,8 @@ export const GRADE_12_EXAMS_PACK: ExamDefinition[] = [
   buildThptExam({
     id: 'exam-toan12-ma101',
     slug: 'toan12-ma101-thay-chup',
-    title: 'Đề Toán 12 · Mã đề 101 HK1 (Trọn bộ 22 câu từ Ảnh Thầy chụp)',
-    tags: ['Đề Thầy chụp', 'Mã đề 101', 'KNTT · 22 câu'],
+    title: 'Đề Toán 12 · Mã đề 101 HK1 (Trọn bộ 22 câu · Đề Thầy Hịp)',
+    tags: ['Đề Thầy Hịp', 'Mã đề 101', 'KNTT · 22 câu'],
     mcqs: [
       { topic: 'Đơn điệu BBT', prompt: 'BBT $y=f(x)$ có $f\'(x) < 0$ trên $(-\\infty;-1)$ và $(3;+\\infty)$; $f\'(x) > 0$ trên $(-1;3)$. Hàm nghịch biến trên khoảng nào?', opts: ['$(-\\infty; 3)$', '$(-1; 3)$', '$(3; +\\infty)$', '$(-2; 5)$'], ans: 'C', sol: 'Đọc dòng $x$ nơi $f\'(x) < 0$: $(3; +\\infty)$.' },
       { topic: 'Điểm cực đại', prompt: 'Đồ thị bậc ba có cực tiểu $(0; -1)$ và cực đại $(2; 3)$. Hàm số đạt cực đại tại:', opts: ['$x = 3$', '$x = 2$', '$x = -1$', '$x = 0$'], ans: 'B', sol: 'Điểm cực đại là hoành độ $x = 2$ (không phải tung độ $3$).' },
@@ -447,8 +447,8 @@ export const GRADE_12_EXAMS_PACK: ExamDefinition[] = [
   buildThptExam({
     id: 'exam-toan12-ma102',
     slug: 'toan12-ma102-thay-chup',
-    title: 'Đề Toán 12 · Mã đề 102 HK1 (Trọn bộ 22 câu từ Ảnh Thầy chụp)',
-    tags: ['Đề Thầy chụp', 'Mã đề 102', 'KNTT · 22 câu'],
+    title: 'Đề Toán 12 · Mã đề 102 HK1 (Trọn bộ 22 câu · Đề Thầy Hịp)',
+    tags: ['Đề Thầy Hịp', 'Mã đề 102', 'KNTT · 22 câu'],
     mcqs: [
       { topic: 'Đơn điệu BBT', prompt: 'BBT $y=f(x)$ có $f\'(x)>0$ trên $(-\\infty;-2)$ và $(1;+\\infty)$. Hàm đồng biến trên khoảng nào?', opts: ['$(-2; 1)$', '$(-\\infty; -2)$', '$(-1; 3)$', '$(-\\infty; 3)$'], ans: 'B', sol: 'Đọc theo dòng $x$ nơi $f\'(x)>0$: $(-\\infty; -2)$.' },
       { topic: 'Số cực trị chữ W', prompt: 'Đồ thị hàm trùng phương hình chữ W có 2 đáy lõm và 1 đỉnh lồi (cắt $Ox$ tại 4 điểm). Số điểm cực trị là:', opts: ['$1$', '$2$', '$4$', '$3$'], ans: 'D', sol: 'Có 3 điểm cực trị (2 CT + 1 CĐ).' },

@@ -13,6 +13,7 @@ import {
   Home,
   Users,
   Flame,
+  Box,
 } from 'lucide-react'
 import { useTheme } from './theme-provider'
 import { useStudent } from './student-provider'
@@ -21,9 +22,10 @@ import { cn } from '@/lib/utils'
 const NAV_LINKS = [
   { href: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: Home, mobile: true },
   { href: '/learn', label: 'Học & Mẹo', shortLabel: 'Học 3p', icon: BookOpen, mobile: true },
-  { href: '/practice', label: 'Luyện 3.000+', shortLabel: 'Luyện 3K+', icon: Flame, mobile: true },
+  { href: '/practice', label: 'Luyện 7.8K+', shortLabel: 'Luyện 7K+', icon: Flame, mobile: true },
+  { href: '/lab', label: 'Lab 2D/3D', shortLabel: 'Lab 3D', icon: Box, mobile: true },
   { href: '/exam', label: 'Phòng thi', shortLabel: 'Thi thử', icon: ClipboardCheck, mobile: true },
-  { href: '/writing-lab', label: 'Viết AI', shortLabel: 'Viết AI', icon: PenTool, mobile: true },
+  { href: '/writing-lab', label: 'Viết AI', shortLabel: 'Viết AI', icon: PenTool, mobile: false },
   { href: '/admin', label: 'Đề thi', shortLabel: 'Kho đề', icon: Database, mobile: false },
 ]
 

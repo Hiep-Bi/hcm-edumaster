@@ -1252,6 +1252,269 @@ function SignTableView({ spec }: { spec: Extract<DiagramSpec, { type: 'sign_tabl
   )
 }
 
+function TriangleSimilaritySvg({
+  spec,
+}: {
+  spec: Extract<DiagramSpec, { type: 'triangle_similarity' }>
+}) {
+  const L = spec.labels
+  if (spec.variant === 'thales') {
+    return (
+      <svg viewBox="0 0 360 195" className="h-auto w-full max-w-[380px]">
+        <polygon
+          points="180,22 62,168 302,168"
+          className="fill-blue-50/50 stroke-blue-700 dark:fill-blue-950/35 dark:stroke-blue-400"
+          strokeWidth={2}
+        />
+        <line x1={126} y1={89} x2={236} y2={89} className="stroke-rose-600" strokeWidth={2.2} />
+        <text x={176} y={16} className="fill-slate-900 text-[11px] font-bold dark:fill-white">A</text>
+        <text x={48} y={176} className="fill-slate-900 text-[11px] font-bold dark:fill-white">B</text>
+        <text x={306} y={176} className="fill-slate-900 text-[11px] font-bold dark:fill-white">C</text>
+        <text x={110} y={92} className="fill-rose-600 text-[11px] font-bold dark:fill-rose-400">D</text>
+        <text x={242} y={92} className="fill-rose-600 text-[11px] font-bold dark:fill-rose-400">E</text>
+        <text x={126} y={56} className="fill-blue-700 text-[10px] font-bold dark:fill-blue-300">{L.AD ?? 'AD'}</text>
+        <text x={72} y={136} className="fill-amber-700 text-[10px] font-bold dark:fill-amber-300">{L.DB ?? 'DB'}</text>
+        <text x={180} y={83} textAnchor="middle" className="fill-rose-700 text-[10px] font-bold dark:fill-rose-300">{L.DE ?? 'DE // BC'}</text>
+        <text x={180} y={184} textAnchor="middle" className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.BC ?? 'BC'}</text>
+      </svg>
+    )
+  }
+  if (spec.variant === 'right_altitude') {
+    return (
+      <svg viewBox="0 0 360 190" className="h-auto w-full max-w-[380px]">
+        <polygon
+          points="60,154 295,154 140,40"
+          className="fill-blue-50/50 stroke-blue-700 dark:fill-blue-950/35 dark:stroke-blue-400"
+          strokeWidth={2}
+        />
+        <line x1={140} y1={40} x2={140} y2={154} className="stroke-rose-500" strokeWidth={1.8} strokeDasharray="5 3" />
+        <rect x={140} y={142} width={12} height={12} className="fill-none stroke-rose-500" strokeWidth={1.5} />
+        <text x={136} y={32} className="fill-slate-900 text-[11px] font-bold dark:fill-white">A (90°)</text>
+        <text x={44} y={162} className="fill-slate-900 text-[11px] font-bold dark:fill-white">B</text>
+        <text x={300} y={162} className="fill-slate-900 text-[11px] font-bold dark:fill-white">C</text>
+        <text x={136} y={170} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">H</text>
+        <text x={82} y={90} className="fill-blue-700 text-[10.5px] font-bold dark:fill-blue-300">{L.c ?? 'AB'}</text>
+        <text x={228} y={90} className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.b ?? 'AC'}</text>
+        <text x={148} y={108} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.h ?? 'AH'}</text>
+        <text x={198} y={172} className="fill-amber-700 text-[10.5px] font-bold dark:fill-amber-300">{L.a ?? 'BC'}</text>
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 360 190" className="h-auto w-full max-w-[380px]">
+      <polygon
+        points="76,156 286,156 76,38"
+        className="fill-cyan-50/60 stroke-blue-700 dark:fill-cyan-950/35 dark:stroke-blue-400"
+        strokeWidth={2}
+      />
+      <rect x={76} y={142} width={14} height={14} className="fill-none stroke-rose-500" strokeWidth={1.6} />
+      <text x={62} y={164} className="fill-slate-900 text-[11px] font-bold dark:fill-white">A</text>
+      <text x={62} y={36} className="fill-slate-900 text-[11px] font-bold dark:fill-white">C</text>
+      <text x={292} y={164} className="fill-slate-900 text-[11px] font-bold dark:fill-white">B</text>
+      <text x={32} y={102} className="fill-blue-700 text-[10.5px] font-bold dark:fill-blue-300">{L.b ?? 'AC'}</text>
+      <text x={175} y={174} textAnchor="middle" className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.c ?? 'AB'}</text>
+      <text x={195} y={88} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.a ?? 'BC'}</text>
+      {L.angle && <text x={246} y={148} className="fill-amber-600 text-[10.5px] font-bold dark:fill-amber-300">{L.angle}</text>}
+    </svg>
+  )
+}
+
+function PolygonAreaSvg({
+  spec,
+}: {
+  spec: Extract<DiagramSpec, { type: 'polygon_area' }>
+}) {
+  const L = spec.labels
+  if (spec.variant === 'circle_area') {
+    return (
+      <svg viewBox="0 0 340 190" className="h-auto w-full max-w-[360px]">
+        <circle cx={170} cy={95} r={68} className="fill-amber-100/60 stroke-amber-600 dark:fill-amber-950/40 dark:stroke-amber-400" strokeWidth={2.2} />
+        <line x1={170} y1={95} x2={238} y2={95} className="stroke-rose-600" strokeWidth={2} />
+        <circle cx={170} cy={95} r={3.5} className="fill-slate-900 dark:fill-white" />
+        <text x={158} y={100} className="fill-slate-900 text-[11px] font-bold dark:fill-white">O</text>
+        <text x={204} y={88} textAnchor="middle" className="fill-rose-600 text-[11px] font-bold dark:fill-rose-400">{L.r ?? 'R'}</text>
+        {L.note && <text x={170} y={180} textAnchor="middle" className="fill-slate-600 text-[10px] font-semibold dark:fill-slate-300">{L.note}</text>}
+      </svg>
+    )
+  }
+  if (spec.variant === 'rhombus') {
+    return (
+      <svg viewBox="0 0 340 190" className="h-auto w-full max-w-[360px]">
+        <polygon points="170,22 292,95 170,168 48,95" className="fill-emerald-100/60 stroke-emerald-700 dark:fill-emerald-950/40 dark:stroke-emerald-400" strokeWidth={2} />
+        <line x1={170} y1={22} x2={170} y2={168} className="stroke-rose-500" strokeWidth={1.6} strokeDasharray="4 3" />
+        <line x1={48} y1={95} x2={292} y2={95} className="stroke-blue-600" strokeWidth={1.6} strokeDasharray="4 3" />
+        <text x={228} y={88} className="fill-blue-700 text-[10.5px] font-bold dark:fill-blue-300">{L.d1 ?? 'd₁'}</text>
+        <text x={176} y={64} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.d2 ?? 'd₂'}</text>
+        {L.note && <text x={170} y={184} textAnchor="middle" className="fill-slate-600 text-[10px] font-semibold dark:fill-slate-300">{L.note}</text>}
+      </svg>
+    )
+  }
+  if (spec.variant === 'trapezoid') {
+    return (
+      <svg viewBox="0 0 360 185" className="h-auto w-full max-w-[380px]">
+        <polygon points="105,40 255,40 305,148 55,148" className="fill-blue-100/60 stroke-blue-700 dark:fill-blue-950/40 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={105} y1={40} x2={105} y2={148} className="stroke-rose-500" strokeWidth={1.8} strokeDasharray="4 3" />
+        <text x={180} y={32} textAnchor="middle" className="fill-blue-700 text-[11px] font-bold dark:fill-blue-300">{L.top ?? 'Đáy bé a'}</text>
+        <text x={180} y={166} textAnchor="middle" className="fill-emerald-700 text-[11px] font-bold dark:fill-emerald-300">{L.bottom ?? 'Đáy lớn b'}</text>
+        <text x={113} y={98} className="fill-rose-600 text-[11px] font-bold dark:fill-rose-400">{L.h ?? 'h'}</text>
+      </svg>
+    )
+  }
+  if (spec.variant === 'parallelogram') {
+    return (
+      <svg viewBox="0 0 360 185" className="h-auto w-full max-w-[380px]">
+        <polygon points="95,42 300,42 260,148 55,148" className="fill-violet-100/60 stroke-violet-700 dark:fill-violet-950/40 dark:stroke-violet-400" strokeWidth={2} />
+        <line x1={95} y1={42} x2={95} y2={148} className="stroke-rose-500" strokeWidth={1.8} strokeDasharray="4 3" />
+        <text x={165} y={166} textAnchor="middle" className="fill-violet-700 text-[11px] font-bold dark:fill-violet-300">{L.base ?? 'Đáy a'}</text>
+        <text x={103} y={98} className="fill-rose-600 text-[11px] font-bold dark:fill-rose-400">{L.h ?? 'h'}</text>
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 360 180" className="h-auto w-full max-w-[380px]">
+      <rect x={68} y={36} width={224} height={106} rx={4} className="fill-cyan-100/60 stroke-cyan-700 dark:fill-cyan-950/40 dark:stroke-cyan-400" strokeWidth={2} />
+      <text x={180} y={26} textAnchor="middle" className="fill-blue-700 text-[11px] font-bold dark:fill-blue-300">{L.length ?? 'Chiều dài'}</text>
+      <text x={302} y={94} className="fill-rose-600 text-[11px] font-bold dark:fill-rose-400">{L.width ?? 'Rộng'}</text>
+      {L.note && <text x={180} y={94} textAnchor="middle" className="fill-slate-800 text-[11px] font-bold dark:fill-slate-100">{L.note}</text>}
+    </svg>
+  )
+}
+
+function Solid3dNetSvg({
+  spec,
+}: {
+  spec: Extract<DiagramSpec, { type: 'solid_3d_net' }>
+}) {
+  const L = spec.labels
+  if (spec.variant === 'pyramid_square') {
+    return (
+      <svg viewBox="0 0 360 205" className="h-auto w-full max-w-[380px]">
+        {/* Base ABCD */}
+        <polygon points="90,158 242,158 286,120 134,120" className="fill-amber-100/50 stroke-blue-700 dark:fill-amber-950/30 dark:stroke-blue-400" strokeWidth={1.8} />
+        {/* Apex S */}
+        <line x1={188} y1={26} x2={90} y2={158} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={188} y1={26} x2={242} y2={158} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={188} y1={26} x2={286} y2={120} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={188} y1={26} x2={134} y2={120} className="stroke-blue-500" strokeWidth={1.4} strokeDasharray="4 3" />
+        {/* Height SO */}
+        <line x1={188} y1={26} x2={188} y2={139} className="stroke-rose-600" strokeWidth={1.9} strokeDasharray="4 3" />
+        <circle cx={188} cy={139} r={3} className="fill-rose-600" />
+        <text x={184} y={19} className="fill-slate-900 text-[11px] font-bold dark:fill-white">S</text>
+        <text x={194} y={96} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.h ?? 'h = SO'}</text>
+        <text x={166} y={175} textAnchor="middle" className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.a ?? 'Cạnh đáy a'}</text>
+        {L.note && <text x={180} y={195} textAnchor="middle" className="fill-slate-500 text-[9.5px] font-semibold dark:fill-slate-400">{L.note}</text>}
+      </svg>
+    )
+  }
+  if (spec.variant === 'pyramid_tri_ortho') {
+    return (
+      <svg viewBox="0 0 360 205" className="h-auto w-full max-w-[380px]">
+        <polygon points="102,154 270,154 218,116" className="fill-cyan-100/50 stroke-blue-700 dark:fill-cyan-950/30 dark:stroke-blue-400" strokeWidth={1.8} />
+        <line x1={102} y1={32} x2={102} y2={154} className="stroke-rose-600" strokeWidth={2.2} />
+        <line x1={102} y1={32} x2={270} y2={154} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={102} y1={32} x2={218} y2={116} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={1.8} />
+        <text x={96} y={24} className="fill-slate-900 text-[11px] font-bold dark:fill-white">S</text>
+        <text x={86} y={162} className="fill-slate-900 text-[11px] font-bold dark:fill-white">A</text>
+        <text x={276} y={162} className="fill-slate-900 text-[11px] font-bold dark:fill-white">B</text>
+        <text x={224} y={114} className="fill-slate-900 text-[11px] font-bold dark:fill-white">C</text>
+        <text x={52} y={96} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.h ?? 'SA ⊥ đáy'}</text>
+        <text x={185} y={174} textAnchor="middle" className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.base ?? 'Đáy ABC'}</text>
+      </svg>
+    )
+  }
+  if (spec.variant === 'prism_triangle') {
+    return (
+      <svg viewBox="0 0 360 205" className="h-auto w-full max-w-[380px]">
+        <polygon points="100,162 246,162 200,126" className="fill-blue-100/50 stroke-blue-700 dark:fill-blue-950/35 dark:stroke-blue-400" strokeWidth={1.8} />
+        <polygon points="100,52 246,52 200,20" className="fill-cyan-100/60 stroke-blue-700 dark:fill-cyan-950/40 dark:stroke-blue-400" strokeWidth={1.8} />
+        <line x1={100} y1={52} x2={100} y2={162} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={246} y1={52} x2={246} y2={162} className="stroke-blue-700 dark:stroke-blue-400" strokeWidth={2} />
+        <line x1={200} y1={20} x2={200} y2={126} className="stroke-blue-500" strokeWidth={1.5} strokeDasharray="4 3" />
+        <text x={256} y={112} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.h ?? 'h'}</text>
+        <text x={174} y={180} textAnchor="middle" className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.base ?? 'Đáy tam giác'}</text>
+      </svg>
+    )
+  }
+  // cuboid
+  return (
+    <svg viewBox="0 0 360 195" className="h-auto w-full max-w-[380px]">
+      <polygon points="114,42 276,42 232,76 70,76" className="fill-cyan-100/60 stroke-blue-700 dark:fill-cyan-950/40 dark:stroke-blue-400" strokeWidth={1.8} />
+      <rect x={70} y={76} width={162} height={82} className="fill-blue-50/60 stroke-blue-700 dark:fill-blue-950/30 dark:stroke-blue-400" strokeWidth={1.8} />
+      <polygon points="232,76 276,42 276,124 232,158" className="fill-blue-200/50 stroke-blue-700 dark:fill-blue-900/40 dark:stroke-blue-400" strokeWidth={1.8} />
+      <text x={150} y={175} textAnchor="middle" className="fill-blue-700 text-[10.5px] font-bold dark:fill-blue-300">{L.a ?? 'Dài a'}</text>
+      <text x={274} y={150} className="fill-emerald-700 text-[10.5px] font-bold dark:fill-emerald-300">{L.b ?? 'Rộng b'}</text>
+      <text x={286} y={88} className="fill-rose-600 text-[10.5px] font-bold dark:fill-rose-400">{L.c ?? 'Cao c'}</text>
+    </svg>
+  )
+}
+
+function TrigUnitCircleSvg({
+  spec,
+}: {
+  spec: Extract<DiagramSpec, { type: 'trig_unit_circle' }>
+}) {
+  const rad = (spec.angleDeg * Math.PI) / 180
+  const cx = 175
+  const cy = 102
+  const R = 72
+  const px = cx + R * Math.cos(rad)
+  const py = cy - R * Math.sin(rad)
+  return (
+    <svg viewBox="0 0 350 205" className="h-auto w-full max-w-[370px]">
+      <line x1={65} y1={cy} x2={290} y2={cy} className="stroke-slate-500" strokeWidth={1.5} />
+      <line x1={cx} y1={188} x2={cx} y2={16} className="stroke-slate-500" strokeWidth={1.5} />
+      <circle cx={cx} cy={cy} r={R} className="fill-blue-50/35 stroke-blue-600 dark:fill-blue-950/25 dark:stroke-blue-400" strokeWidth={2} />
+      <line x1={cx} y1={cy} x2={px} y2={py} className="stroke-rose-600" strokeWidth={2.2} />
+      <line x1={px} y1={py} x2={px} y2={cy} className="stroke-emerald-600" strokeWidth={1.6} strokeDasharray="4 3" />
+      <line x1={px} y1={py} x2={cx} y2={py} className="stroke-amber-600" strokeWidth={1.6} strokeDasharray="4 3" />
+      <circle cx={px} cy={py} r={4.2} className="fill-rose-600" />
+      <text x={294} y={cy + 4} className="fill-slate-700 text-[10px] font-bold dark:fill-slate-300">cos</text>
+      <text x={cx + 6} y={22} className="fill-slate-700 text-[10px] font-bold dark:fill-slate-300">sin</text>
+      <text x={px + (px >= cx ? 7 : -38)} y={py - 6} className="fill-rose-600 text-[10px] font-bold dark:fill-rose-400">α = {spec.angleDeg}°</text>
+      <text x={175} y={198} textAnchor="middle" className="fill-slate-600 text-[10px] font-bold dark:fill-slate-300">
+        sin α = {spec.sinLabel} · cos α = {spec.cosLabel}
+      </text>
+    </svg>
+  )
+}
+
+function Vector2dSvg({
+  spec,
+}: {
+  spec: Extract<DiagramSpec, { type: 'vector_2d' }>
+}) {
+  const W = 360
+  const H = 210
+  const PAD = 26
+  const maxC = Math.max(
+    4,
+    Math.abs(spec.u[0]),
+    Math.abs(spec.u[1]),
+    spec.v ? Math.abs(spec.v[0]) : 0,
+    spec.v ? Math.abs(spec.v[1]) : 0,
+  ) + 1
+  const { sx, sy } = buildCoordinateHelpers(W, H, PAD, [-maxC, maxC], [-maxC, maxC])
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-[380px]">
+      <CoordinateGrid width={W} height={H} pad={PAD} xRange={[-maxC, maxC]} yRange={[-maxC, maxC]} />
+      <line x1={sx(0)} y1={sy(0)} x2={sx(spec.u[0])} y2={sy(spec.u[1])} className="stroke-blue-600 dark:stroke-blue-400" strokeWidth={2.5} />
+      <circle cx={sx(spec.u[0])} cy={sy(spec.u[1])} r={4} className="fill-blue-600" />
+      <text x={sx(spec.u[0]) + 6} y={sy(spec.u[1]) - 5} className="fill-blue-700 text-[10px] font-bold dark:fill-blue-300">
+        {spec.uLabel ?? `u(${spec.u[0]};${spec.u[1]})`}
+      </text>
+      {spec.v && (
+        <>
+          <line x1={sx(0)} y1={sy(0)} x2={sx(spec.v[0])} y2={sy(spec.v[1])} className="stroke-rose-600 dark:stroke-rose-400" strokeWidth={2.5} />
+          <circle cx={sx(spec.v[0])} cy={sy(spec.v[1])} r={4} className="fill-rose-600" />
+          <text x={sx(spec.v[0]) + 6} y={sy(spec.v[1]) + 12} className="fill-rose-600 text-[10px] font-bold dark:fill-rose-400">
+            {spec.vLabel ?? `v(${spec.v[0]};${spec.v[1]})`}
+          </text>
+        </>
+      )}
+    </svg>
+  )
+}
+
 export function MathDiagram({ spec, className }: MathDiagramProps) {
   return (
     <figure
@@ -1268,6 +1531,11 @@ export function MathDiagram({ spec, className }: MathDiagramProps) {
       {spec.type === 'oxyz_scene' && <OxyzSceneSvg spec={spec} />}
       {spec.type === 'bar_chart_grouped' && <BarChartGroupedSvg spec={spec} />}
       {spec.type === 'sign_table' && <SignTableView spec={spec} />}
+      {spec.type === 'triangle_similarity' && <TriangleSimilaritySvg spec={spec} />}
+      {spec.type === 'polygon_area' && <PolygonAreaSvg spec={spec} />}
+      {spec.type === 'solid_3d_net' && <Solid3dNetSvg spec={spec} />}
+      {spec.type === 'trig_unit_circle' && <TrigUnitCircleSvg spec={spec} />}
+      {spec.type === 'vector_2d' && <Vector2dSvg spec={spec} />}
 
       {spec.caption && (
         <figcaption className="mt-2 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">

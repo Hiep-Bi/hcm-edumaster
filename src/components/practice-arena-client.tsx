@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   Award,
+  Box,
   Calculator,
   CheckCircle2,
   ChevronLeft,
@@ -30,6 +31,7 @@ import {
 } from '@/types/master-bank'
 import {
   MASTER_BANK_STATS,
+  MASTER_COUNT_BY_GRADE,
   getTopicsForMasterGrade,
   loadMasterBankByGrade,
 } from '@/data/master-bank'
@@ -93,12 +95,10 @@ export function PracticeArenaClient() {
   const [openHint, setOpenHint] = useState<Record<string, boolean>>({})
   const [openSolution, setOpenSolution] = useState<Record<string, boolean>>({})
 
-  // Auto-select grade 9 or 12 matching logged-in student
+  // Auto-select exact grade matching logged-in student (Lớp 1 -> 12!)
   useEffect(() => {
-    if (activeStudent?.grade === 12) {
-      setGrade(12)
-    } else if (activeStudent?.grade === 9) {
-      setGrade(9)
+    if (activeStudent?.grade) {
+      setGrade(activeStudent.grade as MasterGrade)
     }
   }, [activeStudent])
 
@@ -215,43 +215,75 @@ export function PracticeArenaClient() {
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
               Kho {MASTER_BANK_STATS.totalCount.toLocaleString('vi-VN')} Bài Tập Thực Chiến{' '}
               <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-500 bg-clip-text text-transparent">
-                Lớp 9 &amp; Lớp 12
+                Lớp 1 → Lớp 12
               </span>
             </h1>
 
             <p className="max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              Tổng hợp trọn vẹn <b>Đề thật TS10 TP.HCM (2024–2026)</b>, <b>Đề chính thức TN THPT 2026</b> và{' '}
-              <b>32 trang ảnh Đề Toán 12 của học trò Thầy chụp</b> — kèm đồ thị SVG trực quan, hướng dẫn bấm Casio 580VNX/880BTG và lời giải chi tiết từng bước dễ hiểu nhất.
+              Tiểu học <b>300 bài/khối</b> · THCS (6–8) <b>500 bài/khối</b> · Lớp 9 <b>1.050 bài</b> · Lớp 10–11 <b>900 bài/khối</b> · Lớp 12 <b>2.040 bài</b> (gồm trọn bộ <b>Đề Thầy Hịp</b> &amp; <b>Đề thật TS10 / TN THPT 2026</b>) — kèm hình vẽ SVG, Casio 580VNX và lời giải chi tiết!
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Link
+                href="/lab"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
+              >
+                <Box className="h-3.5 w-3.5" />
+                Mở Lab Mô Phỏng Đồ Thị 2D &amp; Hình 3D
+              </Link>
+            </div>
           </div>
 
-          {/* GRADE SWITCHER + MASTERY CARD */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-xs backdrop-blur sm:min-w-[300px] dark:border-slate-800 dark:bg-slate-900/90">
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-              <button
-                type="button"
-                onClick={() => setGrade(9)}
-                className={cn(
-                  'rounded-lg px-3 py-2 text-xs font-bold transition-all',
-                  grade === 9
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300',
-                )}
-              >
-                Lớp 9 · TS10 ({MASTER_BANK_STATS.grade9Count})
-              </button>
-              <button
-                type="button"
-                onClick={() => setGrade(12)}
-                className={cn(
-                  'rounded-lg px-3 py-2 text-xs font-bold transition-all',
-                  grade === 12
-                    ? 'bg-violet-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300',
-                )}
-              >
-                Lớp 12 · THPT ({MASTER_BANK_STATS.grade12Count})
-              </button>
+          {/* 12-GRADE SWITCHER + MASTERY CARD */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-xs backdrop-blur sm:min-w-[330px] dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+              {(
+                [
+                  { label: 'Tiểu học (1–5)', active: grade <= 5, target: 5 as MasterGrade },
+                  { label: 'THCS (6–9)', active: grade >= 6 && grade <= 9, target: 9 as MasterGrade },
+                  { label: 'THPT (10–12)', active: grade >= 10, target: 12 as MasterGrade },
+                ] as const
+              ).map((lv) => (
+                <button
+                  key={lv.label}
+                  type="button"
+                  onClick={() => setGrade(lv.target)}
+                  className={cn(
+                    'rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all',
+                    lv.active
+                      ? 'bg-slate-950 text-white shadow-xs dark:bg-blue-600'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300',
+                  )}
+                >
+                  {lv.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(grade <= 5
+                ? ([1, 2, 3, 4, 5] as MasterGrade[])
+                : grade <= 9
+                  ? ([6, 7, 8, 9] as MasterGrade[])
+                  : ([10, 11, 12] as MasterGrade[])
+              ).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGrade(g)}
+                  className={cn(
+                    'flex-1 rounded-xl border px-2.5 py-1.5 text-center text-xs font-bold transition-all',
+                    grade === g
+                      ? g === 12
+                        ? 'border-violet-600 bg-violet-600 text-white shadow-xs'
+                        : 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200',
+                  )}
+                >
+                  Lớp {g}
+                  <span className="ml-1 text-[10px] opacity-80">({MASTER_COUNT_BY_GRADE[g]})</span>
+                </button>
+              ))}
             </div>
 
             <div className="space-y-1.5">
@@ -260,7 +292,7 @@ export function PracticeArenaClient() {
                   Tiến độ Master Lớp {grade}
                 </span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">
-                  {solvedInGradeCount} / {problems.length || (grade === 9 ? MASTER_BANK_STATS.grade9Count : MASTER_BANK_STATS.grade12Count)} bài ({masteryPct}%)
+                  {solvedInGradeCount} / {problems.length || MASTER_COUNT_BY_GRADE[grade]} bài ({masteryPct}%)
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
@@ -275,11 +307,12 @@ export function PracticeArenaClient() {
       </BackgroundDotAura>
 
       {/* QUICK OFFICIAL EXAMS STRIP FOR ACTIVE GRADE */}
+      {(grade === 5 || grade === 9 || grade === 12) && (
       <div className="rounded-2xl border border-blue-200/80 bg-blue-50/50 p-3.5 dark:border-blue-900/70 dark:bg-blue-950/25">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-xs font-extrabold text-blue-900 dark:text-blue-200">
             <ClipboardCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            Bộ Đề Thi Thử Bấm Giờ Chuẩn Thật · Lớp {grade} ({grade === 12 ? '7 Đề Full 22 câu' : '4 Đề TS10 TP.HCM'})
+            Bộ Đề Thi Thử Bấm Giờ Chuẩn Thật · Lớp {grade} ({grade === 12 ? '7 Đề Full 22 câu' : grade === 9 ? '4 Đề TS10 TP.HCM' : 'Đề Ôn vào 6'})
           </span>
           <Link
             href="/exam"
@@ -291,20 +324,24 @@ export function PracticeArenaClient() {
         <div className="flex gap-2 overflow-x-auto pb-1">
           {(grade === 12
             ? [
-                { slug: 'toan12-de8-thay-chup', label: '⭐ Đề số 8 (Ảnh Thầy chụp · 22 câu)' },
-                { slug: 'toan12-de9-thay-chup', label: '⭐ Đề số 9 (Ảnh Thầy chụp · 22 câu)' },
-                { slug: 'toan12-ma101-thay-chup', label: '⭐ Mã đề 101 HK1 (Ảnh Thầy · 22 câu)' },
-                { slug: 'toan12-ma102-thay-chup', label: '⭐ Mã đề 102 HK1 (Ảnh Thầy · 22 câu)' },
+                { slug: 'toan12-de8-thay-chup', label: '⭐ Đề Thầy Hịp · Đề số 8 (22 câu)' },
+                { slug: 'toan12-de9-thay-chup', label: '⭐ Đề Thầy Hịp · Đề số 9 (22 câu)' },
+                { slug: 'toan12-ma101-thay-chup', label: '⭐ Đề Thầy Hịp · Mã 101 (22 câu)' },
+                { slug: 'toan12-ma102-thay-chup', label: '⭐ Đề Thầy Hịp · Mã 102 (22 câu)' },
                 { slug: 'toan12-thpt-2026-ma0101', label: '🔥 TN THPT 2026 · Mã 0101 (22 câu)' },
                 { slug: 'toan12-tong-on-hk2-2027', label: '🚀 Tổng ôn HK2 · THPT 2027 (22 câu)' },
                 { slug: 'toan-thpt-2027', label: '📘 Đề mẫu THPT 2027 Số 1 (22 câu)' },
               ]
-            : [
-                { slug: 'toan-ts10-hcm-2026-chinh-thuc', label: '🔥 Đề thật Toán TS10 TP.HCM 2026 (7 bài)' },
-                { slug: 'toan-ts10-hcm-2025-chinh-thuc', label: '⭐ Đề thật Toán TS10 TP.HCM 2025 (7 bài)' },
-                { slug: 'toan-ts10-hcm-2027', label: '📘 Đề thử Toán TS10 TP.HCM 2027 (7 bài)' },
-                { slug: 'tieng-anh-ts10-hcm-2027', label: '🇬🇧 Tiếng Anh TS10 CV 14084 (40 câu)' },
-              ]
+            : grade === 9
+              ? [
+                  { slug: 'toan-ts10-hcm-2026-chinh-thuc', label: '🔥 Đề thật Toán TS10 TP.HCM 2026 (7 bài)' },
+                  { slug: 'toan-ts10-hcm-2025-chinh-thuc', label: '⭐ Đề thật Toán TS10 TP.HCM 2025 (7 bài)' },
+                  { slug: 'toan-ts10-hcm-2027', label: '📘 Đề thử Toán TS10 TP.HCM 2027 (7 bài)' },
+                  { slug: 'tieng-anh-ts10-hcm-2027', label: '🇬🇧 Tiếng Anh TS10 CV 14084 (40 câu)' },
+                ]
+              : [
+                  { slug: 'toan-lop5-vao6-hcm', label: '⭐ Đề Toán Lớp 5 Cuối năm & Ôn vào 6 TP.HCM (15 câu)' },
+                ]
           ).map((ex) => (
             <Link
               key={ex.slug}
@@ -316,6 +353,7 @@ export function PracticeArenaClient() {
           ))}
         </div>
       </div>
+      )}
 
       {/* TOPIC PILLS */}
       <div className="space-y-2.5">
@@ -407,7 +445,7 @@ export function PracticeArenaClient() {
             )}
           >
             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-            Đề thật &amp; Đề Thầy ({realExamCount})
+            Đề thật &amp; Đề Thầy Hịp ({realExamCount})
           </button>
 
           <select
@@ -518,7 +556,7 @@ export function PracticeArenaClient() {
       {/* PROBLEM CARDS */}
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-          Đang tải {grade === 9 ? MASTER_BANK_STATS.grade9Count : MASTER_BANK_STATS.grade12Count} bài tập Lớp {grade}...
+          Đang tải {MASTER_COUNT_BY_GRADE[grade]} bài tập Lớp {grade}...
         </div>
       ) : visibleProblems.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
