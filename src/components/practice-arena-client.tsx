@@ -282,27 +282,50 @@ export function PracticeArenaClient() {
   const officialExamsForGrade =
     grade === 12
       ? [
-          { slug: 'toan12-khao-sat-so-hcm-2026', label: 'Khảo sát Sở GD TP.HCM 2026 (22 câu)' },
-          { slug: 'vact-hcm-2025-dot1', label: 'ĐGNL V-ACT Đợt 1 · 2025–2026 (30 câu)' },
-          { slug: 'vact-hcm-2025-dot2', label: 'ĐGNL V-ACT Đợt 2 · Logic & Toán (20 câu)' },
-          { slug: 'toan12-de8-thay-chup', label: 'Đề Thầy Hịp · Đề số 8 (22 câu)' },
-          { slug: 'toan12-de9-thay-chup', label: 'Đề Thầy Hịp · Đề số 9 (22 câu)' },
-          { slug: 'toan12-ma101-thay-chup', label: 'Đề Thầy Hịp · Mã 101 (22 câu)' },
-          { slug: 'toan12-ma102-thay-chup', label: 'Đề Thầy Hịp · Mã 102 (22 câu)' },
-          { slug: 'toan12-thpt-2026-ma0101', label: 'TN THPT 2026 · Mã 0101 (22 câu)' },
-          { slug: 'toan12-tong-on-hk2-2027', label: 'Tổng ôn HK2 · THPT 2027 (22 câu)' },
+          { slug: 'toan12-khao-sat-so-hcm-2026', label: 'Toán 12 · Sở GD TP.HCM 2026' },
+          { slug: 'vat-li-12-so-hcm-2026', label: 'Vật lí 12 · Sở GD TP.HCM 2026' },
+          { slug: 'hoa-hoc-12-so-hcm-2026', label: 'Hóa học 12 · Sở GD TP.HCM 2026' },
+          { slug: 'sinh-hoc-12-so-hcm-2026', label: 'Sinh học 12 · Sở GD TP.HCM 2026' },
+          { slug: 'tieng-anh-12-thpt-2025-form-moi', label: 'Tiếng Anh 12 · Form mới 2025' },
+          { slug: 'ngu-van-12-thpt-2026', label: 'Ngữ văn 12 · TN THPT 2026' },
+          { slug: 'vact-hcm-2025-dot1', label: 'ĐGNL V-ACT Đợt 1 (30 câu)' },
+          { slug: 'hsa-dhqg-hn-2025-tong-hop', label: 'ĐGNL HSA Hà Nội (20 câu)' },
+          { slug: 'tsa-bach-khoa-2025-tu-duy', label: 'Tư duy TSA Bách Khoa (18 câu)' },
+          { slug: 'toan12-de8-thay-chup', label: 'Đề Thầy Hịp · Đề số 8' },
         ]
-      : grade === 9
+      : grade === 11
         ? [
-            { slug: 'toan-ts10-hcm-2026-chinh-thuc', label: 'Đề thật Toán TS10 TP.HCM 2026 (7 bài)' },
-            { slug: 'toan-ts10-hcm-2025-chinh-thuc', label: 'Đề thật Toán TS10 TP.HCM 2025 (7 bài)' },
-            { slug: 'tieng-anh-ts10-hcm-2024', label: 'Đề thật Tiếng Anh TS10 TP.HCM 2024 (20 câu)' },
-            { slug: 'toan-ts10-hcm-2027', label: 'Đề thử Toán TS10 TP.HCM 2027 (7 bài)' },
-            { slug: 'tieng-anh-ts10-hcm-2027', label: 'Tiếng Anh TS10 CV 14084 (40 câu)' },
+            { slug: 'vat-li-11-tong-hop-cv7991', label: 'Vật lí 11 · Dao động & Điện trường' },
+            { slug: 'hoa-hoc-11-tong-hop-cv7991', label: 'Hóa học 11 · Cân bằng & Hydrocarbon' },
           ]
-        : grade === 5
-          ? [{ slug: 'toan-lop5-vao6-hcm', label: 'Đề Toán Lớp 5 Ôn vào 6 TP.HCM (15 câu)' }]
-          : []
+        : grade === 10
+          ? [
+              { slug: 'vat-li-10-tong-hop-cv7991', label: 'Vật lí 10 · Newton & Cơ năng' },
+              { slug: 'hoa-hoc-10-tong-hop-cv7991', label: 'Hóa học 10 · Nguyên tử & Oxi hóa–Khử' },
+            ]
+          : grade === 9
+            ? [
+                { slug: 'toan-ts10-hcm-2026-chinh-thuc', label: 'Đề thật Toán TS10 TP.HCM 2026' },
+                { slug: 'toan-chuyen-ts10-hcm-2025', label: 'Đề thật Chuyên Toán TP.HCM 2025' },
+                { slug: 'ngu-van-ts10-hcm-2025', label: 'Ngữ văn TS10 TP.HCM 2025' },
+                { slug: 'tieng-anh-ts10-hcm-2024', label: 'Đề thật Tiếng Anh TS10 2024' },
+                { slug: 'khtn9-chuyen-cv7991-hcm', label: 'KHTN 9 (Lý·Hóa·Sinh) CV 7991' },
+                { slug: 'tieng-anh-ts10-hcm-2027', label: 'Tiếng Anh TS10 CV 14084 (40 câu)' },
+              ]
+            : grade === 8
+              ? [
+                  { slug: 'khtn8-ck2-cv7991', label: 'KHTN 8 (Lý·Hóa·Sinh) · Cuối HK2' },
+                  { slug: 'tieng-anh-8-ck2-hcm', label: 'Tiếng Anh 8 · Cuối HK2 TP.HCM' },
+                  { slug: 'ngu-van-8-ck2-hcm', label: 'Ngữ văn 8 · Cuối HK2' },
+                ]
+              : grade === 5
+                ? [
+                    { slug: 'tdn-lop6-hcm-2025', label: 'Khảo sát Lớp 6 Trần Đại Nghĩa 2025' },
+                    { slug: 'toan-lop5-vao6-hcm', label: 'Toán Lớp 5 Ôn vào 6 TP.HCM' },
+                    { slug: 'tieng-viet-lop5-vao6-hcm', label: 'Tiếng Việt Lớp 5 Ôn vào 6' },
+                    { slug: 'tieng-anh-lop5-vao6-hcm', label: 'Tiếng Anh Lớp 5 Ôn vào 6' },
+                  ]
+                : []
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-24 md:pb-12">

@@ -63,6 +63,10 @@ export function ExamRoomClient() {
   const urlGradeParam = searchParams.get('grade')
   const urlPeriodParam = searchParams.get('period') as
     | 'ALL'
+    | 'DGNL'
+    | 'TS10'
+    | 'THPT'
+    | 'TDN6'
     | 'CHUONG'
     | 'GK1'
     | 'CK1'
@@ -77,10 +81,14 @@ export function ExamRoomClient() {
     const n = Number(urlGradeParam)
     return n >= 1 && n <= 12 ? n : 'ALL'
   })
+  const [subjectFilter, setSubjectFilter] = useState<
+    'ALL' | 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH'
+  >('ALL')
   const [periodFilter, setPeriodFilter] = useState<
-    'ALL' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL'
+    'ALL' | 'DGNL' | 'TS10' | 'THPT' | 'TDN6' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL'
   >(() =>
-    urlPeriodParam && ['ALL', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)
+    urlPeriodParam &&
+    ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)
       ? urlPeriodParam
       : 'ALL',
   )
@@ -104,7 +112,10 @@ export function ExamRoomClient() {
     } else if (!urlGradeParam) {
       setGradeFilter('ALL')
     }
-    if (urlPeriodParam && ['ALL', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)) {
+    if (
+      urlPeriodParam &&
+      ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL'].includes(urlPeriodParam)
+    ) {
       setPeriodFilter(urlPeriodParam)
     } else if (!urlPeriodParam) {
       setPeriodFilter('ALL')
@@ -183,12 +194,74 @@ export function ExamRoomClient() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const getExamSubjectBucket = (
+    ex: ExamDefinition,
+  ): 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH' => {
+    if (ex.subjectCode === 'VAT_LI_THPT') return 'VAT_LI'
+    if (ex.subjectCode === 'HOA_HOC_THPT') return 'HOA_HOC'
+    if (ex.subjectCode === 'SINH_HOC_THPT') return 'SINH_HOC'
+    if (ex.subjectCode === 'KHTN') return 'KHTN'
+    if (ex.subjectCode === 'NGU_VAN_THCS' || ex.subjectCode === 'NGU_VAN_THPT' || ex.subjectCode === 'TIENG_VIET') return 'VAN'
+    if (ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'ANH'
+    return 'TOAN'
+  }
+
+  const getExamSubjectLabel = (ex: ExamDefinition): string => {
+    const t = `${ex.title} ${ex.hcmContextTags.join(' ')}`.toLowerCase()
+    if (t.includes('trần đại nghĩa')) return 'Trần Đại Nghĩa'
+    if (t.includes('hsa')) return 'ĐGNL HSA'
+    if (t.includes('tsa')) return 'Tư duy TSA'
+    if (ex.preset === 'VACT_HCM') return 'ĐGNL V-ACT'
+    if (ex.subjectCode === 'VAT_LI_THPT') return 'Vật lí'
+    if (ex.subjectCode === 'HOA_HOC_THPT') return 'Hóa học'
+    if (ex.subjectCode === 'SINH_HOC_THPT') return 'Sinh học'
+    if (ex.subjectCode === 'KHTN') return 'KHTN (Lý·Hóa·Sinh)'
+    if (ex.subjectCode === 'NGU_VAN_THCS' || ex.subjectCode === 'NGU_VAN_THPT') return 'Ngữ văn'
+    if (ex.subjectCode === 'TIENG_VIET') return 'Tiếng Việt'
+    if (ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'Tiếng Anh'
+    if (t.includes('chuyên toán')) return 'Chuyên Toán'
+    return 'Toán'
+  }
+
+  const getExamPresetBadge = (ex: ExamDefinition): { label: string; tone: 'blue' | 'rose' | 'emerald' | 'amber' | 'slate' } => {
+    const t = `${ex.title} ${ex.hcmContextTags.join(' ')}`.toLowerCase()
+    if (t.includes('trần đại nghĩa')) return { label: 'Khảo sát Lớp 6', tone: 'amber' }
+    if (t.includes('hsa')) return { label: 'ĐGNL ĐHQG-HN', tone: 'amber' }
+    if (t.includes('tsa')) return { label: 'TSA Bách Khoa', tone: 'amber' }
+    if (ex.preset === 'VACT_HCM') return { label: 'V-ACT ĐHQG-HCM', tone: 'amber' }
+    if (ex.preset === 'HCM_GRADE_10_2027') return { label: t.includes('chuyên') ? 'TS10 Chuyên TP.HCM' : 'TS10 TP.HCM', tone: 'rose' }
+    if (ex.preset === 'THPT_2027') return { label: 'TN THPT 2025–2027', tone: 'emerald' }
+    return { label: 'Định kỳ CV 7991', tone: 'blue' }
+  }
+
+  const subjectCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      ALL: exams.length,
+      TOAN: 0,
+      VAT_LI: 0,
+      HOA_HOC: 0,
+      SINH_HOC: 0,
+      KHTN: 0,
+      VAN: 0,
+      ANH: 0,
+    }
+    for (const ex of exams) {
+      counts[getExamSubjectBucket(ex)] += 1
+    }
+    return counts
+  }, [exams])
+
   const filteredExams = useMemo(() => {
     const q = examQuery.trim().toLowerCase()
     return exams.filter((ex) => {
       if (gradeFilter !== 'ALL' && ex.grade !== gradeFilter) return false
+      if (subjectFilter !== 'ALL' && getExamSubjectBucket(ex) !== subjectFilter) return false
       if (periodFilter !== 'ALL') {
         const tagsStr = `${ex.title} ${ex.hcmContextTags.join(' ')}`.toLowerCase()
+        if (periodFilter === 'DGNL' && ex.preset !== 'VACT_HCM') return false
+        if (periodFilter === 'TS10' && ex.preset !== 'HCM_GRADE_10_2027') return false
+        if (periodFilter === 'THPT' && ex.preset !== 'THPT_2027') return false
+        if (periodFilter === 'TDN6' && !tagsStr.includes('trần đại nghĩa') && !tagsStr.includes('vào lớp 6') && !tagsStr.includes('vào 6')) return false
         if (periodFilter === 'CHUONG' && !tagsStr.includes('kiểm tra chương')) return false
         if (periodFilter === 'GK1' && !tagsStr.includes('giữa kì 1') && !tagsStr.includes('giữa học kì 1')) return false
         if (periodFilter === 'CK1' && !tagsStr.includes('cuối hk1') && !tagsStr.includes('cuối học kì 1')) return false
@@ -198,18 +271,19 @@ export function ExamRoomClient() {
           periodFilter === 'OFFICIAL' &&
           ex.preset !== 'HCM_GRADE_10_2027' &&
           ex.preset !== 'THPT_2027' &&
-          ex.preset !== 'VACT_HCM'
+          ex.preset !== 'VACT_HCM' &&
+          !tagsStr.includes('trần đại nghĩa')
         ) {
           return false
         }
       }
       if (q) {
-        const hay = `${ex.title} lop ${ex.grade ?? ''} ${ex.hcmContextTags.join(' ')}`.toLowerCase()
+        const hay = `${ex.title} ${getExamSubjectLabel(ex)} lop ${ex.grade ?? ''} ${ex.hcmContextTags.join(' ')}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [exams, gradeFilter, periodFilter, examQuery])
+  }, [exams, gradeFilter, subjectFilter, periodFilter, examQuery])
 
   // ==================== LOBBY VIEW ====================
   if (!activeExam) {
@@ -217,12 +291,12 @@ export function ExamRoomClient() {
       <div className="space-y-5 pb-24 md:pb-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <Badge tone="blue">Phòng Thi Chuẩn 2026–2027 · {exams.length} Đề Bấm Giờ</Badge>
+            <Badge tone="blue">Phòng Thi Chuẩn 2025–2027 · {exams.length} Đề Đa Môn Bấm Giờ</Badge>
             <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-              Chọn đề để vào thi ngay ({filteredExams.length} / {exams.length} đề)
+              Kho Đề Thi Bấm Giờ ({filteredExams.length} / {exams.length} đề)
             </h1>
             <p className="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-              Đủ <b>Kiểm tra Chương · Giữa kì 1 · Cuối HK1 · Giữa kì 2 · Cuối HK2</b> (Lớp 1–12) + <b>TS10 TP.HCM · TN THPT · Đề Thầy Hịp · V-ACT</b>!
+              Đủ <b>Toán · Vật lí · Hóa học · Sinh học · KHTN · Ngữ văn · Tiếng Anh</b> — gồm <b>Trần Đại Nghĩa Lớp 6, TS10 Thường &amp; Chuyên TP.HCM, TN THPT Sở TP.HCM 2026, V-ACT · HSA · TSA</b> và đủ 5 kì kiểm tra định kỳ!
             </p>
           </div>
           <Link href="/admin">
@@ -232,19 +306,23 @@ export function ExamRoomClient() {
           </Link>
         </div>
 
-        {/* GRADE + PERIOD + SEARCH FILTER BAR */}
+        {/* GRADE + SUBJECT + CATEGORY + SEARCH FILTER BAR */}
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          {/* Exam Period Tabs */}
+          {/* Row 1: Exam Category Tabs (Zero Emojis!) */}
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                { id: 'ALL', label: `🎯 Tất cả (${exams.length})` },
-                { id: 'OFFICIAL', label: '🏆 TS10 · TN THPT · Đề Thầy Hịp' },
-                { id: 'CHUONG', label: '📌 Kiểm tra Chương' },
-                { id: 'GK1', label: '📘 Giữa kì 1' },
-                { id: 'CK1', label: '📕 Cuối HK1' },
-                { id: 'GK2', label: '📗 Giữa kì 2' },
-                { id: 'CK2', label: '📙 Cuối HK2' },
+                { id: 'ALL', label: `Tất cả (${exams.length})` },
+                { id: 'DGNL', label: 'ĐGNL (V-ACT · HSA · TSA)' },
+                { id: 'THPT', label: 'TN THPT 2025–2026' },
+                { id: 'TS10', label: 'TS10 Thường & Chuyên' },
+                { id: 'TDN6', label: 'Trần Đại Nghĩa & Lớp 5→6' },
+                { id: 'OFFICIAL', label: 'Tất cả Đề Tuyển sinh & Đề Thầy Hịp' },
+                { id: 'CHUONG', label: 'Kiểm tra Chương' },
+                { id: 'GK1', label: 'Giữa kì 1' },
+                { id: 'CK1', label: 'Cuối HK1' },
+                { id: 'GK2', label: 'Giữa kì 2' },
+                { id: 'CK2', label: 'Cuối HK2' },
               ] as const
             ).map((p) => (
               <button
@@ -252,7 +330,7 @@ export function ExamRoomClient() {
                 type="button"
                 onClick={() => setPeriodFilter(p.id)}
                 className={cn(
-                  'rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all',
+                  'rounded-xl border px-3 py-1.5 text-xs font-bold transition-all',
                   periodFilter === p.id
                     ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200',
@@ -263,9 +341,48 @@ export function ExamRoomClient() {
             ))}
           </div>
 
-          {/* 12-Grade Filter Pills + Quick Search */}
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap gap-1.5">
+          {/* Row 2: Subject Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+            <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+              Môn thi:
+            </span>
+            {(
+              [
+                { id: 'ALL', label: 'Tất cả môn' },
+                { id: 'TOAN', label: 'Toán' },
+                { id: 'VAT_LI', label: 'Vật lí' },
+                { id: 'HOA_HOC', label: 'Hóa học' },
+                { id: 'SINH_HOC', label: 'Sinh học' },
+                { id: 'KHTN', label: 'KHTN' },
+                { id: 'VAN', label: 'Ngữ văn / Tiếng Việt' },
+                { id: 'ANH', label: 'Tiếng Anh' },
+              ] as const
+            ).map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setSubjectFilter(sub.id)}
+                className={cn(
+                  'rounded-lg border px-2.5 py-1 text-xs font-bold transition',
+                  subjectFilter === sub.id
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600 dark:text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300',
+                )}
+              >
+                {sub.label}{' '}
+                <span className={cn('ml-0.5 text-[10.5px]', subjectFilter === sub.id ? 'text-slate-300 dark:text-blue-100' : 'text-slate-400')}>
+                  ({subjectCounts[sub.id]})
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Row 3: 12-Grade Filter Pills + Quick Search */}
+          <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-2.5 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                Khối:
+              </span>
               <button
                 type="button"
                 onClick={() => setGradeFilter('ALL')}
@@ -295,34 +412,42 @@ export function ExamRoomClient() {
               ))}
             </div>
 
-            <input
-              type="text"
-              value={examQuery}
-              onChange={(e) => setExamQuery(e.target.value)}
-              placeholder="Tìm đề (VD: Thầy Hịp, Giữa kì 1, Vật lí, Hóa, KHTN)..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 lg:w-72 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-            />
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={examQuery}
+                onChange={(e) => setExamQuery(e.target.value)}
+                placeholder="Tìm đề (VD: Trần Đại Nghĩa, Chuyên, V-ACT, HSA, Lý 12)..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 lg:w-72 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              />
+              {(gradeFilter !== 'ALL' || subjectFilter !== 'ALL' || periodFilter !== 'ALL' || examQuery.trim() !== '') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGradeFilter('ALL')
+                    setSubjectFilter('ALL')
+                    setPeriodFilter('ALL')
+                    setExamQuery('')
+                  }}
+                  className="shrink-0 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                >
+                  Đặt lại
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredExams.map((exam) => (
+          {filteredExams.map((exam) => {
+            const presetBadge = getExamPresetBadge(exam)
+            const subjectBadge = getExamSubjectLabel(exam)
+            return (
             <SpotlightCard key={exam.id} className="flex flex-col justify-between p-5">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge
-                    tone={
-                      exam.preset === 'HCM_GRADE_10_2027'
-                        ? 'rose'
-                        : exam.preset === 'THPT_2027'
-                          ? 'emerald'
-                          : exam.preset === 'VACT_HCM'
-                            ? 'amber'
-                            : 'blue'
-                    }
-                  >
-                    {exam.preset.replaceAll('_', ' ')}
-                  </Badge>
+                  <Badge tone={presetBadge.tone}>{presetBadge.label}</Badge>
+                  <Badge tone="blue">{subjectBadge}</Badge>
                   {exam.grade && <Badge tone="slate">Lớp {exam.grade}</Badge>}
                 </div>
 
@@ -363,7 +488,8 @@ export function ExamRoomClient() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </SpotlightCard>
-          ))}
+            )
+          })}
         </div>
       </div>
     )

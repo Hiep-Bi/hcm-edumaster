@@ -113,13 +113,19 @@ export function VactHubClient() {
             href="/exam?slug=vact-hcm-2025-dot2"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
           >
-            Đề Đợt 2 (20 câu Logic)
+            Đề Đợt 2 (20 câu)
           </Link>
           <Link
-            href="/exam?slug=vact-hcm-mini-20"
+            href="/exam?slug=hsa-dhqg-hn-2025-tong-hop"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
           >
-            Mini-Test (20 câu)
+            ĐGNL HSA Hà Nội
+          </Link>
+          <Link
+            href="/exam?slug=tsa-bach-khoa-2025-tu-duy"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+          >
+            Tư duy TSA Bách Khoa
           </Link>
         </div>
       </div>
@@ -666,10 +672,16 @@ export function VactHubClient() {
                 Đề V-ACT Đợt 2 (20 câu) →
               </Link>
               <Link
-                href="/exam?slug=vact-hcm-mini-20"
+                href="/exam?slug=hsa-dhqg-hn-2025-tong-hop"
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               >
-                Mini-Test (20 câu) →
+                Đề HSA ĐHQG Hà Nội →
+              </Link>
+              <Link
+                href="/exam?slug=tsa-bach-khoa-2025-tu-duy"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              >
+                Đề TSA Bách Khoa →
               </Link>
             </div>
           </div>

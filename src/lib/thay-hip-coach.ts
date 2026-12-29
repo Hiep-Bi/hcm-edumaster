@@ -617,8 +617,8 @@ function annotateStep(
     if (s.includes('despite') || s.includes('although') || s.includes('because') || s.includes('wish') || s.includes('bị động') || s.includes('passive') || s.includes('reported') || s.includes('đảo ngữ')) {
       return {
         stepText,
-        ruleUsed: 'Phương pháp "Thế Cấu Trúc" Viết lại câu CV 14084',
-        whyHere: 'Giữ nguyên ý gốc, đổi đúng cặp cấu trúc tương đương (`Although + S+V` ↔ `Despite + N/V-ing`, `Wish` lùi 1 thì) là ăn trọn điểm!',
+        ruleUsed: 'Chuyển đổi Cấu trúc Viết lại câu (CV 14084)',
+        whyHere: 'Giữ nguyên ý gốc, đổi đúng cặp cấu trúc tương đương (`Although + S+V` ↔ `Despite + N/V-ing`, `Wish` lùi 1 thì) để ăn trọn điểm.',
       }
     }
     if (s.includes('dấu hiệu') || s.includes('thì') || s.includes('since') || s.includes('for') || s.includes('yesterday') || s.includes('ago')) {
@@ -666,30 +666,30 @@ function annotateStep(
   if (s.includes('viète') || s.includes('viete') || s.includes('x_1 + x_2') || s.includes('x_1x_2')) {
     return {
       stepText,
-      ruleUsed: 'Hệ thức Viète + Phương pháp Thế',
-      whyHere: 'Biểu diễn toàn bộ biểu thức theo $S = x_1+x_2$ và $P = x_1x_2$ rồi thế thẳng số vào — KHÔNG cần giải nghiệm căn lẻ!',
+      ruleUsed: 'Hệ thức Viète ($S = x_1 + x_2,\\; P = x_1 x_2$)',
+      whyHere: 'Biểu diễn biểu thức theo tổng $S$ và tích $P$ rồi thay số trực tiếp — không cần giải nghiệm căn lẻ.',
     }
   }
-  if (s.includes('thế') || s.includes('thay ') || s.includes('đặt ')) {
+  if (/\b(?:thế\s+(?:vào|ngược|y\s*=|x\s*=|t\s*=|i\s*=)|đặt\s+ẩn\s+phụ|đặt\s+[tu]\s*=)\b/i.test(s)) {
     return {
       stepText,
-      ruleUsed: 'Phương pháp Thế ("Thế cái này bằng cái kia")',
-      whyHere: 'Rút gọn từ 2 ẩn hoặc cụm phức tạp về đúng 1 ẩn duy nhất để giải phương trình trong 1 nốt nhạc.',
+      ruleUsed: 'Đặt ẩn phụ / Thế rút ẩn',
+      whyHere: 'Rút gọn từ 2 ẩn hoặc cụm biểu thức lặp về 1 ẩn duy nhất để giải phương trình nhanh và gọn.',
     }
   }
-  if (s.includes('nhân chéo') || s.includes('tỉ lệ') || s.includes('\\dfrac') || s.includes(' = ')) {
+  if (s.includes('nhân chéo') || s.includes('tỉ lệ') || s.includes('\\dfrac') || s.includes('\\frac')) {
     if (subjectGroup === 'vat_li') {
       return {
         stepText,
-        ruleUsed: 'Công thức gốc + Quy tắc Nhân chéo – Chia ngang',
-        whyHere: 'Giữ nguyên công thức gốc SGK, muốn rút ẩn nào chỉ cần nhân 2 số chéo nhau rồi chia số còn lại — khỏi học vẹt!',
+        ruleUsed: 'Công thức Vật lí & Rút ẩn tỉ lệ',
+        whyHere: 'Từ công thức gốc SGK, rút trực tiếp đại lượng cần tìm bằng tỉ số hoặc nhân chéo – chia ngang.',
       }
     }
     if (subjectGroup === 'hoa_hoc') {
       return {
         stepText,
-        ruleUsed: 'Tính số mol & Nhân chéo tỉ lệ phương trình',
-        whyHere: 'Mọi bài toán Hóa đều quy về số mol $n$, rồi nhân chéo theo hệ số phương trình để tìm chất còn lại.',
+        ruleUsed: 'Tính số mol & Tỉ lệ phương trình',
+        whyHere: 'Quy đổi dữ kiện về số mol $n$, rồi tính theo hệ số cân bằng của phương trình hóa học.',
       }
     }
   }
@@ -725,8 +725,8 @@ function annotateStep(
     if (s.includes('dna') || s.includes('adn') || s.includes('3,4') || s.includes('3.4') || s.includes('nu') || s.includes('liên kết hiđrô') || s.includes('liên kết hydro')) {
       return {
         stepText,
-        ruleUsed: 'Hệ công thức DNA & Phương pháp Thế ($G = H - N$)',
-        whyHere: 'Từ $N = 2A + 2G$ và $H = 2A + 3G$, trừ 2 vế cho nhau ra ngay $G = H - N$ và đổi chiều dài $L = \\frac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$!',
+        ruleUsed: 'Hệ công thức DNA ($G = H - N$)',
+        whyHere: 'Từ $N = 2A + 2G$ và $H = 2A + 3G$, trừ 2 vế ra ngay $G = H - N$ và tính chiều dài $L = \\frac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$.',
       }
     }
     if (s.includes('hoán vị') || s.includes('giao tử') || s.includes('f/2') || s.includes('(1-f)')) {
@@ -760,8 +760,8 @@ function annotateStep(
   }
   return {
     stepText,
-    ruleUsed: 'Biến đổi đại số / Thế số tính toán',
-    whyHere: 'Thay dữ kiện đã có vào công thức vừa lập ở bước trên để rút gọn dần về đáp số.',
+    ruleUsed: 'Biến đổi & Tính toán từng bước',
+    whyHere: 'Thay dữ kiện đã có vào biểu thức vừa lập ở bước trên để rút gọn dần về đáp số.',
   }
 }
 
@@ -769,6 +769,7 @@ export function buildThayHipCoachForProblem(problem: MasterProblem): ThayHipCoac
   const haystack = `${problem.title} ${problem.topicTitle} ${problem.prompt} ${problem.solutionSteps.join(' ')} ${problem.quickTrick}`
   return buildThayHipCoachCore({
     subject: problem.subject,
+    topicLabel: problem.topicTitle,
     prompt: problem.prompt,
     steps: problem.solutionSteps,
     haystack,
@@ -784,6 +785,7 @@ export function buildThayHipCoachForExamQuestion(question: ExamQuestion): ThayHi
   const haystack = `${question.topicTag} ${question.sectionLabel} ${question.promptMd} ${question.solutionMd}`
   return buildThayHipCoachCore({
     subject: undefined,
+    topicLabel: question.topicTag,
     prompt: question.promptMd,
     steps,
     haystack,
@@ -792,12 +794,14 @@ export function buildThayHipCoachForExamQuestion(question: ExamQuestion): ThayHi
 
 function buildThayHipCoachCore(input: {
   subject?: MasterSubject | string
+  topicLabel?: string
   prompt: string
   steps: string[]
   haystack: string
 }): ThayHipCoachGuide {
   const subjectGroup = detectSubjectGroup(input.subject, input.haystack)
   const s = input.haystack.toLowerCase()
+  const solText = input.steps.join(' ').toLowerCase()
   const { summaryItems, unitTrap } = extractSummaryAndUnitTrap(input.prompt, subjectGroup)
   const chemCards = subjectGroup === 'hoa_hoc' ? findMatchingChemCards(input.haystack) : []
 
@@ -810,268 +814,230 @@ function buildThayHipCoachCore(input: {
     if (s.includes('trực tâm') || s.includes('tứ giác nội tiếp') || s.includes('tiếp tuyến') || s.includes('cát tuyến') || s.includes('đường tròn')) {
       painPoint = 'Học sinh đọc đề Hình tròn xong bị "ngợp hình", không biết bắt đầu từ góc nào hoặc không biết kẻ thêm đường phụ nào.'
       methodLabel = 'Tóm tắt GT/KL · Soi Góc Vuông & Đường Phụ'
-      coreRule = 'Cứ thấy 2 góc $90^\\circ$ cùng nhìn 1 đoạn thẳng → chốt ngay **Tứ giác nội tiếp**; thấy tích 2 đoạn thẳng → đổi thành tỉ số để tìm **2 tam giác đồng dạng**; thấy trực tâm $H$ + trung điểm $M$ → phản xạ kẻ đường kính $AK$!'
-      crossOrSubExample = {
-        title: '🔄 Quy tắc Thế & Nhân chéo trong Hình học',
-        formulaFlow: '$\\triangle MAB \\sim \\triangle MCD \\implies \\dfrac{MA}{MC} = \\dfrac{MD}{MB} \\xrightarrow{\\text{Nhân chéo}} MA \\cdot MB = MC \\cdot MD$',
-        explanation: 'Muốn chứng minh đẳng thức tích, ĐỪNG tính độ dài — hãy chia ngược thành tỉ số rồi ghép đỉnh tạo 2 tam giác đồng dạng!',
+      coreRule = 'Thấy 2 góc $90^\\circ$ cùng nhìn 1 đoạn thẳng → chốt ngay **Tứ giác nội tiếp**; thấy tích 2 đoạn thẳng → lập tỉ số tìm **2 tam giác đồng dạng**; thấy trực tâm $H$ + trung điểm $M$ → kẻ đường kính $AK$.'
+      if (s.includes('đồng dạng') || s.includes('\\cdot') || s.includes('tích')) {
+        crossOrSubExample = {
+          title: 'Quy tắc Tỉ số đồng dạng trong Hình học',
+          formulaFlow: '$\\triangle MAB \\sim \\triangle MCD \\implies \\dfrac{MA}{MC} = \\dfrac{MD}{MB} \\implies MA \\cdot MB = MC \\cdot MD$',
+          explanation: 'Muốn chứng minh đẳng thức tích, chia ngược thành tỉ số rồi ghép đỉnh tạo 2 tam giác đồng dạng.',
+        }
       }
     } else if (s.includes('hình trụ') || s.includes('hình nón') || s.includes('hình cầu') || s.includes('thể tích') || s.includes('hình chóp') || s.includes('lăng trụ')) {
       painPoint = 'Hay nhầm đường kính $d$ với bán kính $R$, nhầm đường sinh $l$ với chiều cao $h$, hoặc quên hệ số $\\dfrac{1}{3}$ ở hình nón/hình chóp.'
-      methodLabel = 'Tóm tắt $R, h, l$ · Khớp Công Thức Hình Khối'
-      coreRule = 'Ghi cột tóm tắt 3 thông số $(R, h, l)$ ra giấy trước: khối **có đỉnh nhọn** (chóp, nón) LUÔN có $\\dfrac{1}{3}$, khối **đáy đều** (trụ, lăng trụ) KHÔNG có $\\dfrac{1}{3}$. Thiếu 1 cạnh thì dùng Pytago $l^2 = h^2 + R^2$!'
-      crossOrSubExample = {
-        title: '⚡ Rút ẩn chiều cao / bán kính bằng Nhân chéo – Chia ngang',
-        formulaFlow: '$V_{\\text{nón}} = \\dfrac{1}{3}\\pi R^2 h \\implies h = \\dfrac{3V}{\\pi R^2} \\quad \\text{hoặc} \\quad R = \\sqrt{\\dfrac{3V}{\\pi h}}$',
-        explanation: 'Nhân chéo số $3$ lên tử với $V$, rồi chia ngang cho cụm còn lại đứng cạnh ẩn cần tìm!',
-      }
+      methodLabel = 'Tóm tắt $R, h, l$ · Công thức Hình khối'
+      coreRule = 'Liệt kê đủ 3 thông số $(R, h, l)$ trước: khối **có đỉnh nhọn** (chóp, nón) luôn nhân $\\dfrac{1}{3}$, khối **đáy đều** (trụ, lăng trụ) không có $\\dfrac{1}{3}$. Thiếu 1 cạnh thì dùng Pytago $l^2 = h^2 + R^2$.'
     } else if (s.includes('oxyz') || s.includes('mặt phẳng') || s.includes('mặt cầu') || s.includes('vectơ')) {
-      painPoint = 'Khó tưởng tượng vị trí điểm – đường – mặt trong không gian 3D và hay sai dấu khi lấy tâm mặt cầu / vectơ pháp tuyến.'
-      methodLabel = 'Tọa độ hóa · Thế điểm vào PT mặt/đường'
-      coreRule = 'Chuyển mọi bài toán không gian khó tưởng tượng về đại số: viết phương trình tham số điểm $H(t)$ rồi **thế vào phương trình mặt phẳng** $(P)$ để giải đúng 1 ẩn $t$!'
-      crossOrSubExample = {
-        title: '🔁 Phương pháp Thế điểm $H(t)$ vào mặt phẳng',
-        formulaFlow: '$H(x_0+at;\\, y_0+bt;\\, z_0+ct) \\in (P): Ax+By+Cz+D=0 \\xrightarrow{\\text{Thế } x,y,z} \\text{Tìm ngay } t$',
-        explanation: 'Cứ "thế cái này bằng cái kia" (thế tọa độ tham số vào phương trình mặt phẳng) là tìm ra hình chiếu vuông góc tức thì!',
+      painPoint = 'Khó tưởng tượng vị trí điểm – đường – mặt trong không gian 3D và hay sai dấu khi đọc tâm mặt cầu / vectơ pháp tuyến.'
+      if (s.includes('hình chiếu') || s.includes('giao điểm') || solText.includes('thế') || solText.includes('t =')) {
+        methodLabel = 'Tọa độ hóa Oxyz · Thế tham số $H(t)$'
+        coreRule = 'Viết tọa độ điểm $H(t)$ theo phương trình tham số đường thẳng rồi **thế vào phương trình mặt phẳng** $(P)$ để giải đúng 1 ẩn $t$.'
+        crossOrSubExample = {
+          title: 'Thế điểm tham số vào mặt phẳng',
+          formulaFlow: '$H(x_0+at;\\, y_0+bt;\\, z_0+ct) \\in (P): Ax+By+Cz+D=0 \\implies \\text{Tìm } t$',
+          explanation: 'Thế tọa độ tham số vào phương trình mặt phẳng giúp tìm nhanh giao điểm hoặc hình chiếu vuông góc.',
+        }
+      } else {
+        methodLabel = 'Hình học Không gian Oxyz'
+        coreRule = 'Đọc chuẩn hệ số vectơ pháp tuyến $\\vec{n} = (A; B; C)$, đổi dấu hằng số khi lấy tâm mặt cầu $I(a; b; c)$ hoặc điểm thuộc đường thẳng, và áp đúng công thức khoảng cách / tích vô hướng.'
       }
     } else {
-      painPoint = 'Học sinh hay đọc lướt đề Hình không vẽ hình minh họa, không tóm tắt giả thiết nên không thấy mối liên hệ giữa cạnh và góc.'
-      methodLabel = 'Tóm tắt Hình · Chọn đúng Hệ thức lượng / Đồng dạng'
-      coreRule = 'Tách bài Hình thành 3 bước: **(1)** Vẽ & ký hiệu góc vuông/cạnh bằng nhau → **(2)** Khoanh tam giác vuông/đồng dạng chứa ẩn → **(3)** Lập tỉ số rồi **nhân chéo chia ngang** ra cạnh cần tìm.'
-      crossOrSubExample = {
-        title: '📐 Nhân chéo – Chia ngang trong Tam giác đồng dạng / Lượng giác',
-        formulaFlow: '$\\dfrac{AB}{DE} = \\dfrac{AC}{DF} \\implies AB = \\dfrac{DE \\cdot AC}{DF} \\quad ; \\quad \\tan\\alpha = \\dfrac{\\text{Đối}}{\\text{Kề}} \\implies \\text{Đối} = \\text{Kề} \\cdot \\tan\\alpha$',
-        explanation: 'Muốn tìm 1 cạnh trong tỉ lệ thức: nhân 2 số nằm CHÉO nhau, chia cho số còn lại!',
-      }
+      painPoint = 'Đọc lướt đề Hình không vẽ hình minh họa, không tóm tắt giả thiết nên không thấy mối liên hệ giữa cạnh và góc.'
+      methodLabel = input.topicLabel || 'Tóm tắt Hình · Hệ thức lượng & Đồng dạng'
+      coreRule = 'Tách bài Hình thành 3 bước: **(1)** Vẽ & ký hiệu góc vuông/cạnh bằng nhau → **(2)** Khoanh tam giác vuông/đồng dạng chứa ẩn → **(3)** Áp dụng đúng hệ thức lượng, Pytago hoặc tỉ số đồng dạng.'
     }
   } else if (subjectGroup === 'vat_li') {
-    painPoint = 'Học sinh bị "ngộp" vì tưởng phải học thuộc hàng chục công thức biến đổi Vật lí, hay nhầm phép nhân/chia khi rút ẩn và quên đổi đơn vị.'
-    methodLabel = 'Quy Tắc Nhân Chéo – Chia Ngang & Phương Pháp Thế'
+    painPoint = 'Hay nhầm phép nhân/chia khi rút ẩn từ công thức Vật lí và quên đổi đơn vị chuẩn SI (m, kg, s, K).'
     if (s.includes('điện trở') || s.includes('cường độ') || s.includes('công suất') || s.includes('định luật ôm') || s.includes('mạch')) {
-      coreRule = 'CHỈ CẦN NHỚ 2 CÔNG THỨC GỐC: $I = \\dfrac{U}{R}$ và $P = U\\cdot I$. Muốn tìm đại lượng khác? Dùng **Nhân chéo – Chia ngang** và **Thế $I = \\dfrac{U}{R}$ vào $P = U\\cdot I$** là đẻ ra hết mọi công thức!'
+      methodLabel = 'Định luật Ohm & Quy tắc Nhân chéo – Chia ngang'
+      coreRule = 'Nắm 2 công thức gốc: $I = \\dfrac{U}{R}$ và $P = U\\cdot I$. Rút ẩn bằng nhân chéo – chia ngang; khi thiếu $I$ thì thế $I = \\dfrac{U}{R}$ vào $P$ được $P = \\dfrac{U^2}{R}$.'
       crossOrSubExample = {
-        title: '⚡ Nhân Chéo – Chia Ngang & Thế Công Thức Điện Học',
-        formulaFlow: '$\\dfrac{I}{1} = \\dfrac{U}{R} \\Rightarrow \\begin{cases} U = I \\cdot R \\\\ R = \\dfrac{U}{I} \\end{cases} \\quad ; \\quad \\text{Thế } I = \\dfrac{U}{R} \\text{ vào } P = U\\cdot I \\Rightarrow P = \\dfrac{U^2}{R}$',
-        explanation: 'Đừng học vẹt 5 công thức rời rạc! Viết $\\frac{I}{1} = \\frac{U}{R}$, muốn tìm $U$ nhân chéo $I\\cdot R$; muốn tìm $R$ lấy $U$ chia ngang $I$. Thiếu $I$ thì thế $I = U/R$ vào!',
+        title: 'Công thức Điện học cốt lõi',
+        formulaFlow: '$I = \\dfrac{U}{R} \\implies U = I \\cdot R,\\; R = \\dfrac{U}{I} \\quad ; \\quad P = U \\cdot I = \\dfrac{U^2}{R} = I^2 R$',
+        explanation: 'Viết công thức gốc rồi rút ẩn trực tiếp — không cần học vẹt nhiều biến thể.',
       }
     } else if (s.includes('khí') || s.includes('boyle') || s.includes('piston') || s.includes('xilanh') || s.includes('carnot') || s.includes('nhiệt')) {
-      coreRule = 'Dùng phương trình trạng thái $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ (đẳng quá trình nào thì gạch đại lượng đó đi!) rồi **Nhân chéo – Chia ngang** để rút ẩn. Riêng nhiệt lượng: $Q = m\\cdot c\\cdot \\Delta t$!'
-      crossOrSubExample = {
-        title: '🔥 Nhân Chéo – Chia Ngang trong Nhiệt & Khí Lí Tưởng',
-        formulaFlow: '$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2} \\implies V_2 = \\dfrac{p_1 \\cdot V_1 \\cdot T_2}{T_1 \\cdot p_2} \\quad (\\text{nhớ } T = t^\\circ\\text{C} + 273)$',
-        explanation: 'Nhân hết cụm nằm CHÉO với $V_2$ là $(p_1\\cdot V_1\\cdot T_2)$, rồi chia cho cụm đứng chung phía với $V_2$ là $(T_1\\cdot p_2)$!',
+      methodLabel = 'Nhiệt học & Phương trình Khí lí tưởng'
+      coreRule = 'Dùng phương trình trạng thái $\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2}$ (đẳng quá trình nào thì gạch đại lượng đó đi, luôn đổi $T(\\text{K}) = t(^\\circ\\text{C}) + 273$); với nhiệt lượng dùng $Q = m\\cdot c\\cdot \\Delta t$.'
+      if (s.includes('khí') || s.includes('boyle') || s.includes('charles') || s.includes('đẳng ')) {
+        crossOrSubExample = {
+          title: 'Phương trình trạng thái Khí lí tưởng',
+          formulaFlow: '$\\dfrac{p_1 V_1}{T_1} = \\dfrac{p_2 V_2}{T_2} \\quad (T = t^\\circ\\text{C} + 273)$',
+          explanation: 'Đẳng nhiệt bỏ $T$, đẳng tích bỏ $V$, đẳng áp bỏ $p$ rồi nhân chéo – chia ngang rút ẩn.',
+        }
       }
     } else if (s.includes('sóng') || s.includes('dao động') || s.includes('tần số') || s.includes('chu kì')) {
-      coreRule = 'Nắm chắc 2 công thức gốc: $\\lambda = v\\cdot T$ và $T = \\dfrac{1}{f} = \\dfrac{2\\pi}{\\omega}$. Khi đề cho $f$ (không cho $T$), cứ **thế $T = \\dfrac{1}{f}$** vào $\\lambda = v\\cdot T$ ra ngay $\\lambda = \\dfrac{v}{f}$!'
-      crossOrSubExample = {
-        title: '🌊 Thế công thức & Nhân chéo – Chia ngang Dao động / Sóng',
-        formulaFlow: '$\\lambda = v \\cdot T \\xrightarrow{\\text{Thế } T = \\frac{1}{f}} \\lambda = \\dfrac{v}{f} \\implies f = \\dfrac{v}{\\lambda} \\quad ; \\quad v = \\lambda \\cdot f$',
-        explanation: 'Thấy đề thiếu $T$ mà cho $f$ → thế ngay $T = 1/f$! Sau đó viết $\\frac{\\lambda}{1} = \\frac{v}{f}$ rồi nhân chéo – chia ngang.',
-      }
+      methodLabel = 'Dao động điều hòa & Sóng cơ'
+      coreRule = 'Liên kết 3 đại lượng qua $\\lambda = v\\cdot T = \\dfrac{v}{f}$ và $T = \\dfrac{1}{f} = \\dfrac{2\\pi}{\\omega}$, kiểm tra kỹ đơn vị $\\text{cm}$ / $\\text{m}$ và radian.'
     } else {
-      coreRule = 'Luôn viết công thức gốc dạng phân số $\\dfrac{A}{B} = \\dfrac{C}{D}$. Muốn rút ẩn nào thì **nhân 2 đại lượng nằm chéo nhau, chia cho đại lượng còn lại**. Nếu thiếu 1 đại lượng trung gian, dùng **Phương pháp Thế** từ công thức phụ!'
-      crossOrSubExample = {
-        title: '⚡ Quy tắc Vàng Thầy Hịp: Nhân Chéo – Chia Ngang',
-        formulaFlow: '$\\dfrac{A}{B} = \\dfrac{C}{D} \\implies A = \\dfrac{B \\cdot C}{D} \\quad ; \\quad D = \\dfrac{B \\cdot C}{A}$',
-        explanation: 'Viết mọi công thức 3 chữ (như $v = \\frac{s}{t}$) thành $\\frac{v}{1} = \\frac{s}{t}$ → muốn tìm $s$ nhân chéo $v\\cdot t$, muốn tìm $t$ lấy $1\\cdot s$ chia $v$!',
-      }
+      methodLabel = input.topicLabel || 'Bóc dữ kiện chuẩn SI & Công thức Vật lí'
+      coreRule = 'Đổi toàn bộ dữ kiện về đơn vị chuẩn SI trước khi thay vào công thức gốc; dùng nhân chéo – chia ngang khi cần rút ẩn.'
     }
   } else if (subjectGroup === 'hoa_hoc') {
-    painPoint = 'Học sinh sợ Hóa nhất ở 2 chỗ: không nhớ **tên IUPAC & cách đọc**, nhìn tên không viết được **CTPT / CTCT**, và lúng túng không biết bắt đầu tính mol từ đâu.'
-    methodLabel = 'Giải Phẫu Tên IUPAC · CTPT / CTCT & Nhân Chéo Mol'
-    coreRule = 'Mẹo nhớ 10 gốc mạch Carbon: **"Mẹ Em Phải Bón Phân Hóa Học Ở Ngoài Đồng"** ($1\\text{C}$ Meth → $10\\text{C}$ Dec) + soi **đuôi nhóm chức** (`-ane/-ene/-ol/-al/-oic acid/-oate`). Khi tính toán: đổi hết ra số mol $n$, đặt lên phương trình rồi **Nhân chéo – Chia ngang**!'
-    crossOrSubExample = {
-      title: '🧪 Nhân Chéo – Chia Ngang trên Phương Trình Hóa Học',
-      formulaFlow: '$aA + bB \\to cC \\implies \\dfrac{n_A}{a} = \\dfrac{n_B}{b} = \\dfrac{n_C}{c} \\implies n_B = \\dfrac{n_A \\cdot b}{a}$',
-      explanation: 'Đặt số mol đã biết ngay dưới chất $A$: muốn tìm mol chất $B$ chỉ cần **nhân chéo hệ số $b$, chia ngang hệ số $a$**!',
+    painPoint = 'Hay nhầm tên gọi IUPAC, viết sai CTPT/CTCT hoặc quên cân bằng hệ số phương trình trước khi tính mol.'
+    methodLabel = input.topicLabel || 'Quy về số mol & Bảo toàn Hóa học'
+    coreRule = 'Đổi dữ kiện ra số mol $n$, xác định đúng bản chất phản ứng / nhóm chức rồi áp dụng tỉ lệ phương trình hoặc định luật Bảo toàn (khối lượng, mol e, nguyên tố).'
+    if (s.includes('mol') || s.includes('gam') || s.includes('hiệu suất') || s.includes('chuẩn độ')) {
+      crossOrSubExample = {
+        title: 'Tỉ lệ mol trên Phương trình Hóa học',
+        formulaFlow: '$aA + bB \\to cC \\implies \\dfrac{n_A}{a} = \\dfrac{n_B}{b} = \\dfrac{n_C}{c}$',
+        explanation: 'Đặt số mol đã biết dưới chất $A$, nhân chéo hệ số $b$ chia ngang hệ số $a$ để tìm $n_B$.',
+      }
     }
   } else if (subjectGroup === 'toan_dai') {
-    if (s.includes('viète') || s.includes('viete') || s.includes('parabol') || s.includes('hoành độ giao điểm')) {
-      painPoint = 'Học sinh hay cố giải ra nghiệm căn lẻ xấu xí thay vì dùng Viète, hoặc bí khi gặp biểu thức bất đối xứng kiểu $x_1^2 + bx_2$.'
-      methodLabel = 'Phương Pháp Thế ("Thế cái này bằng cái kia") + Viète'
-      coreRule = 'Gặp giao điểm $(P)$ và $(d)$ → **thế $y$ của $(d)$ bằng $y$ của $(P)$** để khử $y$. Gặp bậc cao $x_1^2$ → rút $x_1^2 = -bx_1 - c$ từ PT gốc rồi **thế vào** biểu thức để hạ bậc về $S = x_1+x_2, P = x_1x_2$!'
+    if (s.includes('viète') || s.includes('viete') || s.includes('x_1 + x_2') || s.includes('x_1x_2')) {
+      painPoint = 'Hay cố giải nghiệm căn lẻ thay vì dùng hệ thức Viète, hoặc quên kiểm tra điều kiện $\\Delta \\ge 0$ (hoặc $ac < 0$).'
+      methodLabel = 'Hệ thức Viète & Biến đổi theo $S, P$'
+      coreRule = 'Kiểm tra điều kiện có 2 nghiệm trước, viết $S = x_1 + x_2 = -\\dfrac{b}{a}$, $P = x_1 x_2 = \\dfrac{c}{a}$, rồi biến đổi biểu thức về $S, P$ (nếu gặp $x_1^2$ bất đối xứng thì hạ bậc từ phương trình gốc).'
       crossOrSubExample = {
-        title: '🔁 Tư duy "Thế cái này bằng cái kia" (Hạ bậc Viète)',
-        formulaFlow: '$x_1^2 + bx_1 + c = 0 \\implies x_1^2 = -bx_1 - c \\xrightarrow{\\text{Thế vào đề}} \\text{Gom về } S = x_1+x_2,\\; P = x_1x_2$',
-        explanation: 'Bất cứ khi nào thấy $x_1^2$ hay $x_1^3$ đứng lẻ loi, cứ lấy phương trình đề cho để "thế bậc cao bằng bậc 1"!',
+        title: 'Hệ thức Viète chuẩn',
+        formulaFlow: '$S = x_1 + x_2 = -\\dfrac{b}{a},\\; P = x_1 x_2 = \\dfrac{c}{a} \\quad ; \\quad x_1^2 + x_2^2 = S^2 - 2P$',
+        explanation: 'Đưa biểu thức về $S$ và $P$ giúp tính chính xác trong 2 dòng mà không cần giải nghiệm lẻ.',
       }
-    } else if (s.includes('hệ phương trình') || s.includes('giảm giá') || s.includes('khuyến mãi') || s.includes('năng suất') || s.includes('chuyển động') || s.includes('thực tế')) {
-      painPoint = 'Đọc bài Toán thực tế nhiều chữ dễ bị loạn dữ kiện, đặt 2 ẩn xong không biết cách khử để giải nhanh.'
-      methodLabel = 'Tóm tắt Bảng Dữ Kiện · Phương Pháp Thế Rút Ẩn'
-      coreRule = 'Đặt ẩn ngắn gọn ($x, y$), lập 2 phương trình từ 2 câu dữ kiện trong đề, rồi **rút $y$ theo $x$ từ phương trình dễ nhất thế vào phương trình còn lại**!'
+    } else if (
+      s.includes('ghép trục') ||
+      s.includes('ẩn phụ') ||
+      s.includes('hàm hợp') ||
+      /\bđặt\s+[tu]\s*=/i.test(solText)
+    ) {
+      painPoint = 'Khi đặt ẩn phụ $t = u(x)$ rất dễ quên tìm miền giá trị (điều kiện kẹp) của $t$ hoặc đếm sót nghiệm khi đổi ngược về $x$.'
+      methodLabel = 'Đặt Ẩn Phụ ($t = u(x)$) / Ghép Trục'
+      coreRule = 'Đặt $t = u(x)$ để đưa hàm/phương trình phức tạp về ẩn $t$ quen thuộc, **bắt buộc ghi rõ miền giá trị của $t$** rồi đối chiếu lại số nghiệm $x$ tương ứng.'
       crossOrSubExample = {
-        title: '🔁 Phương pháp Thế khử ẩn trong Hệ PT & Toán thực tế',
-        formulaFlow: '$\\begin{cases} x + y = S \\\\ a x + b y = T \\end{cases} \\xrightarrow{\\text{Rút } y = S - x \\text{ thế vào (2)}} a x + b(S - x) = T$',
-        explanation: 'Thế $y$ bằng $(S - x)$ biến ngay bài 2 ẩn thành phương trình bậc nhất 1 ẩn siêu dễ giải!',
+        title: 'Đặt ẩn phụ kẹp điều kiện',
+        formulaFlow: '$t = u(x) \\implies \\text{Xác định miền của } t \\implies \\text{Giải theo } t \\implies \\text{Tìm ngược } x$',
+        explanation: 'Luôn kiểm tra mỗi giá trị $t$ sinh ra bao nhiêu nghiệm $x$ (ví dụ $x^2 - 2x = t$ có 2 nghiệm $x$ khi $t > -1$).',
       }
-    } else if (s.includes('đạo hàm') || s.includes('cực trị') || s.includes('đồng biến') || s.includes('nghịch biến') || s.includes('gtln') || s.includes('tích phân') || s.includes('log')) {
-      painPoint = 'Hay nhầm dấu đạo hàm hàm hợp $u\'(x)$, quên điều kiện xác định của $\\log_a(u)$ ($u > 0$), hoặc ngại tính tay hàm phức tạp.'
-      methodLabel = 'Đặt Ẩn Phụ (Thế cụm phức tạp = $t$) & Xét Dấu'
-      coreRule = 'Thấy biểu thức lặp đi lặp lại (như $2^x$, $\\log_2 x$, $f(x^2-2x)$) → **đặt ẩn phụ $t$ (thế cụm to bằng $t$)** và nhớ kẹp điều kiện của $t$ ngay bên cạnh!'
-      crossOrSubExample = {
-        title: '🔁 Đặt ẩn phụ — Thế cụm phức tạp bằng $t$',
-        formulaFlow: '$t = u(x) \\implies \\text{Thế toàn bộ } u(x) \\text{ bằng } t \\;(\\text{nhớ điều kiện của } t!)$',
-        explanation: 'Thay vì ôm cả cụm to cồng kềnh, thế nó bằng 1 chữ $t$ duy nhất để đưa về bậc 2/bậc 3 quen thuộc.',
-      }
+    } else if (s.includes('gtln') || s.includes('gtnn') || s.includes('giá trị lớn nhất') || s.includes('giá trị nhỏ nhất')) {
+      painPoint = 'Quên kiểm tra nghiệm của $f\'(x) = 0$ có thuộc đoạn $[a; b]$ hay không, hoặc quên tính giá trị tại hai đầu mút $f(a), f(b)$.'
+      methodLabel = 'Tìm GTLN – GTNN (Đạo hàm & Đầu mút)'
+      coreRule = 'Tính $f\'(x) = 0$, chỉ giữ các nghiệm $x_i \\in (a; b)$, sau đó so sánh tất cả giá trị $f(a), f(b), f(x_i)$ để chốt ngay $\\max$ và $\\min$.'
+    } else if (s.includes('tiệm cận')) {
+      painPoint = 'Nhầm tiệm cận đứng ($x = x_0$ làm mẫu $= 0$ và không bị triệt tiêu bởi tử) với tiệm cận ngang ($y = \\lim_{x\\to\\pm\\infty} f(x)$).'
+      methodLabel = 'Xác định Tiệm cận Đứng & Tiệm cận Ngang'
+      coreRule = 'TCĐ: nghiệm mẫu KHÔNG là nghiệm tử (hoặc bậc ở mẫu lớn hơn tử); TCN: xét giới hạn $\\lim_{x\\to\\pm\\infty} f(x)$ theo tỉ số hệ số bậc cao nhất.'
+    } else if (s.includes('cực trị') || s.includes('cực đại') || s.includes('cực tiểu') || s.includes('đồng biến') || s.includes('nghịch biến') || s.includes('đạo hàm') || s.includes('biến thiên')) {
+      painPoint = 'Hay nhầm giữa **điểm cực trị** ($x_{CĐ}, x_{CT}$) với **giá trị cực trị** ($y_{CĐ}, y_{CT}$), hoặc tính nhầm nghiệm kép (bội chẵn) làm điểm cực trị.'
+      methodLabel = 'Khảo sát Đạo hàm $y\' = 0$ & Xét Dấu'
+      coreRule = 'Tính đạo hàm $y\'$, giải $y\' = 0$ và lập Bảng biến thiên xét dấu $y\'$. Chỉ những nghiệm **bội lẻ** mà $y\'$ đổi dấu (từ $+$ sang $-$ là CĐ, từ $-$ sang $+$ là CT) mới là điểm cực trị!'
+    } else if (s.includes('tích phân') || s.includes('nguyên hàm') || s.includes('\\int')) {
+      painPoint = 'Hay sai dấu nguyên hàm lượng giác ($\\int \\sin x\\,dx = -\\cos x$) hoặc quên chia cho hệ số $a$ trong nguyên hàm bậc nhất $f(ax + b)$.'
+      methodLabel = 'Nguyên hàm & Tích phân xác định'
+      coreRule = 'Tìm nguyên hàm $F(x)$ đúng bảng công thức chuẩn rồi tính $I = F(b) - F(a)$ (với diện tích hình phẳng nhớ giữ trị tuyệt đối $|f(x) - g(x)|$).'
+    } else if (s.includes('log') || s.includes('lôgarit') || s.includes('mũ') || s.includes('ln ')) {
+      painPoint = 'Quên điều kiện xác định của logarit ($u(x) > 0$) hoặc quên **đổi chiều bất phương trình** khi cơ số $0 < a < 1$.'
+      methodLabel = 'Phương trình & BPT Mũ – Logarit'
+      coreRule = 'Bước 1 luôn chốt ĐKXĐ ($u > 0$); Bước 2 đưa về cùng cơ số hoặc mũ hóa hai vế (nhớ: cơ số $a > 1$ giữ chiều BPT, $0 < a < 1$ **đảo chiều** BPT!).'
+    } else if (s.includes('hệ phương trình') || (solText.includes('thế') && (s.includes('x + y') || s.includes('hai ẩn')))) {
+      painPoint = 'Đọc bài Toán thực tế nhiều chữ dễ bị loạn dữ kiện, lập sai phương trình hoặc giải hệ bị nhầm dấu.'
+      methodLabel = 'Lập Hệ Phương Trình & Khử Ẩn'
+      coreRule = 'Đặt ẩn ngắn gọn ($x, y$) kèm điều kiện, lập 2 phương trình từ 2 dữ kiện đề bài rồi giải bằng phương pháp thế hoặc cộng đại số.'
+    } else if (s.includes('xác suất') || s.includes('bayes') || s.includes('tổ hợp') || s.includes('thống kê') || s.includes('tứ phân vị')) {
+      painPoint = 'Nhầm giữa chỉnh hợp $A_n^k$ (có thứ tự) với tổ hợp $C_n^k$ (không thứ tự), hoặc quên phân nhánh đúng trong xác suất có điều kiện.'
+      methodLabel = input.topicLabel || 'Tổ hợp, Xác suất & Thống kê'
+      coreRule = 'Xác định rõ không gian mẫu $n(\\Omega)$, đếm biến cố thuận lợi $n(A)$ (hoặc vẽ sơ đồ cây nhánh xác suất cho bài Bayes) rồi tính $P(A) = \\dfrac{n(A)}{n(\\Omega)}$.'
+    } else if (s.includes('cấp số cộng') || s.includes('cấp số nhân')) {
+      painPoint = 'Nhầm số mũ $(n - 1)$ với $n$ trong công thức số hạng tổng quát $u_n$.'
+      methodLabel = s.includes('cấp số cộng') ? 'Cấp số cộng ($u_n = u_1 + (n-1)d$)' : 'Cấp số nhân ($u_n = u_1 \\cdot q^{n-1}$)'
+      coreRule = 'Thay trực tiếp các dữ kiện $u_1, d$ (hoặc $q$) vào công thức số hạng tổng quát $u_n$ và công thức tổng $S_n$.'
     } else if (s.includes('tổng') && (s.includes('hiệu') || s.includes('tỉ số') || s.includes('gấp'))) {
       painPoint = 'Học sinh Tiểu học hay cộng nhầm số lớn/số bé hoặc quên tính "Tổng số phần bằng nhau" trước khi chia.'
-      methodLabel = 'Sơ Đồ Đoạn Thẳng & Rút Về 1 Phần (Tiểu Học)'
-      coreRule = 'Vẽ sơ đồ đoạn thẳng ngay: **Tổng – Hiệu** thì Số lớn $= (\\text{Tổng} + \\text{Hiệu}) : 2$; **Tổng – Tỉ** thì tìm **Tổng số phần** trước, chia ra giá trị 1 phần rồi nhân lên!'
+      methodLabel = 'Sơ Đồ Đoạn Thẳng & Rút Về 1 Phần'
+      coreRule = 'Vẽ sơ đồ đoạn thẳng: **Tổng – Hiệu** thì Số lớn $= (\\text{Tổng} + \\text{Hiệu}) : 2$; **Tổng – Tỉ** thì tìm **Tổng số phần** trước, chia ra giá trị 1 phần rồi nhân lên.'
       crossOrSubExample = {
-        title: '📏 Công thức Vàng Toán Tiểu Học Thầy Hịp',
-        formulaFlow: '$\\text{Số lớn} = \\dfrac{\\text{Tổng} + \\text{Hiệu}}{2} \\quad ; \\quad \\text{Giá trị 1 phần} = \\dfrac{\\text{Tổng}}{\\text{Tổng số phần}}$',
-        explanation: 'Tìm được giá trị 1 phần xong, muốn tìm số nào chỉ cần lấy giá trị 1 phần nhân với số phần của nó!',
+        title: 'Công thức Tổng – Hiệu & Tổng – Tỉ',
+        formulaFlow: '$\\text{Số lớn} = \\dfrac{\\text{Tổng} + \\text{Hiệu}}{2} \\quad ; \\quad \\text{1 phần} = \\dfrac{\\text{Tổng}}{\\text{Tổng số phần}}$',
+        explanation: 'Tìm giá trị 1 phần xong, nhân với số phần của đại lượng cần tìm.',
       }
     } else if (s.includes('tìm x') || s.includes('tìm $x$')) {
-      painPoint = 'Học sinh hay nhầm phép tính ngược khi $x$ đứng SAU dấu trừ (`a - x = b`) hoặc SAU dấu chia (`a : x = b`).'
+      painPoint = 'Hay nhầm phép tính ngược khi $x$ đứng SAU dấu trừ (`a - x = b`) hoặc SAU dấu chia (`a : x = b`).'
       methodLabel = 'Quy Tắc "Ngược Phép Tính" Tìm $x$'
-      coreRule = 'Nhớ thần chú Thầy Hịp: **Chuyển vế đổi dấu** (`+` ↔ `-`, `×` ↔ `:`), RIÊNG khi $x$ đứng **SAU dấu trừ hoặc dấu chia** thì giữ nguyên phép trừ/chia lấy số đầu trừ/chia kết quả!'
+      coreRule = 'Chuyển vế đổi dấu (`+` ↔ `-`, `×` ↔ `:`); riêng khi $x$ là số trừ hoặc số chia thì giữ nguyên phép trừ/chia lấy số đầu trừ/chia kết quả.'
       crossOrSubExample = {
-        title: '🔄 Thần chú Tìm $x$ Không Bao Giờ Nhầm',
+        title: 'Quy tắc Tìm $x$ chính xác',
         formulaFlow: '$a - x = b \\implies x = a - b \\quad ; \\quad a : x = b \\implies x = a : b$',
-        explanation: 'Đừng bao giờ cộng hay nhân khi $x$ là số trừ hoặc số chia — thử thay $x$ ngược lại vào đề kiểm tra trong 2 giây!',
+        explanation: 'Thử thay ngược giá trị $x$ vừa tìm vào đề bài để kiểm tra lại trong 2 giây.',
       }
     } else {
-      painPoint = 'Học sinh hay biến đổi dài dòng, quên điều kiện xác định hoặc dễ sai dấu khi chuyển vế.'
-      methodLabel = 'Tóm tắt Đề · Thế Ẩn & Quy Tắc Nhân Chéo'
-      coreRule = 'Kiểm tra điều kiện xác định trước → rút gọn / **thế đại lượng đã biết vào ẩn cần tìm** → nếu là phương trình phân thức thì quy đồng hoặc **nhân chéo** để khử mẫu.'
-      crossOrSubExample = {
-        title: '⚡ Quy tắc Nhân chéo & Thế gọn',
-        formulaFlow: '$\\dfrac{A}{B} = \\dfrac{C}{D} \\iff A \\cdot D = B \\cdot C \\quad (B, D \\neq 0)$',
-        explanation: 'Nhân chéo giúp phá phân số ngay lập tức, nhưng NHỚ đặt điều kiện mẫu khác $0$ trước khi kết luận!',
-      }
+      painPoint = 'Dễ sai dấu khi biến đổi hoặc quên kiểm tra điều kiện xác định trước khi kết luận.'
+      methodLabel = input.topicLabel || 'Phân tích & Giải từng bước'
+      coreRule = 'Bám sát dữ kiện đề bài, kiểm tra điều kiện xác định (nếu có), thực hiện biến đổi từng bước rõ ràng và soát lại đáp số cuối cùng.'
     }
   } else if (subjectGroup === 'sinh_hoc') {
     if (s.includes('dna') || s.includes('adn') || s.includes('rna') || s.includes('arn') || s.includes('nucl') || s.includes('liên kết hydro') || s.includes('liên kết hiđrô') || s.includes('3,4')) {
-      painPoint = 'Học sinh hay loạn cả chục công thức DNA/RNA, quên chia đôi $N/2$ khi tính chiều dài $L$ và nhầm đơn vị $\\text{\\AA}$ với $\\mu\\text{m}$.'
-      methodLabel = 'Nhân Chéo – Chia Ngang & Thế Công Thức DNA'
-      coreRule = 'CHỈ NHỚ 3 GỐC: $N = 2A + 2G$, $H = 2A + 3G$, $L = \\dfrac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$. Thấy đề cho cả $N$ và $H$ → trừ 2 phương trình ra ngay $G = H - N$, rồi thế ngược ra $A = \\dfrac{N}{2} - G$!'
+      painPoint = 'Hay loạn công thức DNA/RNA, quên chia đôi $N/2$ khi tính chiều dài $L$ và nhầm đơn vị $\\text{\\AA}$ với $\\mu\\text{m}$.'
+      methodLabel = 'Hệ công thức DNA / RNA'
+      coreRule = 'Nắm 3 công thức gốc: $N = 2A + 2G$, $H = 2A + 3G$, $L = \\dfrac{N}{2}\\cdot 3{,}4\\,\\text{\\AA}$. Khi biết $N$ và $H$, trừ 2 phương trình ra ngay $G = H - N$.'
       crossOrSubExample = {
-        title: '🧬 Mẹo Thế & Nhân Chéo DNA 3 Giây Thầy Hịp',
-        formulaFlow: '$\\begin{cases} N = 2A + 2G \\\\ H = 2A + 3G \\end{cases} \\xrightarrow{\\text{Trừ 2 vế}} G = H - N \\quad ; \\quad L = \\dfrac{N}{2} \\cdot 3{,}4 \\implies N = \\dfrac{2L}{3{,}4}$',
-        explanation: 'Muốn tìm tổng số Nu ($N$) từ chiều dài $L$: nhân chéo $2\\cdot L$ rồi chia ngang $3{,}4$ — không cần thuộc vẹt công thức suy ra!',
+        title: 'Hệ công thức DNA cốt lõi',
+        formulaFlow: '$N = 2A + 2G,\\; H = 2A + 3G \\implies G = H - N \\quad ; \\quad L = \\dfrac{N}{2} \\cdot 3{,}4\\,\\text{\\AA}$',
+        explanation: 'Chỉ cần 3 công thức gốc để suy ra toàn bộ số lượng Nu, liên kết Hydrogen và chiều dài gen.',
       }
     } else if (s.includes('hoán vị') || s.includes('liên kết gen') || s.includes('liên kết gene')) {
-      painPoint = 'Học sinh cực hay quên chia đôi tần số hoán vị $f$ (lấy thẳng $f$ làm tỉ lệ giao tử thay vì $f/2$) hoặc nhầm giao tử liên kết với hoán vị.'
+      painPoint = 'Hay quên chia đôi tần số hoán vị $f$ (lấy thẳng $f$ thay vì $f/2$) hoặc nhầm giao tử liên kết với hoán vị.'
       methodLabel = 'Tách 2 Nhóm Giao Tử · Công Thức $f/2$'
-      coreRule = 'Kiểu gen dị hợp 2 cặp có hoán vị tần số $f$: mỗi **giao tử hoán vị** chiếm $\\dfrac{f}{2}$, mỗi **giao tử liên kết** chiếm $\\dfrac{1-f}{2} = 0{,}5 - \\dfrac{f}{2}$!'
+      coreRule = 'Kiểu gen dị hợp 2 cặp có hoán vị tần số $f$: mỗi **giao tử hoán vị** chiếm $\\dfrac{f}{2}$, mỗi **giao tử liên kết** chiếm $\\dfrac{1-f}{2} = 0{,}5 - \\dfrac{f}{2}$.'
       crossOrSubExample = {
-        title: '🧬 Khung Tính Giao Tử Hoán Vị Chuẩn 100%',
+        title: 'Công thức Giao tử Hoán vị',
         formulaFlow: '$\\text{GT hoán vị} = \\dfrac{f}{2} \\quad ; \\quad \\text{GT liên kết} = \\dfrac{1 - f}{2} \\quad (f \\le 50\\%)$',
-        explanation: 'Ví dụ $f = 20\\%$: giao tử hoán vị $= 10\\%$ mỗi loại, giao tử liên kết $= 40\\%$ mỗi loại (cộng 4 loại luôn bằng $100\\%$!).',
+        explanation: 'Cộng đủ 4 loại giao tử luôn bằng $100\\%$.',
       }
     } else if (s.includes('quần thể') || s.includes('hardy') || s.includes('cân bằng di truyền')) {
       painPoint = 'Tính sai tần số alen $p, q$ khi quần thể chưa cân bằng hoặc quên lấy căn bậc 2 từ kiểu hình lặn $q^2$.'
-      methodLabel = 'Phương Pháp Thế Hardy–Weinberg ($q = \\sqrt{aa}$)'
-      coreRule = 'Quần thể cân bằng $p^2 AA + 2pq Aa + q^2 aa = 1$: LUÔN tìm $q$ từ tỉ lệ kiểu hình lặn $q = \\sqrt{\\text{tỉ lệ } aa}$ trước, rồi **thế $p = 1 - q$** để tính tất cả các kiểu gen còn lại!'
+      methodLabel = 'Cân bằng Di truyền Hardy–Weinberg'
+      coreRule = 'Với quần thể cân bằng $p^2 AA + 2pq Aa + q^2 aa = 1$: luôn tính $q = \\sqrt{\\text{tỉ lệ } aa}$ trước, rồi suy ra $p = 1 - q$ và $Aa = 2pq$.'
       crossOrSubExample = {
-        title: '🧬 Bước Thế Tần Số Alen Quần Thể',
-        formulaFlow: '$q^2 = \\text{tỉ lệ } aa \\implies q = \\sqrt{\\text{tỉ lệ } aa} \\xrightarrow{\\text{Thế } p = 1-q} Aa = 2pq$',
-        explanation: 'Chỉ cần tính đúng $q$ là tự động mở khóa toàn bộ bảng thành phần kiểu gen của quần thể!',
+        title: 'Công thức Hardy–Weinberg',
+        formulaFlow: '$q = \\sqrt{\\text{tỉ lệ } aa} \\implies p = 1 - q \\implies Aa = 2pq$',
+        explanation: 'Tính đúng $q$ từ tỉ lệ kiểu hình lặn sẽ mở khóa toàn bộ cấu trúc di truyền quần thể.',
       }
     } else if (s.includes('nguyên phân') || s.includes('giảm phân') || s.includes('tế bào con')) {
       painPoint = 'Hay nhầm số tế bào con tạo ra ($2^k$) với số NST môi trường cung cấp ($2^k - 1$).'
-      methodLabel = 'Công Thức Lũy Thừa $2^k$ & Tỉ Lệ Giao Tử'
-      coreRule = 'Qua $k$ lần nguyên phân: số tế bào con $= a \\cdot 2^k$, số NST môi trường cung cấp $= a \\cdot 2n \\cdot (2^k - 1)$ (trừ đi 1 tế bào gốc ban đầu!).'
-      crossOrSubExample = {
-        title: '🧬 Phân Biệt $2^k$ và $(2^k - 1)$ Trong 2 Giây',
-        formulaFlow: '$\\text{Tổng TB con} = a\\cdot 2^k \\quad ; \\quad \\text{NST môi trường cấp} = a\\cdot 2n\\cdot (2^k - 1)$',
-        explanation: 'Tế bào mẹ ban đầu đã có sẵn $2n$ NST rồi nên môi trường chỉ phải cấp thêm phần mới là $(2^k - 1)$!',
-      }
+      methodLabel = 'Công Thức Lũy Thừa $2^k$ Nguyên Phân / Giảm Phân'
+      coreRule = 'Qua $k$ lần nguyên phân: số tế bào con $= a \\cdot 2^k$, số NST môi trường cung cấp $= a \\cdot 2n \\cdot (2^k - 1)$.'
     } else {
       painPoint = 'Hay nhầm xác suất có điều kiện trong phả hệ ($2/3\\,Aa$ thay vì $1/2$) và vẽ khung Punnett 16 ô quá chậm.'
-      methodLabel = 'Tách Cặp Độc Lập · Phả Hệ $2/3\\,Aa$'
-      coreRule = 'Tách từng cặp tính trạng ra tính riêng rồi **nhân kết quả lại**; với phả hệ: bố mẹ bình thường sinh con bệnh $\\Rightarrow$ bệnh do **gen lặn** ($Aa \\times Aa$), người con bình thường có xác suất mang gen bệnh là $\\dfrac{2}{3}$!'
-      crossOrSubExample = {
-        title: '🧬 Quy Tắc Phả Hệ & Nhân Xác Suất Độc Lập',
-        formulaFlow: '$Aa \\times Aa \\to 1AA : 2Aa : 1aa \\implies P(\\text{con BT là } Aa) = \\dfrac{2}{3} \\implies P(aa) = P(Aa)_{\\text{bố}} \\cdot P(Aa)_{\\text{mẹ}} \\cdot \\dfrac{1}{4}$',
-        explanation: 'Đã loại bỏ khả năng $aa$ (vì người đó bình thường), nên chỉ còn 3 phần $(1AA + 2Aa)$ → xác suất mang gen bệnh PHẢI là $\\frac{2}{3}$!',
-      }
+      methodLabel = input.topicLabel || 'Quy luật Di truyền & Phả hệ'
+      coreRule = 'Tách riêng từng cặp tính trạng rồi nhân xác suất; với phả hệ bệnh lặn ($Aa \\times Aa$), người con bình thường có xác suất mang gen bệnh là $\\dfrac{2}{3}$.'
     }
   } else if (subjectGroup === 'van') {
     if (s.includes('tu từ') || s.includes('so sánh') || s.includes('nhân hóa') || s.includes('ẩn dụ') || s.includes('hoán dụ') || s.includes('điệp') || s.includes('liệt kê')) {
-      painPoint = 'Học sinh hay gọi đúng tên biện pháp tu từ nhưng viết cụt lủn 1 dòng → mất ngay 0,5đ–0,75đ theo barem Sở GD-ĐT TP.HCM!'
-      methodLabel = 'Khung Barem 3 Ý Ăn Trọn 1,0đ Tu Từ'
-      coreRule = 'Mọi câu phân tích biện pháp tu từ PHẢI đủ 3 gạch đầu dòng: **(1)** Gọi tên + trích nguyên văn từ ngữ → **(2)** Tác dụng nghệ thuật (gợi hình, tạo nhịp điệu, nhấn mạnh) → **(3)** Tác dụng nội dung & tình cảm tác giả.'
-      crossOrSubExample = {
-        title: '✍️ Công Thức 3 Gạch Đầu Dòng Ăn Trọn Điểm Đọc Hiểu',
-        formulaFlow: 'Ý 1 (0,25đ): Gọi tên + Trích dẫn  →  Ý 2 (0,25đ): Nghệ thuật  →  Ý 3 (0,5đ): Nội dung & Thông điệp',
-        explanation: 'Thiếu 1 trong 3 ý là bị trừ điểm ngay; trình bày rõ 3 gạch đầu dòng giúp giám khảo chấm trọn 100% điểm tức thì!',
-      }
+      painPoint = 'Gọi đúng tên biện pháp tu từ nhưng viết cụt lủn 1 dòng nên bị trừ nửa số điểm theo barem TP.HCM.'
+      methodLabel = 'Barem 3 Ý Biện Pháp Tu Từ'
+      coreRule = 'Đủ 3 gạch đầu dòng: **(1)** Gọi tên + trích nguyên văn từ ngữ → **(2)** Tác dụng nghệ thuật (gợi hình, tạo nhịp điệu) → **(3)** Tác dụng nội dung & tình cảm tác giả.'
     } else if (s.includes('nghị luận xã hội') || s.includes('nlxh') || s.includes('600 chữ') || s.includes('200 chữ') || s.includes('giải pháp') || s.includes('đoạn văn')) {
-      painPoint = 'Viết dài dòng nhưng thiếu chiều sâu, sáo rỗng, hoặc quên đề xuất **giải pháp cụ thể** (trọng tâm đề Tuyển sinh 10 TP.HCM 2027!).'
+      painPoint = 'Viết chung chung thiếu dẫn chứng thật hoặc quên giải pháp cụ thể (trọng tâm đề TP.HCM).'
       methodLabel = 'Khung 4 Bước P-A-S-R Chuẩn TP.HCM'
-      coreRule = 'Bám đúng khung **P-A-S-R**: **P** (Thực trạng ngắn 2–3 câu) → **A** (Nguyên nhân chủ quan & khách quan) → **S** (Giải pháp 3 tầng: Cá nhân – Gia đình/Nhà trường – Xã hội) → **R** (Liên hệ hành động bản thân + dẫn chứng thật).'
-      crossOrSubExample = {
-        title: '✍️ Công Thức Viết NLXH Band 8.5–9.5 (P-A-S-R)',
-        formulaFlow: 'P (Thực trạng) → A (Nguyên nhân) → S (Giải pháp 3 tầng + Dẫn chứng) → R (Bài học bản thân)',
-        explanation: 'Dành 50% dung lượng cho phần S (Giải pháp cụ thể + 1–2 dẫn chứng thực tế TP.HCM/Việt Nam) để bứt phá điểm sáng tạo!',
-      }
+      coreRule = 'Triển khai đúng khung **P-A-S-R**: **P** (Thực trạng) → **A** (Nguyên nhân) → **S** (Giải pháp 3 tầng + Dẫn chứng thật) → **R** (Liên hệ bản thân).'
     } else if (s.includes('danh từ') || s.includes('động từ') || s.includes('tính từ') || s.includes('chủ ngữ') || s.includes('vị ngữ') || s.includes('trạng ngữ') || s.includes('chính tả') || s.includes('từ láy') || s.includes('câu ghép')) {
-      painPoint = 'Học sinh Tiểu học & THCS hay nhầm giữa Trạng ngữ với Chủ ngữ, nhầm Từ láy với Từ ghép, hoặc nhầm Động từ với Tính từ.'
-      methodLabel = 'Mẹo Đặt Câu Hỏi Soi Từ Loại & Thành Phần Câu'
-      coreRule = 'Dùng phép thử 3 giây: Thêm `"rất/quá"` trước từ hợp nghĩa → **Tính từ**; thêm `"đang/sẽ/hãy"` hợp nghĩa → **Động từ**; thêm `"cái/con/những"` hợp nghĩa → **Danh từ**! Tách Trạng ngữ bằng dấu phẩy và câu hỏi *"Khi nào / Ở đâu / Vì sao?"*.'
-      crossOrSubExample = {
-        title: '📖 Phép Thử 3 Giây Phân Biệt Từ Loại Tiếng Việt',
-        formulaFlow: '`những/các + [Từ]` = Danh từ  |  `đang/hãy + [Từ]` = Động từ  |  `rất/quá + [Từ]` = Tính từ',
-        explanation: 'Thử ghép 1 từ khóa vào trước là phân biệt chính xác 100%, không cần đoán mò!',
-      }
+      painPoint = 'Hay nhầm giữa Trạng ngữ với Chủ ngữ, hoặc nhầm Động từ với Tính từ.'
+      methodLabel = 'Soi Từ Loại & Thành Phần Câu Tiếng Việt'
+      coreRule = 'Thử ghép `"những/các"` → Danh từ; `"đang/hãy"` → Động từ; `"rất/quá"` → Tính từ; tách Trạng ngữ bằng dấu phẩy và câu hỏi *"Khi nào / Ở đâu / Vì sao?"*.'
     } else {
-      painPoint = 'Đọc lướt ngữ liệu ngoài SGK nên trả lời chung chung, không bám sát từ ngữ trong văn bản hoặc bỏ sót vế thứ 2 của câu hỏi.'
-      methodLabel = 'Đọc Câu Hỏi Trước · Khoanh Từ Khóa Ngữ Liệu'
-      coreRule = 'Đọc câu hỏi trước rồi mới quay lên ngữ liệu gạch chân từ khóa; trả lời đúng trọng tâm theo số vế đề hỏi (mỗi vế 1 gạch đầu dòng rõ ràng).'
-      crossOrSubExample = {
-        title: '✍️ Quy Trình 3 Bước Làm Đọc Hiểu Ngữ Liệu Ngoài SGK',
-        formulaFlow: 'Đọc câu hỏi (đếm số vế) → Gạch chân câu chứa từ khóa trong bài → Viết đủ gạch đầu dòng từng vế',
-        explanation: 'Câu hỏi có từ "và / vì sao" luôn có 2 vế điểm riêng — trả lời tách thành 2 ý sẽ không bao giờ mất điểm oan!',
-      }
+      painPoint = 'Đọc lướt ngữ liệu nên trả lời chung chung hoặc bỏ sót vế thứ 2 của câu hỏi.'
+      methodLabel = input.topicLabel || 'Đọc Hiểu Ngữ Liệu Bám Barem'
+      coreRule = 'Đọc câu hỏi trước (đếm đủ số vế đề hỏi), gạch chân từ khóa trong ngữ liệu rồi trả lời tách ý rõ ràng từng gạch đầu dòng.'
     }
   } else {
     if (s.includes('pronunciation') || s.includes('phát âm') || s.includes('-ed') || s.includes('-s') || s.includes('stress') || s.includes('trọng âm')) {
-      painPoint = 'Học sinh đọc nhẩm theo cảm tính nên chọn sai câu Phát âm `-ed`, `-s/-es` hoặc Trọng âm 2–3 âm tiết.'
-      methodLabel = 'Thần Chú Phát Âm `-ed / -s` & Đuôi Trọng Âm'
-      coreRule = 'Nhớ 2 câu thần chú: **`-ed`:** `/ɪd/` (*Tiền Đô* = `t, d`) · `/t/` (*Sáng Sớm Chạy Khắp Phố Phường* = `s, x, sh, ch, k, f, p`) · còn lại `/d/`. **`-s/-es`:** `/ɪz/` (*Sóng Gió Chẳng Sợ Xưa Zờ*) · `/s/` (*Thời Phong Kiến Phương Tây* = `t, p, k, f, th`) · còn lại `/z/`!'
-      crossOrSubExample = {
-        title: '🇬🇧 Thần Chú Chốt Phát Âm & Trọng Âm 3 Giây',
-        formulaFlow: '`-ed`: t,d → /ɪd/ · s,sh,ch,k,f,p → /t/ · còn lại → /d/  |  Đuôi `-tion, -ic, -ity`: nhấn NGAY TRƯỚC nó!',
-        explanation: 'Soi đúng chữ cái đứng sát đuôi `-ed/-s` hoặc hậu tố trọng âm, KHÔNG đoán theo cách đọc quen miệng!',
-      }
+      painPoint = 'Đọc nhẩm theo cảm tính thay vì soi quy tắc âm cuối `-ed`, `-s/-es` hoặc hậu tố trọng âm.'
+      methodLabel = 'Quy tắc Phát âm `-ed / -s` & Trọng âm'
+      coreRule = '**`-ed`:** `/ɪd/` (`t, d`) · `/t/` (`s, x, sh, ch, k, f, p`) · còn lại `/d/`. **`-s/-es`:** `/ɪz/` (`s, x, z, ch, sh, ge`) · `/s/` (`t, p, k, f, th`) · còn lại `/z/`.'
     } else if (s.includes('word form') || s.includes('từ loại') || s.includes('danh từ') || s.includes('tính từ') || s.includes('trạng từ')) {
-      painPoint = 'Thuộc nghĩa từ gốc nhưng chia sai từ loại (điền Tính từ vào chỗ cần Trạng từ, hoặc quên số nhiều Danh từ).'
+      painPoint = 'Biết nghĩa từ gốc nhưng chia sai từ loại (điền Tính từ vào chỗ cần Trạng từ hoặc quên số nhiều).'
       methodLabel = 'Soi Vị Trí Trước/Sau Chỗ Trống (Word Form)'
-      coreRule = 'Khoanh 2 từ kẹp 2 bên chỗ trống: **`a/an/the/my + (Adj) + N`** · **`be/seem/look + Adj`** · **`V thường + Adv`** · **`Giới từ (in/of/for/about) + N / V-ing`**!'
-      crossOrSubExample = {
-        title: '🇬🇧 Khung Soi Word Form Chuẩn CV 14084 TP.HCM',
-        formulaFlow: '`a/an/the + [Adj] + [N]`  |  `be/feel/look + [Adj]`  |  `V thường + [Adv (-ly)]`',
-        explanation: 'Xác định xong từ loại cần điền (N/V/Adj/Adv), nhớ kiểm tra thêm: Danh từ có cần `-s/-es` không? Nghĩa câu có cần tiền tố phủ định `un-/im-/dis-` không?',
-      }
+      coreRule = 'Khoanh 2 từ kẹp chỗ trống: **`a/an/the/my + (Adj) + N`** · **`be/seem/look + Adj`** · **`V thường + Adv`** · **`Giới từ + N / V-ing`**.'
     } else if (s.includes('rewrite') || s.includes('viết lại câu') || s.includes('despite') || s.includes('although') || s.includes('because') || s.includes('wish') || s.includes('passive') || s.includes('bị động') || s.includes('đảo ngữ') || s.includes('reported')) {
-      painPoint = 'Lúng túng không biết giữ gì, bỏ gì khi viết lại câu (hay quên đổi `S+V` thành `Cụm N/V-ing` sau `Despite/Because of`, hoặc quên lùi thì trong `Wish / Reported`).'
-      methodLabel = 'Phương Pháp "Thế Cấu Trúc" Chuẩn CV 14084'
-      coreRule = 'Nhận diện cặp cấu trúc song sinh rồi **thế thẳng khung**: `Although + S+V` ↔ `Despite + N/V-ing` · `Because + S+V` ↔ `Because of + N/V-ing` · `Started + V-ing + ago` ↔ `Have/Has + V3 + for/since` · `Wish` luôn **lùi 1 thì**!'
-      crossOrSubExample = {
-        title: '🇬🇧 Cặp Thế Cấu Trúc Ăn Trọn Phần Viết Lại Câu',
-        formulaFlow: '`Although + S + V` ⇔ `Despite + N/V-ing`  |  `S + started + V-ing + ... ago` ⇔ `S + have/has + V3 + for ...`',
-        explanation: 'Đối chiếu từng vế sau khi thế cấu trúc: giữ nguyên chủ ngữ/thời gian, tuyệt đối không viết thừa chữ `but` sau `Although`!',
-      }
-    } else if (s.includes('dictionary') || s.includes('từ điển') || s.includes('rearrangement') || s.includes('sắp xếp')) {
-      painPoint = 'Dạng mới CV 14084 TP.HCM (Tra từ điển & Sắp xếp câu): học sinh đọc sót cụm từ cố định (collocation) in đậm trong khung từ điển.'
-      methodLabel = 'Săn Cụm In Đậm (Collocation) & Giới Từ Đi Kèm'
-      coreRule = 'Với câu **Dictionary Entry**: nhìn thẳng vào các cụm in đậm (`verb + noun`, `adj + noun`, `preposition`) khớp với từ đứng trước/sau chỗ trống; nhớ chọn đúng 2–3 từ theo yêu cầu đề!'
-      crossOrSubExample = {
-        title: '🇬🇧 Chiến Thuật Ăn Trọn Câu Từ Điển CV 14084',
-        formulaFlow: 'Đọc chỗ trống (soi từ kề bên) → Tìm đúng cụm in đậm trong khung từ điển → Kiểm tra số từ (2 hoặc 3 từ)',
-        explanation: '100% đáp án nằm sẵn trong ví dụ hoặc cụm in đậm của khung từ điển — tuyệt đối không tự bịa từ ngoài!',
-      }
+      painPoint = 'Quên đổi `S + V` thành `Cụm N/V-ing` sau `Despite/Because of`, hoặc quên lùi thì trong `Wish / Reported Speech`.'
+      methodLabel = 'Đổi Cấu Trúc Tương Đương (Sentence Transformation)'
+      coreRule = 'Khớp đúng cặp cấu trúc: `Although + S+V` ↔ `Despite + N/V-ing` · `Started + V-ing + ago` ↔ `Have/Has + V3 + for/since` · `Wish` lùi 1 thì.'
+    } else if (s.includes('dictionary') || s.includes('từ điển') || s.includes('rearrangement') || s.includes('sắp xếp') || s.includes('ordering')) {
+      painPoint = 'Đọc sót cụm từ cố định (collocation) hoặc bỏ qua từ nối logic (`First, However, Therefore`) khi sắp xếp câu.'
+      methodLabel = 'Soi Collocation & Từ Nối Logic'
+      coreRule = 'Khoanh từ nối (`First / For example / However / Therefore`) để khóa thứ tự mở – thân – kết, hoặc đối chiếu đúng cụm in đậm trong khung từ điển.'
     } else {
-      painPoint = 'Học sinh hay dịch nghĩa từng từ thay vì soi từ khóa dấu hiệu ngữ pháp (thì động từ, giới từ, hòa hợp chủ–vị).'
-      methodLabel = 'Soi Từ Khóa Dấu Hiệu Trước Khi Dịch'
-      coreRule = 'Khoanh ngay từ đứng NGAY TRƯỚC và NGAY SAU chỗ trống (mạo từ `a/an/the`, giới từ, trạng từ thời gian `since/for/ago/by`, câu điều kiện `If`) để chốt ngữ pháp trong 5 giây!'
-      crossOrSubExample = {
-        title: '🇬🇧 Quy Trình 3 Bước Giải Trắc Nghiệm Tiếng Anh Siêu Nhanh',
-        formulaFlow: '1. Soi dấu hiệu (Thì / Giới từ / Từ loại) → 2. Loại ngay 2 đáp án sai cấu trúc → 3. Dịch gọn chốt nghĩa',
-        explanation: 'Soi ngữ pháp trước giúp loại ngay 50% đáp án nhiễu mà không cần hiểu hết 100% từ vựng trong câu!',
-      }
+      painPoint = 'Dịch từng từ trước khi soi dấu hiệu ngữ pháp (thì động từ, giới từ, hòa hợp chủ–vị).'
+      methodLabel = input.topicLabel || 'Soi Dấu Hiệu Ngữ Pháp & Từ Vựng'
+      coreRule = 'Khoanh từ đứng ngay trước và sau chỗ trống (thì, giới từ, liên từ, loại từ) để loại nhanh đáp án sai cấu trúc trước khi chốt nghĩa.'
     }
   }
 
