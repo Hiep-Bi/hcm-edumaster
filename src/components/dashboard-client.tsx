@@ -26,6 +26,7 @@ import {
   getEducationLevel,
 } from '@/types/domain'
 import type { MasterSubject } from '@/types/master-bank'
+import { MASTER_BANK_STATS } from '@/data/master-bank'
 import {
   GRADES_BY_LEVEL,
   getRecommendedPresetForGrade,
@@ -278,7 +279,7 @@ export function DashboardClient() {
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">
                   <Layers className="h-5 w-5" />
                 </div>
-                <Badge tone="blue">12.378 bài · Lớp {grade}</Badge>
+                <Badge tone="blue">{MASTER_BANK_STATS.totalCount.toLocaleString('vi-VN')} bài · Lớp {grade}</Badge>
               </div>
               <h2 className="mt-4 text-base font-bold text-slate-950 sm:text-lg dark:text-white">
                 Luyện Tập Đa Môn &amp; Câu 9–10 Điểm

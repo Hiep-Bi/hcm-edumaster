@@ -67,7 +67,7 @@ export function Navbar() {
             </div>
             <div className="leading-tight">
               <div className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                HCM-EduMaster
+                Thầy Hịp Academy
               </div>
               <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                 Lớp 1–12 · TP.HCM

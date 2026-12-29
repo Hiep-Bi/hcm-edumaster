@@ -6,7 +6,7 @@ import { AuthGate } from '@/components/auth-gate'
 import { Navbar } from '@/components/navbar'
 
 export const metadata: Metadata = {
-  title: 'HCM-EduMaster · Nền tảng Học tập, Luyện thi & Chấm AI (Lớp 1–12 TP.HCM)',
+  title: 'Thầy Hịp Academy · Nền tảng Học tập, Luyện thi & Chấm AI (Lớp 1–12 TP.HCM)',
   description:
     'Đủ 12 khối Lớp 1–12 chuẩn SGK Kết nối tri thức & Chân trời sáng tạo TP.HCM: Tiểu học Toán–Tiếng Việt, CV 7991, Tuyển sinh 10 TP.HCM 2027 (CV 14084), TN THPT 2027 & V-ACT.',
 }

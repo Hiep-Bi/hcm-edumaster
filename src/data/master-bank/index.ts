@@ -24,30 +24,29 @@ export const MATH_COUNT_BY_GRADE: Record<MasterGrade, number> = {
 }
 
 export const MASTER_COUNT_BY_GRADE: Record<MasterGrade, number> = {
-  1: 500,
-  2: 500,
-  3: 500,
-  4: 500,
-  5: 500,
-  6: 840,
-  7: 840,
-  8: 840 + SUPER_VDC_COUNT_BY_GRADE[8],
-  9: 1450 + SUPER_VDC_COUNT_BY_GRADE[9],
-  10: 1550 + SUPER_VDC_COUNT_BY_GRADE[10],
-  11: 1550 + SUPER_VDC_COUNT_BY_GRADE[11],
-  12: 2790 + SUPER_VDC_COUNT_BY_GRADE[12],
+  1: 600,
+  2: 600,
+  3: 600,
+  4: 600,
+  5: 600,
+  6: 2000,
+  7: 2000,
+  8: 2000 + SUPER_VDC_COUNT_BY_GRADE[8],
+  9: 2580 + SUPER_VDC_COUNT_BY_GRADE[9],
+  10: 4900 + SUPER_VDC_COUNT_BY_GRADE[10],
+  11: 4900 + SUPER_VDC_COUNT_BY_GRADE[11],
+  12: 6070 + SUPER_VDC_COUNT_BY_GRADE[12],
 }
 
 export const MASTER_BANK_STATS = {
-  mathCount: Object.values(MATH_COUNT_BY_GRADE).reduce((a, b) => a + b, 0), // 7,950
-  multiSubjectCount:
-    Object.values(MULTI_SUBJECT_COUNTS).reduce(
-      (sum, obj) => sum + Object.values(obj).reduce((a, b) => a + (b ?? 0), 0),
-      0,
-    ) + 100, // 4,410
+  mathCount: Object.values(MATH_COUNT_BY_GRADE).reduce((a, b) => a + b, 0),
+  multiSubjectCount: Object.values(MULTI_SUBJECT_COUNTS).reduce(
+    (sum, obj) => sum + Object.values(obj).reduce((a, b) => a + (b ?? 0), 0),
+    0,
+  ),
   grade9Count: MASTER_COUNT_BY_GRADE[9],
   grade12Count: MASTER_COUNT_BY_GRADE[12],
-  totalCount: Object.values(MASTER_COUNT_BY_GRADE).reduce((a, b) => a + b, 0), // 12,360
+  totalCount: Object.values(MASTER_COUNT_BY_GRADE).reduce((a, b) => a + b, 0),
 }
 
 export function getSubjectsForGrade(grade: MasterGrade): MasterSubject[] {

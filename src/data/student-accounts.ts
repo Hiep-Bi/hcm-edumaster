@@ -43,7 +43,7 @@ export const EMPTY_PROGRESS: StudentProgress = {
 export const TEACHER_ADMIN_PIN = '2027'
 
 /**
- * Danh sách 6 tài khoản học trò khởi tạo sẵn cho hệ thống HCM-EduMaster.
+ * Danh sách tài khoản học trò khởi tạo sẵn cho hệ thống Thầy Hịp Academy.
  * Mỗi học trò có mã đăng nhập riêng (dùng cho Link Zalo 1 chạm: ?student=<id>) và PIN 4 số.
  */
 export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
@@ -56,7 +56,7 @@ export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
     pin: '2027',
     avatar: '👨‍🏫',
     accent: 'blue',
-    goalNote: 'Quản trị toàn bộ hệ thống HCM-EduMaster · 12.360 bài · 79 đề · Siêu Lab 6 Khu',
+    goalNote: 'Quản trị toàn bộ hệ thống Thầy Hịp Academy · 27.500+ bài · 103 đề · Siêu Lab 6 Khu',
   },
   {
     id: 'xaxi8',

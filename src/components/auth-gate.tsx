@@ -69,7 +69,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               Cổng Học Tập Riêng Tư · Lớp 1–12
             </span>
             <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
-              Đăng nhập HCM-EduMaster
+              Đăng nhập Thầy Hịp Academy
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               Vui lòng đăng nhập bằng tài khoản học sinh do <b>Thầy Hịp</b> cấp để truy cập bài học, kho luyện tập, phòng thi và Siêu Phòng Lab.
