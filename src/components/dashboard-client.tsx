@@ -101,8 +101,8 @@ export function DashboardClient() {
     {
       id: 'VACT_HCM',
       label: 'ĐGNL ĐHQG-HCM (V-ACT)',
-      tag: 'Thang 1200 điểm · Mô phỏng IRT',
-      href: '/exam?slug=vact-hcm-mini-20',
+      tag: 'Toán Logic · Số liệu · 120 câu IRT',
+      href: '/vact',
     },
   ]
 
@@ -263,6 +263,10 @@ export function DashboardClient() {
               className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
             >
               Phương pháp giải Thầy Hịp (6 môn) →
+            </Link>
+            <span>·</span>
+            <Link href="/vact" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
+              Luyện ĐGNL V-ACT &amp; Toán Logic →
             </Link>
             <span>·</span>
             <Link href="/lab" className="font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300">

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import {
   GraduationCap,
   BookOpen,
+  Brain,
   ClipboardCheck,
   PenTool,
   Database,
@@ -24,8 +25,9 @@ const NAV_LINKS = [
   { href: '/', label: 'Trang chủ', shortLabel: 'Trang chủ', icon: Home, mobile: true },
   { href: '/learn', label: 'Học lý thuyết', shortLabel: 'Lý thuyết', icon: BookOpen, mobile: true },
   { href: '/practice', label: 'Luyện tập', shortLabel: 'Luyện tập', icon: Layers, mobile: true },
-  { href: '/lab', label: 'Phòng Lab', shortLabel: 'Phòng Lab', icon: Box, mobile: true },
+  { href: '/vact', label: 'ĐGNL V-ACT', shortLabel: 'V-ACT', icon: Brain, mobile: true },
   { href: '/exam', label: 'Phòng thi', shortLabel: 'Thi thử', icon: ClipboardCheck, mobile: true },
+  { href: '/lab', label: 'Phòng Lab', shortLabel: 'Lab', icon: Box, mobile: false },
   { href: '/writing-lab', label: 'Viết bài', shortLabel: 'Viết bài', icon: PenTool, mobile: false },
   { href: '/admin', label: 'Kho đề', shortLabel: 'Kho đề', icon: Database, mobile: false },
 ]
