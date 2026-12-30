@@ -151,6 +151,17 @@ export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
     accent: 'emerald',
     goalNote: 'Toán 5 (Số thập phân, Tỉ số %, Chuyển động, Ôn vào 6) & Tiếng Việt 5',
   },
+  {
+    id: 'thienan5',
+    displayName: 'Thiên Ân',
+    subtitle: 'Học trò · Lớp 5 (Tiểu học)',
+    grade: 5,
+    textbook: 'KNTT',
+    pin: '0505',
+    avatar: '🌟',
+    accent: 'cyan',
+    goalNote: 'Toán 5 (Số thập phân, Tỉ số %, Hình phẳng, Ôn vào 6), Tiếng Việt 5 & Tiếng Anh 5',
+  },
 ]
 
 export function calculateStudentXp(progress: StudentProgress): number {
