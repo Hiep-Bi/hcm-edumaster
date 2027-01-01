@@ -173,6 +173,17 @@ export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
     accent: 'rose',
     goalNote: 'Chinh phục Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM',
   },
+  {
+    id: 'minhkhang9',
+    displayName: 'Minh Khang',
+    subtitle: 'Học trò · Lớp 9 (Ôn vào 10 TP.HCM)',
+    grade: 9,
+    textbook: 'KNTT',
+    pin: '9090',
+    avatar: '🔥',
+    accent: 'blue',
+    goalNote: 'Tuyển sinh 10 TP.HCM 2027 · CV 14084 (Toán – Văn – Tiếng Anh) & KHTN 9',
+  },
 ]
 
 export function calculateStudentXp(progress: StudentProgress): number {
