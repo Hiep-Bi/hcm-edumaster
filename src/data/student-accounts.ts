@@ -162,6 +162,17 @@ export const DEFAULT_STUDENT_ACCOUNTS: StudentAccount[] = [
     accent: 'cyan',
     goalNote: 'Toán 5 (Số thập phân, Tỉ số %, Hình phẳng, Ôn vào 6), Tiếng Việt 5 & Tiếng Anh 5',
   },
+  {
+    id: 'khanhngoc12',
+    displayName: 'Khánh Ngọc',
+    subtitle: 'Học trò · Lớp 12 (Ôn ĐH)',
+    grade: 12,
+    textbook: 'KNTT',
+    pin: '1234',
+    avatar: '✨',
+    accent: 'rose',
+    goalNote: 'Chinh phục Tốt nghiệp THPT 2027 & ĐGNL V-ACT ĐHQG-HCM',
+  },
 ]
 
 export function calculateStudentXp(progress: StudentProgress): number {
