@@ -71,6 +71,8 @@ function getSubjectDisplayName(code: SubjectCode): string {
       return 'Hóa học'
     case 'SINH_HOC_THPT':
       return 'Sinh học'
+    default:
+      return String(code)
   }
 }
 

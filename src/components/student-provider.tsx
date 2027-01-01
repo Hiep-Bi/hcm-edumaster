@@ -27,12 +27,14 @@ const ACCOUNTS_KEY = 'hcm-edumaster-accounts-v1'
 const ACTIVE_ID_KEY = 'hcm-edumaster-active-student-v1'
 const PROGRESS_MAP_KEY = 'hcm-edumaster-progress-map-v1'
 const ASSIGNMENTS_KEY = 'hcm-edumaster-assignments-v1'
+const GUEST_GRADE_KEY = 'hcm-edumaster-guest-grade-v1'
 
 export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'offline'
 
 interface StudentContextValue {
   accounts: StudentAccount[]
   activeStudent: StudentAccount | null
+  isGuest: boolean
   activeProgress: StudentProgress
   progressById: Record<string, StudentProgress>
   assignments: HomeworkAssignment[]
@@ -42,6 +44,7 @@ interface StudentContextValue {
   loginWithPin: (studentId: string, pin: string) => { ok: boolean; error?: string }
   loginWithPinAsync: (studentId: string, pin: string) => Promise<{ ok: boolean; error?: string; student?: StudentAccount }>
   loginDirect: (studentId: string) => boolean
+  enterGuestPreview: (grade: Grade) => void
   logout: () => void
   toggleLessonCompleted: (lessonId: string) => void
   markPracticeSolved: (practiceId: string) => void
@@ -108,6 +111,7 @@ function slugifyId(name: string, grade: Grade): string {
 export function StudentProvider({ children }: { children: React.ReactNode }) {
   const [accounts, setAccounts] = useState<StudentAccount[]>(DEFAULT_STUDENT_ACCOUNTS)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [guestGrade, setGuestGrade] = useState<Grade | null>(null)
   const [progressById, setProgressById] = useState<Record<string, StudentProgress>>({})
   const [assignments, setAssignments] = useState<HomeworkAssignment[]>([])
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('idle')
@@ -259,6 +263,12 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       if (found) {
         setActiveId(found.id)
         initialActiveStu = found
+      } else {
+        const savedGuest = window.sessionStorage.getItem(GUEST_GRADE_KEY)
+        const parsedGrade = savedGuest ? Number(savedGuest) : NaN
+        if (parsedGrade >= 1 && parsedGrade <= 12) {
+          setGuestGrade(parsedGrade as Grade)
+        }
       }
     } catch {
       // ignore storage errors
@@ -271,16 +281,44 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     }
   }, [syncActiveStudentWithCloud])
 
-  const activeStudent = useMemo(
-    () => accounts.find((a) => a.id === activeId) ?? null,
-    [accounts, activeId],
-  )
+  const isGuest = !activeId && guestGrade !== null
 
-  const activeProgress = useMemo<StudentProgress>(
-    () =>
-      activeId && progressById[activeId] ? normalizeProgress(progressById[activeId]) : EMPTY_PROGRESS,
-    [activeId, progressById],
-  )
+  const activeStudent = useMemo<StudentAccount | null>(() => {
+    const found = accounts.find((a) => a.id === activeId)
+    if (found) return found
+    if (guestGrade !== null) {
+      return {
+        id: '_guest',
+        displayName: `Khách trải nghiệm (Lớp ${guestGrade})`,
+        subtitle: `Chế độ xem thử · Lớp ${guestGrade}`,
+        grade: guestGrade,
+        textbook: 'KNTT',
+        pin: '',
+        avatar: '🎓',
+        accent: 'cyan',
+        goalNote: 'Đang trải nghiệm miễn phí kho bài tập, đề bấm giờ và Phòng Lab 3D.',
+        role: 'student',
+      }
+    }
+    return null
+  }, [accounts, activeId, guestGrade])
+
+  const activeProgress = useMemo<StudentProgress>(() => {
+    const key = activeId ?? (guestGrade !== null ? '_guest' : null)
+    return key && progressById[key] ? normalizeProgress(progressById[key]) : EMPTY_PROGRESS
+  }, [activeId, guestGrade, progressById])
+
+  const enterGuestPreview = useCallback((grade: Grade) => {
+    setActiveId(null)
+    setGuestGrade(grade)
+    setCloudStatus('idle')
+    try {
+      window.localStorage.removeItem(ACTIVE_ID_KEY)
+      window.sessionStorage.setItem(GUEST_GRADE_KEY, String(grade))
+    } catch {
+      // ignore
+    }
+  }, [])
 
   const loginWithPin = useCallback(
     (studentId: string, pin: string) => {
@@ -344,8 +382,10 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         })
 
         setActiveId(stu.id)
+        setGuestGrade(null)
         try {
           window.localStorage.setItem(ACTIVE_ID_KEY, stu.id)
+          window.sessionStorage.removeItem(GUEST_GRADE_KEY)
         } catch {
           // ignore
         }
@@ -381,9 +421,11 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     setActiveId(null)
+    setGuestGrade(null)
     setCloudStatus('idle')
     try {
       window.localStorage.removeItem(ACTIVE_ID_KEY)
+      window.sessionStorage.removeItem(GUEST_GRADE_KEY)
     } catch {
       // ignore
     }
@@ -688,6 +730,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       value={{
         accounts,
         activeStudent,
+        isGuest,
         activeProgress,
         progressById,
         assignments,
@@ -697,6 +740,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
         loginWithPin,
         loginWithPinAsync,
         loginDirect,
+        enterGuestPreview,
         logout,
         toggleLessonCompleted,
         markPracticeSolved,

@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, EyeOff, GraduationCap, KeyRound, Lock, Moon, ShieldCheck, Sun, User } from 'lucide-react'
+import { Eye, EyeOff, GraduationCap, KeyRound, Lock, LogIn, Moon, ShieldCheck, Sparkles, Sun, User } from 'lucide-react'
 import { useStudent } from '@/components/student-provider'
 import { useTheme } from '@/components/theme-provider'
+import type { Grade } from '@/types/domain'
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const { activeStudent, ready, loginWithPinAsync } = useStudent()
+  const { activeStudent, isGuest, ready, loginWithPinAsync, enterGuestPreview, logout } = useStudent()
   const { theme, toggleTheme } = useTheme()
 
   const [username, setUsername] = useState('')
@@ -156,13 +157,98 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
             </button>
           </form>
 
-          <p className="mt-5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
-            Hệ thống không cho phép truy cập tự do. Liên hệ Thầy Hịp nếu con quên tên tài khoản hoặc mật khẩu.
-          </p>
+          <div className="mt-5 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <Sparkles className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+              <span>Phụ huynh, Thầy cô &amp; Học sinh muốn trải nghiệm thử?</span>
+            </div>
+            <p className="mt-1 text-center text-[11px] text-slate-500 dark:text-slate-400">
+              Vào xem ngay Phòng Lab 3D, lời giải từng bước &amp; đề mẫu không cần đăng nhập:
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {(
+                [
+                  { grade: 5 as Grade, label: 'Thử Lớp 5', sub: 'Tiểu học' },
+                  { grade: 9 as Grade, label: 'Thử Lớp 9', sub: 'Ôn vào 10' },
+                  { grade: 12 as Grade, label: 'Thử Lớp 12', sub: 'THPT & ĐGNL' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.grade}
+                  type="button"
+                  onClick={() => enterGuestPreview(item.grade)}
+                  className="flex flex-col items-center rounded-xl border border-cyan-200/90 bg-cyan-50/70 px-2 py-2 text-center transition hover:border-cyan-400 hover:bg-cyan-100/70 active:scale-[0.98] dark:border-cyan-900 dark:bg-cyan-950/40 dark:hover:border-cyan-700"
+                >
+                  <span className="text-xs font-extrabold text-cyan-800 dark:text-cyan-200">
+                    {item.label}
+                  </span>
+                  <span className="text-[10px] font-medium text-cyan-700/80 dark:text-cyan-400">
+                    {item.sub}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
+              Nhắn Zalo <b>093 395 88 16</b> để nhận tài khoản riêng lưu tiến độ Cloud cho con.
+            </p>
+          </div>
         </div>
       </div>
     )
   }
 
-  return <>{children}</>
+  return (
+    <>
+      {isGuest && (
+        <div className="border-b border-cyan-200 bg-cyan-50/90 px-4 py-2 text-xs text-cyan-950 dark:border-cyan-900/80 dark:bg-cyan-950/60 dark:text-cyan-100">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                <Sparkles className="h-3 w-3" />
+                TRẢI NGHIỆM NHANH
+              </span>
+              <span className="font-medium">
+                Đang xem <b>Lớp {activeStudent.grade}</b> · Đổi nhanh:
+              </span>
+              <div className="inline-flex gap-1">
+                {([5, 9, 12] as Grade[]).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => enterGuestPreview(g)}
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition ${
+                      activeStudent.grade === g
+                        ? 'bg-cyan-700 text-white'
+                        : 'bg-white text-cyan-800 hover:bg-cyan-100 dark:bg-slate-900 dark:text-cyan-200'
+                    }`}
+                  >
+                    Lớp {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://zalo.me/0933958816"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-cyan-700 underline underline-offset-2 hover:text-cyan-900 dark:text-cyan-300"
+              >
+                Xin tài khoản Cloud (Zalo 093 395 88 16)
+              </a>
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900"
+              >
+                <LogIn className="h-3 w-3" />
+                Đăng nhập
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {children}
+    </>
+  )
 }
