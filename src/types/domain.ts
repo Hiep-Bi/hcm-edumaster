@@ -22,12 +22,16 @@ export type SubjectCode =
   | 'NGU_VAN_THCS'
   | 'TIENG_ANH_THCS'
   | 'KHTN'
+  | 'LICH_SU_THCS'
+  | 'DIA_LI_THCS'
   | 'TOAN_THPT'
   | 'NGU_VAN_THPT'
   | 'TIENG_ANH_THPT'
   | 'VAT_LI_THPT'
   | 'HOA_HOC_THPT'
   | 'SINH_HOC_THPT'
+  | 'LICH_SU_THPT'
+  | 'DIA_LI_THPT'
 
 export type CognitiveLevel = 'BIET' | 'HIEU' | 'VAN_DUNG'
 

@@ -14,6 +14,7 @@ import {
   Compass,
   Lightbulb,
   ListChecks,
+  Printer,
   Search,
   Shuffle,
   SlidersHorizontal,
@@ -38,6 +39,7 @@ import { MathDiagram } from '@/components/math-diagram'
 import { ThayHipSolutionBox } from '@/components/thay-hip-solution-box'
 import { resolveSolutionDiagramForProblem } from '@/lib/solution-visual'
 import { buildThayHipCoachForProblem } from '@/lib/thay-hip-coach'
+import { exportPracticeSetToPrintablePdf } from '@/lib/pdf-print-exporter'
 import { useStudent } from '@/components/student-provider'
 import { cn } from '@/lib/utils'
 
@@ -304,16 +306,16 @@ export function PracticeArenaClient() {
   const officialExamsForGrade =
     grade === 12
       ? [
-          { slug: 'toan12-khao-sat-so-hcm-2026', label: 'Toán 12 · Sở GD TP.HCM 2026' },
-          { slug: 'vat-li-12-so-hcm-2026', label: 'Vật lí 12 · Sở GD TP.HCM 2026' },
-          { slug: 'hoa-hoc-12-so-hcm-2026', label: 'Hóa học 12 · Sở GD TP.HCM 2026' },
-          { slug: 'sinh-hoc-12-so-hcm-2026', label: 'Sinh học 12 · Sở GD TP.HCM 2026' },
-          { slug: 'tieng-anh-12-thpt-2025-form-moi', label: 'Tiếng Anh 12 · Form mới 2025' },
-          { slug: 'ngu-van-12-thpt-2026', label: 'Ngữ văn 12 · TN THPT 2026' },
-          { slug: 'vact-hcm-2025-dot1', label: 'ĐGNL V-ACT Đợt 1 (30 câu)' },
-          { slug: 'hsa-dhqg-hn-2025-tong-hop', label: 'ĐGNL HSA Hà Nội (20 câu)' },
-          { slug: 'tsa-bach-khoa-2025-tu-duy', label: 'Tư duy TSA Bách Khoa (18 câu)' },
-          { slug: 'toan12-de8-thay-chup', label: 'Đề Thầy Hịp · Đề số 8' },
+          { slug: 'toan12-ck1-so-hcm-mo-rong-de-01', label: '🔥 Toán 12 · Cuối HK1 Sở TP.HCM Mở Rộng (Đề 1)' },
+          { slug: 'toan12-ck1-lien-truong-hcm-bd-brvt-de-02', label: '🔥 Toán 12 · Liên trường HCM–BD–BR-VT (Đề 2)' },
+          { slug: 'toan12-ck2-so-hcm-mo-rong-2026', label: 'Toán 12 · Cuối HK2 Sở TP.HCM Mở Rộng' },
+          { slug: 'lich-su-12-tn-thpt-2027-chuan-qd764', label: '🏛️ Lịch sử 12 · TN THPT 2027 (QĐ 764)' },
+          { slug: 'dia-li-12-tn-thpt-2027-khong-atlat-qd764', label: '🌏 Địa lí 12 · TN THPT 2027 (Không Atlat)' },
+          { slug: 'vat-li-12-ck1-so-hcm-mo-rong-2026', label: 'Vật lí 12 · Cuối HK1 Sở TP.HCM Mới' },
+          { slug: 'hoa-hoc-12-ck1-so-hcm-mo-rong-2026', label: 'Hóa học 12 · Cuối HK1 Sở TP.HCM Mới' },
+          { slug: 'sinh-hoc-12-ck1-so-hcm-mo-rong-2026', label: 'Sinh học 12 · Cuối HK1 Sở TP.HCM Mới' },
+          { slug: 'tieng-anh-12-ck1-so-hcm-mo-rong-2026', label: 'Tiếng Anh 12 · Cuối HK1 Form 2025–2027' },
+          { slug: 'vact-full-120-de-1', label: 'ĐGNL V-ACT Full 120 câu (Đề 1)' },
         ]
       : grade === 11
         ? [
@@ -413,6 +415,27 @@ export function PracticeArenaClient() {
               Đề thi thử ({officialExamsForGrade.length})
             </button>
           )}
+
+          <button
+            type="button"
+            disabled={filtered.length === 0}
+            onClick={() => {
+              const subjName =
+                subject === 'ALL'
+                  ? 'Tổng hợp các môn'
+                  : MASTER_SUBJECT_META[subject]?.label ?? 'Luyện tập'
+              exportPracticeSetToPrintablePdf(
+                filtered,
+                `Phiếu Bài Tập ${subjName} · Lớp ${grade}`,
+                grade,
+                'STUDENT',
+              )
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-40 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Xuất Phiếu PDF A4 (20 bài)
+          </button>
 
           <Link
             href={`/learn?grade=${grade}&clinic=${clinicSlug}`}

@@ -71,6 +71,12 @@ function getSubjectDisplayName(code: SubjectCode): string {
       return 'Hóa học'
     case 'SINH_HOC_THPT':
       return 'Sinh học'
+    case 'LICH_SU_THCS':
+    case 'LICH_SU_THPT':
+      return 'Lịch sử'
+    case 'DIA_LI_THCS':
+    case 'DIA_LI_THPT':
+      return 'Địa lí'
     default:
       return String(code)
   }

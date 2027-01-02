@@ -5,6 +5,7 @@ import { GRADE_9_TOPICS } from './grade-9-bank'
 import { THPT_10_11_TOPICS } from './thpt-banks'
 import { GRADE_12_TOPICS } from './grade-12-bank'
 import { MULTI_SUBJECT_COUNTS, getMultiSubjectTopics } from './multi-subject-banks'
+import { HIST_GEO_COUNTS, getHistGeoTopics } from './history-geography-bank'
 import { REAL_EXAM_VDC_TOPICS } from './real-exam-vdc-pack'
 import { SUPER_VDC_COUNT_BY_GRADE, SUPER_VDC_TOPICS } from './super-vdc-9-10-pack'
 
@@ -29,13 +30,13 @@ export const MASTER_COUNT_BY_GRADE: Record<MasterGrade, number> = {
   3: 600,
   4: 600,
   5: 600,
-  6: 2000,
-  7: 2000,
-  8: 2000 + SUPER_VDC_COUNT_BY_GRADE[8],
-  9: 2580 + SUPER_VDC_COUNT_BY_GRADE[9],
-  10: 4900 + SUPER_VDC_COUNT_BY_GRADE[10],
-  11: 4900 + SUPER_VDC_COUNT_BY_GRADE[11],
-  12: 6070 + SUPER_VDC_COUNT_BY_GRADE[12],
+  6: 2000 + (HIST_GEO_COUNTS[6]!.lich_su + HIST_GEO_COUNTS[6]!.dia_li),
+  7: 2000 + (HIST_GEO_COUNTS[7]!.lich_su + HIST_GEO_COUNTS[7]!.dia_li),
+  8: 2000 + SUPER_VDC_COUNT_BY_GRADE[8] + (HIST_GEO_COUNTS[8]!.lich_su + HIST_GEO_COUNTS[8]!.dia_li),
+  9: 2580 + SUPER_VDC_COUNT_BY_GRADE[9] + (HIST_GEO_COUNTS[9]!.lich_su + HIST_GEO_COUNTS[9]!.dia_li),
+  10: 4900 + SUPER_VDC_COUNT_BY_GRADE[10] + (HIST_GEO_COUNTS[10]!.lich_su + HIST_GEO_COUNTS[10]!.dia_li),
+  11: 4900 + SUPER_VDC_COUNT_BY_GRADE[11] + (HIST_GEO_COUNTS[11]!.lich_su + HIST_GEO_COUNTS[11]!.dia_li),
+  12: 6070 + SUPER_VDC_COUNT_BY_GRADE[12] + (HIST_GEO_COUNTS[12]!.lich_su + HIST_GEO_COUNTS[12]!.dia_li),
 }
 
 export const MASTER_BANK_STATS = {
@@ -51,8 +52,8 @@ export const MASTER_BANK_STATS = {
 
 export function getSubjectsForGrade(grade: MasterGrade): MasterSubject[] {
   if (grade <= 5) return ['toan', 'tieng_viet', 'tieng_anh']
-  if (grade <= 9) return ['toan', 'ngu_van', 'tieng_anh', 'khtn']
-  return ['toan', 'ngu_van', 'tieng_anh', 'vat_li', 'hoa_hoc', 'sinh_hoc']
+  if (grade <= 9) return ['toan', 'ngu_van', 'tieng_anh', 'khtn', 'lich_su', 'dia_li']
+  return ['toan', 'ngu_van', 'tieng_anh', 'vat_li', 'hoa_hoc', 'sinh_hoc', 'lich_su', 'dia_li']
 }
 
 export function getTopicsForMasterGrade(
@@ -67,9 +68,10 @@ export function getTopicsForMasterGrade(
   else mathTopics = GRADE_12_TOPICS
 
   const multiTopics = getMultiSubjectTopics(grade)
+  const hgTopics = getHistGeoTopics(grade)
   const vdcTopics = grade === 9 || grade === 12 ? REAL_EXAM_VDC_TOPICS[grade] : []
   const superVdcTopics = SUPER_VDC_TOPICS[grade] ?? []
-  const all = [...superVdcTopics, ...vdcTopics, ...mathTopics, ...multiTopics]
+  const all = [...superVdcTopics, ...vdcTopics, ...mathTopics, ...multiTopics, ...hgTopics]
   if (subject === 'ALL') return all
   return all.filter((t) => (t.subject ?? 'toan') === subject)
 }
@@ -99,13 +101,16 @@ export async function loadMasterBankByGrade(grade: MasterGrade): Promise<MasterP
   const msMod = await import('./multi-subject-banks')
   const multiList = msMod.getMultiSubjectBank(grade)
 
+  const hgMod = await import('./history-geography-bank')
+  const hgList = hgMod.getHistoryGeographyBank(grade)
+
   const svdcMod = await import('./super-vdc-9-10-pack')
   const superVdcList = svdcMod.getSuperVdcBank(grade)
 
   if (grade === 9 || grade === 12) {
     const vdcMod = await import('./real-exam-vdc-pack')
     const vdcList = vdcMod.getRealExamVdcBank(grade)
-    return [...superVdcList, ...vdcList, ...mathList, ...multiList]
+    return [...superVdcList, ...vdcList, ...mathList, ...multiList, ...hgList]
   }
-  return [...superVdcList, ...mathList, ...multiList]
+  return [...superVdcList, ...mathList, ...multiList, ...hgList]
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertCircle,
   Camera,
@@ -9,6 +9,7 @@ import {
   EyeOff,
   FileText,
   ImagePlus,
+  KeyRound,
   Loader2,
   PenTool,
   Sparkles,
@@ -16,10 +17,12 @@ import {
   Wand2,
 } from 'lucide-react'
 import type { AiRubricFeedbackPayload } from '@/types/exam'
+import type { GradeRequestBody } from '@/lib/local-rubric-grader'
 import {
-  buildLocalRubricFeedback,
-  type GradeRequestBody,
-} from '@/lib/local-rubric-grader'
+  GEMINI_KEY_STORAGE,
+  compressImageFileToJpeg,
+  gradeSubmissionLive,
+} from '@/lib/cloud-vision-grader'
 import { AnimatedTabs, MovingBorderButton, SpotlightCard } from '@/components/aceternity/ui'
 import { MathText } from '@/components/math-text'
 import { Badge, Button } from '@/components/ui/primitives'
@@ -66,6 +69,15 @@ const STEM_PROMPTS = [
     sample:
       'Ta có a.c = 1.(-3) = -3 < 0 nên phương trình có 2 nghiệm phân biệt x1, x2.\nTheo hệ thức Viète: S = x1 + x2 = 5; P = x1.x2 = -3.\nA = (x1 + x2)² - 3x1x2 = 5² - 3(-3) = 34.\nVậy A = 34.',
   },
+  {
+    id: 'toan12-ck1-opt',
+    label: 'Toán 12 HK1 Sở TP.HCM · Tối ưu Cáp ngầm (1,5đ)',
+    maxScore: 1.5,
+    prompt:
+      'Kéo cáp từ điểm $A$ trên bờ tới đảo $C$ cách bờ $BH = 4\\text{ km}$ ($AB = 9\\text{ km}$). Chi phí trên bờ $30$ triệu/km, dưới biển $50$ triệu/km. Tìm vị trí điểm tiếp bờ $M$ trên $AB$ để chi phí nhỏ nhất.',
+    sample:
+      'Đặt BM = x (km), ĐK: 0 <= x <= 9. Khi đó AM = 9 - x và MC = √(x² + 16).\nHàm chi phí f(x) = 30(9 - x) + 50√(x² + 16).\nf\'(x) = -30 + 50x / √(x² + 16) = 0 <=> 5x = 3√(x² + 16) <=> 16x² = 144 <=> x = 3 (nhận).\nVậy điểm M cách B đúng 3 km để chi phí kéo cáp nhỏ nhất.',
+  },
 ]
 
 const MATH_SYMBOLS = ['x²', '√', 'Δ', '⇒', '⇔', '≤', '≥', '∈ ℕ*', 'π', '°']
@@ -82,42 +94,73 @@ export function WritingLabClient() {
   const [loading, setLoading] = useState(false)
   const [provider, setProvider] = useState('')
   const [feedback, setFeedback] = useState<AiRubricFeedbackPayload | null>(null)
+  const [useCustomPrompt, setUseCustomPrompt] = useState(false)
+  const [customPrompt, setCustomPrompt] = useState('')
+  const [showKeyBox, setShowKeyBox] = useState(false)
+  const [geminiKey, setGeminiKey] = useState('')
+  const [extractedOcr, setExtractedOcr] = useState<string | null>(null)
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(GEMINI_KEY_STORAGE)
+      if (saved) setGeminiKey(saved)
+    } catch {
+      // ignore storage errors
+    }
+  }, [])
 
   const currentLit = LIT_PROMPTS[litIdx]
   const currentStem = STEM_PROMPTS[stemIdx]
+  const activePrompt = useCustomPrompt && customPrompt.trim()
+    ? customPrompt.trim()
+    : labMode === 'lit'
+      ? currentLit.prompt
+      : currentStem.prompt
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0
   const targetPct = Math.min(100, Math.round((wordCount / currentLit.targetWords) * 100))
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = String(reader.result || '')
-      setImagePreview(result)
-      const [meta, b64] = result.split(',')
-      setImageBase64(b64)
-      setImageMime(meta?.match(/data:(.*);base64/)?.[1] || file.type)
+    try {
+      const compressed = await compressImageFileToJpeg(file)
+      setImagePreview(compressed.dataUrl)
+      setImageBase64(compressed.base64)
+      setImageMime(compressed.mimeType)
+      setExtractedOcr(null)
+    } catch {
+      // fallback FileReader
+      const reader = new FileReader()
+      reader.onload = () => {
+        const result = String(reader.result || '')
+        setImagePreview(result)
+        const [meta, b64] = result.split(',')
+        setImageBase64(b64)
+        setImageMime(meta?.match(/data:(.*);base64/)?.[1] || file.type)
+      }
+      reader.readAsDataURL(file)
     }
-    reader.readAsDataURL(file)
   }
 
   const handleGrade = async () => {
     if (!text.trim() && !imageBase64) return
     setLoading(true)
     setFeedback(null)
+    setExtractedOcr(null)
     const payload: GradeRequestBody =
       labMode === 'lit'
         ? {
             mode: 'LITERATURE_RUBRIC',
-            prompt: currentLit.prompt,
+            prompt: activePrompt,
             text,
             targetWords: currentLit.targetWords,
             maxScore: currentLit.maxScore,
+            imageBase64,
+            imageMimeType: imageMime,
           }
         : {
             mode: imageBase64 ? 'STEM_ESSAY_IMAGE' : 'STEM_ESSAY_TEXT',
-            prompt: currentStem.prompt,
+            prompt: activePrompt,
             text,
             maxScore: currentStem.maxScore,
             imageBase64,
@@ -125,24 +168,12 @@ export function WritingLabClient() {
           }
 
     try {
-      const res = await fetch('/api/grade-essay', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        if (data.feedback) {
-          setFeedback(data.feedback)
-          setProvider(data.provider || '')
-          return
-        }
+      const res = await gradeSubmissionLive(payload, geminiKey)
+      setFeedback(res.feedback)
+      setProvider(res.provider)
+      if (res.extractedHandwritingText) {
+        setExtractedOcr(res.extractedHandwritingText)
       }
-      setFeedback(buildLocalRubricFeedback(payload))
-      setProvider('rubric-engine-browser')
-    } catch {
-      setFeedback(buildLocalRubricFeedback(payload))
-      setProvider('rubric-engine-browser')
     } finally {
       setLoading(false)
     }
@@ -153,9 +184,19 @@ export function WritingLabClient() {
       {/* Header + Mode Switch */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Badge tone="rose">Gemini AI Grader · Chuẩn Sở GD-ĐT TP.HCM</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="rose">Cloud Vision OCR &amp; Gemini AI · Chuẩn Sở GD-ĐT TP.HCM</Badge>
+            <button
+              type="button"
+              onClick={() => setShowKeyBox((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600 hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              <KeyRound className="h-3 w-3" />
+              {geminiKey ? 'Gemini 2.5 Vision: Đã kết nối ✓' : 'Gắn Gemini Key (tùy chọn)'}
+            </button>
+          </div>
           <h1 className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white">
-            Xưởng Viết Bài Thật &amp; Chấm Tự Luận
+            Xưởng Viết Bài Thật &amp; Chấm Ảnh Bài Viết Tay AI
           </h1>
         </div>
         <AnimatedTabs
@@ -174,6 +215,38 @@ export function WritingLabClient() {
           ]}
         />
       </div>
+
+      {/* Optional Teacher Gemini API Key Config Drawer */}
+      {showKeyBox && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50/60 p-3.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/30">
+          <span className="font-bold text-slate-800 dark:text-slate-100">
+            Google AI Studio Key (miễn phí 1.500 lượt/ngày · lưu riêng trên trình duyệt):
+          </span>
+          <input
+            type="password"
+            value={geminiKey}
+            onChange={(e) => {
+              const v = e.target.value
+              setGeminiKey(v)
+              try {
+                if (v.trim()) window.localStorage.setItem(GEMINI_KEY_STORAGE, v.trim())
+                else window.localStorage.removeItem(GEMINI_KEY_STORAGE)
+              } catch {
+                // ignore
+              }
+            }}
+            placeholder="Dán AIza... (không bắt buộc — mặc định đã có Cloud Vision OCR)"
+            className="min-w-[240px] flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          />
+          <button
+            type="button"
+            onClick={() => setShowKeyBox(false)}
+            className="rounded-xl bg-blue-600 px-3 py-1.5 font-bold text-white hover:bg-blue-700"
+          >
+            Xong
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* LEFT: DISTRACTION-FREE EDITOR */}
@@ -216,12 +289,31 @@ export function WritingLabClient() {
             </button>
           </div>
 
-          {/* Prompt Display */}
+          {/* Prompt Display + Custom Prompt Toggle */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-sm leading-relaxed text-slate-900 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-100">
-            <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-              Đề bài
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                Đề bài
+              </span>
+              <button
+                type="button"
+                onClick={() => setUseCustomPrompt((v) => !v)}
+                className="text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
+              >
+                {useCustomPrompt ? '← Dùng đề mẫu có sẵn' : '+ Tự nhập đề bài trên lớp'}
+              </button>
             </div>
-            <MathText text={labMode === 'lit' ? currentLit.prompt : currentStem.prompt} />
+            {useCustomPrompt ? (
+              <textarea
+                rows={2}
+                value={customPrompt}
+                onChange={(e) => setCustomPrompt(e.target.value)}
+                placeholder="Dán hoặc gõ đề bài trên lớp / đề cương học kì của con vào đây..."
+                className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              />
+            ) : (
+              <MathText text={labMode === 'lit' ? currentLit.prompt : currentStem.prompt} />
+            )}
           </div>
 
           {/* Literature Hints Bar OR Math Quick Symbols */}
@@ -325,6 +417,12 @@ export function WritingLabClient() {
           )}
 
           {/* Main Editor */}
+          {extractedOcr && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/35 dark:text-emerald-200">
+              <div className="font-bold">📷 Nội dung Cloud Vision OCR vừa đọc từ ảnh viết tay:</div>
+              <div className="mt-1 whitespace-pre-wrap font-mono text-[11.5px]">{extractedOcr}</div>
+            </div>
+          )}
           <textarea
             rows={10}
             value={text}

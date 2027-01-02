@@ -1,6 +1,7 @@
 import type { Grade, KhtnSubDiscipline, SubjectCode } from '@/types/domain'
 import type { CurriculumChapter, CurriculumLesson } from '@/types/curriculum'
 import { getPrimaryEnglishChapters } from './primary-english'
+import { getHistoryGeographyChapters } from './history-geography'
 
 export interface CurriculumStats {
   grades: number
@@ -10,13 +11,13 @@ export interface CurriculumStats {
   practiceItems: number
 }
 
-// Verified exact totals across all 12 official MOET GDPT 2018 SGK grades (Lớp 1 -> Lớp 12)
+// Verified exact totals across all 12 official MOET GDPT 2018 SGK grades (Lớp 1 -> Lớp 12) + Lịch sử & Địa lí 6–12
 export const CURRICULUM_STATS: CurriculumStats = {
   grades: 12,
-  chapters: 360,
-  lessons: 722,
-  problemTypes: 1512,
-  practiceItems: 3024,
+  chapters: 416,
+  lessons: 834,
+  problemTypes: 1736,
+  practiceItems: 3472,
 }
 
 const LEGACY_LESSON_TO_GRADE: Record<string, Grade> = {
@@ -87,37 +88,37 @@ export async function loadGradeCurriculum(grade: Grade): Promise<CurriculumChapt
     }
     case 6: {
       const mod = await import('./g6')
-      chapters = mod.GRADE_6_CURRICULUM
+      chapters = [...mod.GRADE_6_CURRICULUM, ...getHistoryGeographyChapters(6)]
       break
     }
     case 7: {
       const mod = await import('./g7')
-      chapters = mod.GRADE_7_CURRICULUM
+      chapters = [...mod.GRADE_7_CURRICULUM, ...getHistoryGeographyChapters(7)]
       break
     }
     case 8: {
       const mod = await import('./g8')
-      chapters = mod.GRADE_8_CURRICULUM
+      chapters = [...mod.GRADE_8_CURRICULUM, ...getHistoryGeographyChapters(8)]
       break
     }
     case 9: {
       const mod = await import('./g9')
-      chapters = mod.GRADE_9_CURRICULUM
+      chapters = [...mod.GRADE_9_CURRICULUM, ...getHistoryGeographyChapters(9)]
       break
     }
     case 10: {
       const mod = await import('./g10')
-      chapters = mod.GRADE_10_CURRICULUM
+      chapters = [...mod.GRADE_10_CURRICULUM, ...getHistoryGeographyChapters(10)]
       break
     }
     case 11: {
       const mod = await import('./g11')
-      chapters = mod.GRADE_11_CURRICULUM
+      chapters = [...mod.GRADE_11_CURRICULUM, ...getHistoryGeographyChapters(11)]
       break
     }
     case 12: {
       const mod = await import('./g12')
-      chapters = mod.GRADE_12_CURRICULUM
+      chapters = [...mod.GRADE_12_CURRICULUM, ...getHistoryGeographyChapters(12)]
       break
     }
   }

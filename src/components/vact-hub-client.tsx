@@ -21,6 +21,12 @@ import {
   VACT_LOGIC_TOPICS,
 } from '@/data/vact-logic-bank'
 import { VACT_FULL_120_META } from '@/data/vact-full-120/meta'
+import {
+  VACT_DOMAIN_DRILLS,
+  VACT_DOMAIN_LIST,
+  VACT_ENCYCLOPEDIA_MODULES,
+  type VactDomainId,
+} from '@/data/vact-encyclopedia'
 import { MathText } from '@/components/math-text'
 import { AnimatedTabs, BorderBeamCard, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge } from '@/components/ui/primitives'
@@ -48,13 +54,27 @@ const DE_MORGAN_EXAMPLES = [
 ]
 
 export function VactHubClient() {
-  const [tab, setTab] = useState<'topics' | 'drills' | 'blueprint'>('topics')
+  const [tab, setTab] = useState<'encyclopedia' | 'topics' | 'drills' | 'blueprint'>('encyclopedia')
+  const [activeDomain, setActiveDomain] = useState<VactDomainId>('tieng_viet')
   const [activeTopicId, setActiveTopicId] = useState<string>(VACT_LOGIC_TOPICS[0].id)
   const [deMorganIdx, setDeMorganIdx] = useState<number>(0)
   const [activeClusterId, setActiveClusterId] = useState<string>('ALL')
   const [pickedAnswers, setPickedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({})
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({})
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({})
+
+  const activeDomainMeta = useMemo(
+    () => VACT_DOMAIN_LIST.find((d) => d.id === activeDomain) || VACT_DOMAIN_LIST[0],
+    [activeDomain],
+  )
+  const domainModules = useMemo(
+    () => VACT_ENCYCLOPEDIA_MODULES.filter((m) => m.domain === activeDomain),
+    [activeDomain],
+  )
+  const domainDrills = useMemo(
+    () => VACT_DOMAIN_DRILLS.filter((q) => q.domain === activeDomain),
+    [activeDomain],
+  )
 
   const activeTopic = useMemo(
     () => VACT_LOGIC_TOPICS.find((t) => t.id === activeTopicId) || VACT_LOGIC_TOPICS[0],
@@ -91,10 +111,10 @@ export function VactHubClient() {
             </span>
           </div>
           <h1 className="mt-1.5 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
-            Chuyên Sâu ĐGNL &amp; Toán Tư Duy Logic
+            Đại Bách Khoa ĐGNL ĐHQG-HCM (V-ACT · 8 Lĩnh Vực Toàn Diện)
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-            Trọn bộ 5 Đề Thi Thử V-ACT Full 120 Câu (600 câu độc lập) cùng 7 chuyên đề Toán Logic – Phân tích số liệu chuyên sâu.
+            32 chuyên đề kiến thức phủ đủ 8 lĩnh vực (Việt · Anh · Toán · Logic · Lý · Hóa · Sinh · Sử–Địa–KTPL), 50 câu luyện nhanh &amp; 5 Đề Full 120 Câu (600 câu độc lập).
           </p>
         </div>
 
@@ -190,12 +210,227 @@ export function VactHubClient() {
           activeTab={tab}
           onChange={setTab}
           tabs={[
+            { id: 'encyclopedia', label: 'Bách khoa 8 Lĩnh vực ĐGNL', icon: <BookOpen className="h-3.5 w-3.5" />, badge: VACT_ENCYCLOPEDIA_MODULES.length },
             { id: 'topics', label: '7 Chuyên đề Toán Logic', icon: <Brain className="h-3.5 w-3.5" /> },
             { id: 'drills', label: 'Luyện Chùm Logic & Số liệu', icon: <Target className="h-3.5 w-3.5" />, badge: allQuestions.length },
             { id: 'blueprint', label: 'Cấu trúc Đề 120 Câu (2025–2027)', icon: <Layers className="h-3.5 w-3.5" /> },
           ]}
         />
       </div>
+
+      {/* ==================== TAB 0: ĐẠI BÁCH KHOA 8 LĨNH VỰC ĐGNL V-ACT ==================== */}
+      {tab === 'encyclopedia' && (
+        <div className="space-y-5">
+          {/* 8 Domain Selector Cards */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {VACT_DOMAIN_LIST.map((dom) => {
+              const active = dom.id === activeDomain
+              return (
+                <button
+                  key={dom.id}
+                  type="button"
+                  onClick={() => setActiveDomain(dom.id)}
+                  className={cn(
+                    'flex flex-col justify-between rounded-2xl border p-3 text-left transition-all',
+                    active
+                      ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-900 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-white',
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={cn(
+                        'rounded-md px-1.5 py-0.5 text-[10px] font-bold',
+                        active ? 'bg-white/20 text-white' : dom.colorClass,
+                      )}
+                    >
+                      {dom.examShare}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-xs font-extrabold leading-snug sm:text-[13px]">
+                    {dom.label}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Domain Overview Banner */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/90 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
+            <span className="font-extrabold text-slate-950 dark:text-white">
+              {activeDomainMeta.label} ({activeDomainMeta.examShare}):{' '}
+            </span>
+            {activeDomainMeta.overview}
+          </div>
+
+          {/* Deep Knowledge Modules Grid for Active Domain */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {domainModules.map((mod) => (
+              <SpotlightCard key={mod.id} className="flex flex-col justify-between space-y-3.5 p-5">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-lg bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-extrabold text-white dark:bg-blue-600">
+                      {mod.code}
+                    </span>
+                    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                      {mod.frequency}
+                    </span>
+                  </div>
+                  <h3 className="text-[15px] font-extrabold leading-snug text-slate-950 dark:text-white">
+                    {mod.title}
+                  </h3>
+                  <div className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                    <MathText text={mod.coreTheoryMd} />
+                  </div>
+
+                  {/* Key Formulas */}
+                  <div className="space-y-2">
+                    {mod.formulas.map((f, i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-3 dark:border-blue-900/60 dark:bg-blue-950/30"
+                      >
+                        <div className="text-[11px] font-extrabold text-blue-700 dark:text-blue-300">
+                          {f.label}
+                        </div>
+                        <div className="mt-1 overflow-x-auto text-xs font-semibold text-slate-900 dark:text-white">
+                          <MathText text={`$${f.latex}$`} />
+                        </div>
+                        <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+                          <MathText text={f.note} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Pro Tips & Traps */}
+                  <div className="grid grid-cols-1 gap-2 text-xs">
+                    <div className="rounded-xl bg-emerald-50/70 p-2.5 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-200">
+                      <div className="mb-1 flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">
+                        <Lightbulb className="h-3.5 w-3.5" /> Mẹo xử lí nhanh V-ACT:
+                      </div>
+                      <ul className="space-y-1 pl-3.5 list-disc">
+                        {mod.proTips.map((t, i) => (
+                          <li key={i}><MathText text={t} /></li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="rounded-xl bg-rose-50/70 p-2.5 text-rose-950 dark:bg-rose-950/30 dark:text-rose-200">
+                      <div className="mb-1 flex items-center gap-1 text-[11px] font-extrabold text-rose-700 dark:text-rose-400">
+                        <AlertTriangle className="h-3.5 w-3.5" /> Bẫy kinh điển hay mất điểm:
+                      </div>
+                      <ul className="space-y-1 pl-3.5 list-disc">
+                        {mod.commonTraps.map((t, i) => (
+                          <li key={i}><MathText text={t} /></li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Worked Example */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/70">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
+                    Ví dụ thực chiến
+                  </div>
+                  <div className="mt-1 font-medium text-slate-900 dark:text-white">
+                    <MathText text={mod.workedExample.promptMd} />
+                  </div>
+                  <div className="mt-1.5 border-t border-slate-200 pt-1.5 text-slate-700 dark:border-slate-800 dark:text-slate-300">
+                    <span className="font-bold text-blue-600 dark:text-blue-400">Giải nhanh: </span>
+                    <MathText text={mod.workedExample.solutionMd} />
+                  </div>
+                </div>
+              </SpotlightCard>
+            ))}
+          </div>
+
+          {/* Interactive 4-Question Quick Drill for the Selected Domain */}
+          <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-950 sm:text-base dark:text-white">
+                  Luyện Thực Chiến Nhanh · {activeDomainMeta.label} ({domainDrills.length} câu trọng tâm)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Bấm chọn A/B/C/D để kiểm tra phản xạ ngay sau khi đọc lý thuyết Bách khoa.
+                </p>
+              </div>
+              <Badge tone="blue">
+                Đúng {domainDrills.filter((q) => pickedAnswers[q.id] === q.answer).length}/{domainDrills.length} câu
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {domainDrills.map((q, qIdx) => {
+                const picked = pickedAnswers[q.id]
+                const isDone = Boolean(picked)
+                const isRight = picked === q.answer
+                return (
+                  <div
+                    key={q.id}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-extrabold text-blue-600 dark:text-blue-400">
+                        Câu {qIdx + 1} · {q.moduleTitle}
+                      </span>
+                      {isDone && (
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1 font-bold',
+                            isRight ? 'text-emerald-600' : 'text-rose-600',
+                          )}
+                        >
+                          {isRight ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
+                          {isRight ? 'Chính xác' : `Đáp án ${q.answer}`}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 text-xs font-semibold leading-relaxed text-slate-900 sm:text-[13px] dark:text-white">
+                      <MathText text={q.promptMd} />
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-1 gap-1.5">
+                      {q.options.map((opt) => {
+                        const chosen = picked === opt.key
+                        const showCorrect = isDone && opt.key === q.answer
+                        const showWrong = isDone && chosen && opt.key !== q.answer
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => {
+                              setPickedAnswers((prev) => ({ ...prev, [q.id]: opt.key }))
+                              setOpenSolutions((prev) => ({ ...prev, [q.id]: true }))
+                            }}
+                            className={cn(
+                              'flex items-start gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-all',
+                              showCorrect
+                                ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200'
+                                : showWrong
+                                  ? 'border-rose-400 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200'
+                                  : 'border-slate-200 bg-white text-slate-800 hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200',
+                            )}
+                          >
+                            <span className="font-mono font-extrabold">{opt.key}.</span>
+                            <span><MathText text={opt.text} /></span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                    {openSolutions[q.id] && (
+                      <div className="mt-2.5 rounded-xl border border-blue-200/80 bg-blue-50/60 p-2.5 text-xs text-slate-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-slate-200">
+                        <span className="font-bold text-blue-700 dark:text-blue-300">Giải thích: </span>
+                        <MathText text={q.solutionMd} />
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ==================== TAB 1: 7 CHUYÊN ĐỀ TOÁN LOGIC & SỐ LIỆU ==================== */}
       {tab === 'topics' && (

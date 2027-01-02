@@ -9,6 +9,7 @@ import { PERIODIC_EXAMS_PACK } from './exams-periodic-pack'
 import { INTERNET_REAL_EXAMS_PACK } from './exams-vact-internet-pack'
 import { DIVERSE_THCS_PRIMARY_EXAMS } from './exams-diverse-thcs-primary'
 import { DIVERSE_THPT_DGNL_EXAMS } from './exams-diverse-thpt-dgnl'
+import { HCM_MERGED_EXAMS_2026_PACK } from './exams-hcm-merged-2026-pack'
 
 const TF_RULE = {
   mode: 'PROGRESSIVE_TF' as const,
@@ -17,7 +18,12 @@ const TF_RULE = {
 
 export const SEED_EXAMS: ExamDefinition[] = [
   // =========================================================================
-  // MỚI CẬP NHẬT · BỘ 24 ĐỀ ĐA MÔN & ĐỀ THẬT 2024–2026 (V-ACT · HSA · TSA · SỞ HCM · CHUYÊN TOÁN · TRẦN ĐẠI NGHĨA · LÝ–HÓA–SINH–VĂN–ANH–KHTN)
+  // MỚI NHẤT · 15 ĐỀ SỞ GD-ĐT TP.HCM MỞ RỘNG (TP.HCM · BÌNH DƯƠNG · BR-VT) HK1/HK2 & TN THPT SỬ–ĐỊA QĐ 764
+  // =========================================================================
+  ...HCM_MERGED_EXAMS_2026_PACK,
+
+  // =========================================================================
+  // BỘ 24 ĐỀ ĐA MÔN & ĐỀ THẬT 2024–2026 (V-ACT · HSA · TSA · SỞ HCM · CHUYÊN TOÁN · TRẦN ĐẠI NGHĨA · LÝ–HÓA–SINH–VĂN–ANH–KHTN)
   // =========================================================================
   ...INTERNET_REAL_EXAMS_PACK,
   ...DIVERSE_THPT_DGNL_EXAMS,

@@ -15,6 +15,7 @@ import {
   Loader2,
   Lock,
   PenTool,
+  Printer,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -49,6 +50,7 @@ import { MathDiagram } from '@/components/math-diagram'
 import { ThayHipSolutionBox } from '@/components/thay-hip-solution-box'
 import { resolveSolutionDiagramForExamQuestion } from '@/lib/solution-visual'
 import { buildThayHipCoachForExamQuestion } from '@/lib/thay-hip-coach'
+import { exportExamToPrintablePdf } from '@/lib/pdf-print-exporter'
 import { MovingBorderButton, SpotlightCard } from '@/components/aceternity/ui'
 import { Badge, Button } from '@/components/ui/primitives'
 import { useStudent } from '@/components/student-provider'
@@ -76,9 +78,12 @@ export function ExamRoomClient() {
     | 'KHTN'
     | 'VAN'
     | 'ANH'
+    | 'LICH_SU'
+    | 'DIA_LI'
     | null
   const urlPeriodParam = searchParams.get('period') as
     | 'ALL'
+    | 'HCM_MERGED'
     | 'DGNL'
     | 'TS10'
     | 'THPT'
@@ -101,18 +106,18 @@ export function ExamRoomClient() {
     return 'ALL'
   })
   const [subjectFilter, setSubjectFilter] = useState<
-    'ALL' | 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH'
+    'ALL' | 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH' | 'LICH_SU' | 'DIA_LI'
   >(() =>
     urlSubjectParam &&
-    ['ALL', 'TOAN', 'VAT_LI', 'HOA_HOC', 'SINH_HOC', 'KHTN', 'VAN', 'ANH'].includes(urlSubjectParam)
+    ['ALL', 'TOAN', 'VAT_LI', 'HOA_HOC', 'SINH_HOC', 'KHTN', 'VAN', 'ANH', 'LICH_SU', 'DIA_LI'].includes(urlSubjectParam)
       ? urlSubjectParam
       : 'ALL',
   )
   const [periodFilter, setPeriodFilter] = useState<
-    'ALL' | 'DGNL' | 'TS10' | 'THPT' | 'TDN6' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL' | 'PERIODIC'
+    'ALL' | 'HCM_MERGED' | 'DGNL' | 'TS10' | 'THPT' | 'TDN6' | 'CHUONG' | 'GK1' | 'CK1' | 'GK2' | 'CK2' | 'OFFICIAL' | 'PERIODIC'
   >(() =>
     urlPeriodParam &&
-    ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL', 'PERIODIC'].includes(urlPeriodParam)
+    ['ALL', 'HCM_MERGED', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL', 'PERIODIC'].includes(urlPeriodParam)
       ? urlPeriodParam
       : 'ALL',
   )
@@ -157,7 +162,7 @@ export function ExamRoomClient() {
     }
     if (
       urlSubjectParam &&
-      ['ALL', 'TOAN', 'VAT_LI', 'HOA_HOC', 'SINH_HOC', 'KHTN', 'VAN', 'ANH'].includes(urlSubjectParam)
+      ['ALL', 'TOAN', 'VAT_LI', 'HOA_HOC', 'SINH_HOC', 'KHTN', 'VAN', 'ANH', 'LICH_SU', 'DIA_LI'].includes(urlSubjectParam)
     ) {
       setSubjectFilter(urlSubjectParam)
     } else if (!urlSubjectParam) {
@@ -165,7 +170,7 @@ export function ExamRoomClient() {
     }
     if (
       urlPeriodParam &&
-      ['ALL', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL', 'PERIODIC'].includes(urlPeriodParam)
+      ['ALL', 'HCM_MERGED', 'DGNL', 'TS10', 'THPT', 'TDN6', 'CHUONG', 'GK1', 'CK1', 'GK2', 'CK2', 'OFFICIAL', 'PERIODIC'].includes(urlPeriodParam)
     ) {
       setPeriodFilter(urlPeriodParam)
     } else if (!urlPeriodParam) {
@@ -305,11 +310,13 @@ export function ExamRoomClient() {
 
   const getExamSubjectBucket = (
     ex: ExamDefinition,
-  ): 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH' => {
+  ): 'TOAN' | 'VAT_LI' | 'HOA_HOC' | 'SINH_HOC' | 'KHTN' | 'VAN' | 'ANH' | 'LICH_SU' | 'DIA_LI' => {
     if (ex.subjectCode === 'VAT_LI_THPT') return 'VAT_LI'
     if (ex.subjectCode === 'HOA_HOC_THPT') return 'HOA_HOC'
     if (ex.subjectCode === 'SINH_HOC_THPT') return 'SINH_HOC'
     if (ex.subjectCode === 'KHTN') return 'KHTN'
+    if (ex.subjectCode === 'LICH_SU_THCS' || ex.subjectCode === 'LICH_SU_THPT') return 'LICH_SU'
+    if (ex.subjectCode === 'DIA_LI_THCS' || ex.subjectCode === 'DIA_LI_THPT') return 'DIA_LI'
     if (ex.subjectCode === 'NGU_VAN_THCS' || ex.subjectCode === 'NGU_VAN_THPT' || ex.subjectCode === 'TIENG_VIET') return 'VAN'
     if (ex.subjectCode === 'TIENG_ANH_TH' || ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'ANH'
     return 'TOAN'
@@ -325,6 +332,8 @@ export function ExamRoomClient() {
     if (ex.subjectCode === 'HOA_HOC_THPT') return 'Hóa học'
     if (ex.subjectCode === 'SINH_HOC_THPT') return 'Sinh học'
     if (ex.subjectCode === 'KHTN') return 'KHTN (Lý·Hóa·Sinh)'
+    if (ex.subjectCode === 'LICH_SU_THCS' || ex.subjectCode === 'LICH_SU_THPT') return 'Lịch sử'
+    if (ex.subjectCode === 'DIA_LI_THCS' || ex.subjectCode === 'DIA_LI_THPT') return 'Địa lí'
     if (ex.subjectCode === 'NGU_VAN_THCS' || ex.subjectCode === 'NGU_VAN_THPT') return 'Ngữ văn'
     if (ex.subjectCode === 'TIENG_VIET') return 'Tiếng Việt'
     if (ex.subjectCode === 'TIENG_ANH_TH' || ex.subjectCode === 'TIENG_ANH_THCS' || ex.subjectCode === 'TIENG_ANH_THPT') return 'Tiếng Anh'
@@ -359,6 +368,8 @@ export function ExamRoomClient() {
       KHTN: 0,
       VAN: 0,
       ANH: 0,
+      LICH_SU: 0,
+      DIA_LI: 0,
     }
     for (const ex of exams) {
       counts[getExamSubjectBucket(ex)] += 1
@@ -373,6 +384,7 @@ export function ExamRoomClient() {
       if (subjectFilter !== 'ALL' && getExamSubjectBucket(ex) !== subjectFilter) return false
       if (periodFilter !== 'ALL') {
         const tagsStr = `${ex.title} ${ex.hcmContextTags.join(' ')}`.toLowerCase()
+        if (periodFilter === 'HCM_MERGED' && !tagsStr.includes('hcm·bd·br-vt') && !tagsStr.includes('mở rộng')) return false
         if (periodFilter === 'DGNL' && ex.preset !== 'VACT_HCM') return false
         if (periodFilter === 'TS10' && ex.preset !== 'HCM_GRADE_10_2027') return false
         if (periodFilter === 'THPT' && ex.preset !== 'THPT_2027') return false
@@ -449,6 +461,7 @@ export function ExamRoomClient() {
             {(
               [
                 { id: 'ALL', label: `Tất cả (${exams.length})` },
+                { id: 'HCM_MERGED', label: '🔥 Sở TP.HCM Mới (HCM · BD · BR-VT)' },
                 { id: 'OFFICIAL', label: 'Thi chuyển cấp & TN THPT' },
                 { id: 'DGNL', label: 'ĐGNL (V-ACT · HSA · TSA)' },
                 { id: 'PERIODIC', label: 'Kiểm tra định kỳ' },
@@ -515,6 +528,8 @@ export function ExamRoomClient() {
               <option value="KHTN">KHTN · Lý–Hóa–Sinh ({subjectCounts.KHTN})</option>
               <option value="VAN">Ngữ văn / Tiếng Việt ({subjectCounts.VAN})</option>
               <option value="ANH">Tiếng Anh ({subjectCounts.ANH})</option>
+              <option value="LICH_SU">Lịch sử ({subjectCounts.LICH_SU})</option>
+              <option value="DIA_LI">Địa lí ({subjectCounts.DIA_LI})</option>
             </select>
 
             <select
@@ -614,15 +629,26 @@ export function ExamRoomClient() {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => startExam(exam)}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
-                  >
-                    <ClipboardCheck className="h-4 w-4" />
-                    Bắt đầu làm bài
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="mt-4 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startExam(exam)}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-950 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                    >
+                      <ClipboardCheck className="h-4 w-4" />
+                      Làm bài
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportExamToPrintablePdf(exam, 'STUDENT')}
+                      title="Xuất Đề PDF / Bản In A4 (có nút chuyển Bản Học sinh ↔ Bản Giáo viên)"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 transition-colors hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      PDF
+                    </button>
+                  </div>
                 </SpotlightCard>
               )
             })}
@@ -680,10 +706,20 @@ export function ExamRoomClient() {
             <ArrowLeft className="h-4 w-4" />
             Về danh sách đề
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => startExam(activeExam)}>
-            <RotateCcw className="h-4 w-4" />
-            Làm lại đề này
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => exportExamToPrintablePdf(activeExam, 'TEACHER')}
+            >
+              <Printer className="h-4 w-4" />
+              In / Xuất PDF (Kèm Đáp án)
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => startExam(activeExam)}>
+              <RotateCcw className="h-4 w-4" />
+              Làm lại đề này
+            </Button>
+          </div>
         </div>
 
         {/* Score Hero */}
@@ -924,6 +960,15 @@ export function ExamRoomClient() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => exportExamToPrintablePdf(activeExam, 'STUDENT')}
+            title="Xuất Đề PDF / Bản In A4"
+            className="hidden items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 sm:inline-flex dark:border-slate-700 dark:text-slate-300"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            In PDF A4
+          </button>
           <button
             type="button"
             onClick={() => setAntiCheat((v) => !v)}

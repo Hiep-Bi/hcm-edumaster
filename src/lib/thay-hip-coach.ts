@@ -20,7 +20,7 @@ export interface StepCoachNote {
 }
 
 export interface ThayHipCoachGuide {
-  subjectGroup: 'toan_hinh' | 'toan_dai' | 'vat_li' | 'hoa_hoc' | 'sinh_hoc' | 'van' | 'anh'
+  subjectGroup: 'toan_hinh' | 'toan_dai' | 'vat_li' | 'hoa_hoc' | 'sinh_hoc' | 'van' | 'anh' | 'lich_su' | 'dia_li'
   summaryItems: string[]
   unitTrap?: string
   painPoint: string
@@ -378,6 +378,12 @@ function extractSummaryAndUnitTrap(
     } else if (subjectGroup === 'anh') {
       pushUnique('Khoanh ngay từ đứng TRƯỚC và SAU chỗ trống (mạo từ, giới từ, trạng từ thời gian) trước khi dịch nghĩa.')
       pushUnique('Xác định rõ từ loại (N / V / Adj / Adv) hoặc cặp cấu trúc viết lại câu tương đương CV 14084.')
+    } else if (subjectGroup === 'lich_su') {
+      pushUnique('Khoanh ngay mốc thời gian, không gian và chủ thể sự kiện trong đề / đoạn tư liệu gốc.')
+      pushUnique('Phân biệt rõ đề đang hỏi: Nguyên nhân · Diễn biến · Kết quả hay Ý nghĩa / Bài học lịch sử.')
+    } else if (subjectGroup === 'dia_li') {
+      pushUnique('Bóc chính xác số liệu từ bảng/đề và kiểm tra đồng nhất đơn vị (triệu người, tỉ USD, tấn ↔ tạ, ‰ ↔ %).')
+      pushUnique('Chốt đúng công thức Địa lí và quy tắc làm tròn (hàng đơn vị / 1 chữ số thập phân) theo chuẩn QĐ 764.')
     } else {
       pushUnique('Đọc kỹ giả thiết, đặt ẩn cho đại lượng chưa biết và chốt rõ điều kiện xác định (nếu có).')
     }
@@ -435,6 +441,8 @@ function detectSubjectGroup(
   if (subject === 'sinh_hoc') return 'sinh_hoc'
   if (subject === 'ngu_van' || subject === 'tieng_viet') return 'van'
   if (subject === 'tieng_anh') return 'anh'
+  if (subject === 'lich_su') return 'lich_su'
+  if (subject === 'dia_li') return 'dia_li'
   if (subject === 'khtn') {
     if (topicId.includes('khtn-ly')) return 'vat_li'
     if (topicId.includes('khtn-hoa')) return 'hoa_hoc'
@@ -546,6 +554,33 @@ function detectSubjectGroup(
     s.includes('dictionary')
   ) {
     return 'anh'
+  }
+  if (
+    s.includes('tư liệu lịch sử') ||
+    s.includes('bạch đằng') ||
+    s.includes('điện biên phủ') ||
+    s.includes('hiệp định') ||
+    s.includes('cách mạng tháng') ||
+    s.includes('đảng cộng sản') ||
+    s.includes('công cuộc đổi mới') ||
+    s.includes('asean') ||
+    s.includes('ianta') ||
+    s.includes('hoàng sa')
+  ) {
+    return 'lich_su'
+  }
+  if (
+    s.includes('mật độ dân số') ||
+    s.includes('cán cân xuất') ||
+    s.includes('năng suất lúa') ||
+    s.includes('tỉ suất gia tăng') ||
+    s.includes('biên độ nhiệt') ||
+    s.includes('đông nam bộ') ||
+    s.includes('cự li vận chuyển') ||
+    s.includes('hiệu ứng phơn') ||
+    s.includes('atlat')
+  ) {
+    return 'dia_li'
   }
 
   // Math: Geometry vs Algebra
@@ -664,6 +699,20 @@ function annotateStep(
     }
   }
 
+  if (subjectGroup === 'lich_su') {
+    return {
+      stepText,
+      ruleUsed: idx === 0 ? 'Định vị Mốc Thời gian – Không gian – Chủ thể' : 'Soi Từ khóa Bản chất & Loại trừ Bẫy giai đoạn',
+      whyHere: idx === 0 ? 'Mọi sự kiện lịch sử đều gắn chặt với một mốc năm, bối cảnh và lực lượng lãnh đạo duy nhất.' : 'Đối chiếu đúng từ khóa bản chất (mở đầu / bước ngoặt / quyết định) và loại bỏ mệnh đề chứa từ cực đoan.',
+    }
+  }
+  if (subjectGroup === 'dia_li') {
+    return {
+      stepText,
+      ruleUsed: idx === 0 ? 'Chốt Công thức Địa lí & Đồng nhất Đơn vị' : 'Thay số & Kiểm tra Làm tròn (Không dùng Atlat)',
+      whyHere: idx === 0 ? 'Đồng nhất đơn vị (tấn→tạ ×10, ‰→% :10, tỉ tấn.km→triệu tấn.km ×1000) trước khi bấm máy tránh mất điểm oan.' : 'Tính chính xác và đối chiếu ý nghĩa địa lí thực tế (xuất siêu/nhập siêu, miền Bắc/miền Nam).',
+    }
+  }
   if (s.includes('đổi ') || s.includes('273') || s.includes('r = d/2') || s.includes('r =')) {
     return {
       stepText,
@@ -2096,6 +2145,22 @@ function buildThayHipCoachCore(input: {
       painPoint = 'Đọc lướt ngữ liệu nên trả lời chung chung hoặc bỏ sót vế thứ 2 của câu hỏi.'
       methodLabel = input.topicLabel || 'Đọc Hiểu Ngữ Liệu Bám Barem'
       coreRule = 'Đọc câu hỏi trước (đếm đủ số vế đề hỏi), gạch chân từ khóa trong ngữ liệu rồi trả lời tách ý rõ ràng từng gạch đầu dòng.'
+    }
+  } else if (subjectGroup === 'lich_su') {
+    painPoint = 'Học vẹt dễ nhầm mốc năm giữa các giai đoạn hoặc sập bẫy từ khóa cực đoan ("duy nhất / hoàn toàn") trong câu Đúng/Sai Tư liệu.'
+    methodLabel = input.topicLabel || 'Trục Thời gian & Soi Tư liệu Lịch sử (QĐ 764)'
+    coreRule = 'Khoanh đúng **Mốc năm – Địa danh – Chủ thể**, đối chiếu sát nội dung đoạn tư liệu rồi mới mở rộng suy luận bản chất.'
+    foundationCard = {
+      formula: 'Quy trình 3 bước Sử học: **Mốc năm + Chủ thể** → **Bối cảnh** → **Từ khóa bản chất** (Mở đầu / Bước ngoặt / Quyết định).',
+      why: 'Đề Lịch sử chuẩn QĐ 764 không yêu cầu học thuộc lòng dài dòng mà kiểm tra khả năng định vị đúng giai đoạn và giải mã tư liệu gốc!',
+    }
+  } else if (subjectGroup === 'dia_li') {
+    painPoint = 'Quên đổi đơn vị Địa lí ($1\\text{ tấn}=10\\text{ tạ}$, $\\text{‰} \\to \\%$ chia $10$, tỉ tấn.km chia triệu tấn nhân $1000$) hoặc chọn sai loại biểu đồ.'
+    methodLabel = input.topicLabel || 'Công thức Số liệu Địa lí & Phân hóa Lãnh thổ'
+    coreRule = 'Áp dụng chuẩn 6 công thức Phần III: Mật độ $D = P/S$, Gia tăng $T_g = (S-T)/10$, Cán cân $= \\text{XK}-\\text{NK}$, Năng suất $= \\text{SL}\\cdot 10/S$, Cự li $= \\text{LC}/\\text{VC}$, Tăng trưởng $= y_2/y_1\\cdot 100\\%$.'
+    foundationCard = {
+      formula: '$D = \\dfrac{P}{S}$ · $T_g(\\%) = \\dfrac{S-T}{10}$ · $\\text{NS} = \\dfrac{\\text{SL}\\cdot 10}{S}$ · $\\bar{l} = \\dfrac{\\text{LC}}{\\text{VC}}$ · $\\text{Cán cân} = \\text{XK} - \\text{NK}$.',
+      why: 'Thi TN THPT Địa lí từ 2025 bỏ Atlat nên nắm vững 6 công thức số liệu + quy luật phân hóa tự nhiên – kinh tế là ăn chắc điểm tối đa!',
     }
   } else {
     if (s.includes('pronunciation') || s.includes('phát âm') || s.includes('-ed') || s.includes('-s') || s.includes('stress') || s.includes('trọng âm')) {

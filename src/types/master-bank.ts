@@ -9,6 +9,8 @@ export type MasterSubject =
   | 'vat_li'
   | 'hoa_hoc'
   | 'sinh_hoc'
+  | 'lich_su'
+  | 'dia_li'
 
 export const MASTER_SUBJECT_META: Record<
   MasterSubject,
@@ -61,6 +63,18 @@ export const MASTER_SUBJECT_META: Record<
     shortLabel: 'Sinh học',
     emoji: '🧬',
     badgeClass: 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-900',
+  },
+  lich_su: {
+    label: 'Lịch sử',
+    shortLabel: 'Lịch sử',
+    emoji: '🏛️',
+    badgeClass: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-900',
+  },
+  dia_li: {
+    label: 'Địa lí',
+    shortLabel: 'Địa lí',
+    emoji: '🌏',
+    badgeClass: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-900',
   },
 }
 

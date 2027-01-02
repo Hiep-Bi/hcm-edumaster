@@ -57,6 +57,8 @@ function toMasterSubject(code: SubjectCode): MasterSubject {
   if (code === 'KHTN') return 'khtn'
   if (code === 'VAT_LI_THPT') return 'vat_li'
   if (code === 'HOA_HOC_THPT') return 'hoa_hoc'
+  if (code === 'LICH_SU_THCS' || code === 'LICH_SU_THPT') return 'lich_su'
+  if (code === 'DIA_LI_THCS' || code === 'DIA_LI_THPT') return 'dia_li'
   return 'sinh_hoc'
 }
 
@@ -65,6 +67,8 @@ function toExamSubjectParam(code: SubjectCode): string {
   if (code === 'HOA_HOC_THPT') return 'HOA_HOC'
   if (code === 'SINH_HOC_THPT') return 'SINH_HOC'
   if (code === 'KHTN') return 'KHTN'
+  if (code === 'LICH_SU_THCS' || code === 'LICH_SU_THPT') return 'LICH_SU'
+  if (code === 'DIA_LI_THCS' || code === 'DIA_LI_THPT') return 'DIA_LI'
   if (code === 'NGU_VAN_THCS' || code === 'NGU_VAN_THPT' || code === 'TIENG_VIET') return 'VAN'
   if (code === 'TIENG_ANH_TH' || code === 'TIENG_ANH_THCS' || code === 'TIENG_ANH_THPT') return 'ANH'
   return 'TOAN'
