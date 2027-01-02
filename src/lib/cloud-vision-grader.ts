@@ -3,10 +3,6 @@ import {
   buildLocalRubricFeedback,
   type GradeRequestBody,
 } from '@/lib/local-rubric-grader'
-import {
-  SUPABASE_PUBLIC_ANON_KEY,
-  SUPABASE_PUBLIC_URL,
-} from '@/lib/supabase/client'
 
 export const GEMINI_KEY_STORAGE = 'thayhip-gemini-api-key'
 
@@ -229,31 +225,17 @@ export async function gradeSubmissionLive(
     }
   }
 
-  // Tier 2: Try Supabase Edge Function (if deployed) or local Next.js API route
-  const endpoints: Array<{ url: string; headers: Record<string, string>; label: string }> = [
-    {
-      url: `${SUPABASE_PUBLIC_URL}/functions/v1/grade-essay`,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${SUPABASE_PUBLIC_ANON_KEY}`,
-        apikey: SUPABASE_PUBLIC_ANON_KEY,
-      },
-      label: 'Supabase Cloud Edge AI',
-    },
-    {
-      url: '/api/grade-essay',
-      headers: { 'Content-Type': 'application/json' },
-      label: 'Next.js AI Grader API',
-    },
-  ]
+  // Tier 2: Try Next.js local API route ONLY when running on a dynamic server (not static GitHub Pages)
+  const isStaticPages =
+    typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')
 
-  for (const ep of endpoints) {
+  if (!isStaticPages) {
     try {
       const controller = new AbortController()
       const t = setTimeout(() => controller.abort(), 5000)
-      const res = await fetch(ep.url, {
+      const res = await fetch('/api/grade-essay', {
         method: 'POST',
-        headers: ep.headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
         signal: controller.signal,
       })
@@ -262,11 +244,11 @@ export async function gradeSubmissionLive(
         const data = await res.json()
         const fb = data?.feedback ?? (typeof data?.totalScore === 'number' ? data : null)
         if (fb && typeof fb.totalScore === 'number') {
-          return { feedback: fb, provider: data?.provider || ep.label }
+          return { feedback: fb, provider: data?.provider || 'Next.js AI Grader API' }
         }
       }
     } catch {
-      // continue cleanly
+      // continue cleanly to Cloud Vision OCR + TP.HCM Rubric Engine
     }
   }
 
